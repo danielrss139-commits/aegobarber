@@ -5,6 +5,6 @@ compatibility_date = "2026-11-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "aegobarber"
-database_id = "COLOQUE_O_ID_DO_D1_AQUI"
+database_name = "aegobarber-db"
+database_id = "aceb52f5-5672-4088-834f-4c18b3823a37"
 migrations_dir = "migrations"
