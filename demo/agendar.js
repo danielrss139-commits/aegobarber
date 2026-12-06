@@ -384,7 +384,7 @@
       var on = st.barbeiro && st.barbeiro.id === b.id;
       return '<button type="button" class="eq opt' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + !!on + '" data-b="' + esc(b.id) + '" style="--i:' + i + '">' +
         '<span class="eq-foto"><img src="' + esc(b.foto) + '" alt="" width="240" height="240" loading="lazy" decoding="async">' +
-        '<span class="eq-nome">' + esc(b.nome) + '</span></span></button>';
+        '</span><span class="eq-nome">' + esc(b.nome) + '</span></button>';
     }).join('');
   }
   renderEquipe();

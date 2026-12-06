@@ -1147,3 +1147,8 @@ html[data-theme="dark"] .suc-anim .suc-ok .suc-check path { animation: draw .45s
 .pg-cliente .equipe:has(.eq.is-on) .eq:not(.is-on) { opacity: .72; }
 .pg-cliente .equipe:has(.eq.is-on) .eq:not(.is-on) .eq-foto img { filter: grayscale(1) contrast(1.05) brightness(.92); }
 body:has(#sheet.is-on) #bar { opacity: 0; pointer-events: none; transition: opacity .25s; }
+/* v23c: nome embaixo da esfera, sem degradê escuro dentro */
+.pg-cliente .eq { gap: 10px !important; }
+.pg-cliente .eq-foto::after { background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.5), rgba(255,255,255,0) 40%) !important; }
+.pg-cliente .eq > .eq-nome { position: static; color: #151515 !important; font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+html[data-theme="dark"] .pg-cliente .eq > .eq-nome { color: #f2f2f2 !important; }
