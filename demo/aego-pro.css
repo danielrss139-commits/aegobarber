@@ -1206,3 +1206,6 @@ html[data-theme="dark"] .pg-cliente .slots-c .slot.is-on { background: #f2f2f2 !
 .suc-dev { font-size: 10px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; margin: 0 0 8px; }
 .suc-aego { display: block; margin: 0 auto; width: 44px; height: 44px; opacity: .85; }
 .suc-dir { font-size: 11px; margin: 8px 0 0; }
+.suc-outro { margin-top: 22px; color: #fff; border: 1px solid rgba(255,255,255,.28); border-radius: 99px; padding: 12px 22px; }
+.suc-ls { margin-top: 18px; }
+.suc-pe { margin-top: 40px; }
