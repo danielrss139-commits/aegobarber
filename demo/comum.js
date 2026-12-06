@@ -77,7 +77,15 @@
       endereco: txt(L.endereco, 120), bairroCidade: txt(L.bairroCidade, 60), mapa: mapa,
       avaliacao: av.nota ? { nota: txt(av.nota, 5), total: txt(av.total, 8), fonte: txt(av.fonte, 20) || 'Google' } : null,
       servicos: servicos, config: { horarios: horarios, almoco: (al != null && af != null && af > al) ? [al, af] : null, folgas: [], intervalo: passo },
-      diasAntecedencia: ant, galeria: galeria, demo: L.demo === true
+      diasAntecedencia: ant, galeria: galeria, demo: L.demo === true,
+      // loja cadastrada (servidor AEGO): dados pela API (db-api.js)
+      api: L.api === true && /^[a-z0-9-]{3,40}$/.test(L.slug || ''), slug: String(L.slug || ''),
+      plano: L.plano === 'proprio' ? 'proprio' : 'basico', periodo: /^(semanal|quinzenal|mensal|anual)$/.test(L.periodo || '') ? L.periodo : 'mensal',
+      situacao: L.situacao === 'pausada' ? 'pausada' : (L.situacao === 'ativa' ? 'ativa' : 'teste'), testeAte: txt(L.testeAte, 10),
+      suporteZap: /^\d{12,13}$/.test(L.suporteZap || '') ? L.suporteZap : '5571983901535',
+      equipe: (Array.isArray(L.equipe) ? L.equipe : []).filter(function (b) { return b && b.nome; }).slice(0, 4).map(function (b, i) {
+        return { id: /^[\w-]{1,20}$/.test(b.id || '') ? b.id : 'b' + (i + 1), nome: txt(b.nome, 30), funcao: txt(b.funcao, 30), foto: caminhoOk(b.foto) ? b.foto : 'img/equipe/b1.webp' };
+      })
     };
   }
   var loja = normalizar(L0);
@@ -97,7 +105,7 @@
   }
 
   function configOk() {
-    if (loja.demo) return true;   // demonstração: dados no próprio aparelho, sem Firebase
+    if (loja.demo || loja.api) return true;   // demonstração (dados no aparelho) ou loja do servidor AEGO (API)
     var c = w.FIREBASE_CONFIG || {};
     return !!(c.apiKey && c.projectId && c.appId);
   }
@@ -115,6 +123,9 @@
     if (c === 'permission-denied') return 'Sem permissão para isso. Saia e entre de novo no painel.';
     if (c === 'nao-encontrado') return 'Esse registro não existe mais.';
     if (c === 'invalido') return 'Algum dado não foi aceito. Confira e tente de novo.';
+    if (c === 'limite') return 'Muitos agendamentos seguidos deste número. Fale com a barbearia pelo WhatsApp.';
+    if (c === 'pausada') return 'A agenda online está temporariamente indisponível.';
+    if (c === 'cheio') return (e && e.message && e.message !== 'cheio') ? e.message : 'Limite de armazenamento atingido.';
     return 'Não foi possível concluir agora. Tente de novo.';
   }
 

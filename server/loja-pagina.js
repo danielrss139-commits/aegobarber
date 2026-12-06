@@ -1,0 +1,114 @@
+/* AEGO Barber · páginas de cada barbearia: /b/<slug>/...
+   Usa os MESMOS arquivos do app (pasta /demo/), trocando só:
+     loja.config.js  -> gerado a partir do cadastro da loja no banco
+     manifest*.json  -> nome da loja
+     logo-loja.png   -> logo enviado no cadastro
+   e tirando dos HTML os scripts da demonstração/Firebase (a loja usa db-api.js).
+   Loja pausada (ou teste vencido): o cliente vê "temporariamente indisponível"; o painel abre e mostra o aviso do plano. */
+import { lojaPorSlug, situacaoEfetiva } from './api.js';
+import { CABECALHOS_SEG, CSP_APP, esc } from './util.js';
+
+const SUPORTE_ZAP = '5571983901535';
+const HTML = { '': '/demo/', 'index.html': '/demo/', 'agendar.html': '/demo/agendar', 'painel.html': '/demo/painel' };
+const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+
+function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function parse(s, d) { try { const v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } }
+function cab(extra) { return Object.assign({}, CABECALHOS_SEG, extra || {}); }
+
+function configJS(l) {
+  const d = parse(l.dados, {}), cfg = parse(l.config, null), horario = {};
+  DIAS.forEach((k, i) => { const f = cfg && cfg.horarios && cfg.horarios[i]; horario[k] = f ? [hm(f[0]), hm(f[1])] : null; });
+  const LOJA = {
+    nomeLoja: l.nome, nomeCurto: d.nomeCurto || l.nome.slice(0, 20), slogan: d.slogan || 'Marque seu horário em um minuto.',
+    logo: l.logo ? 'logo-loja.png' : 'img/aego-escudo.png', monograma: '', corDestaque: d.cor || '#151515',
+    fundo: { imagem: '', escurecer: 0.55 }, whatsapp: d.whatsapp || '', instagram: d.instagram || '', email: '',
+    endereco: d.endereco || '', bairroCidade: d.bairroCidade || '', mapa: '', avaliacao: null,
+    servicos: parse(l.servicos, []).filter((s) => s.ativo !== false).map((s) => ({ id: s.id, nome: s.nome, preco: s.preco, minutos: s.duracao, icone: s.icone, foto: s.foto, descricao: s.descricao })),
+    horario, almoco: cfg && cfg.almoco ? [hm(cfg.almoco[0]), hm(cfg.almoco[1])] : null,
+    intervaloMinutos: cfg && cfg.intervalo ? Math.max(15, Math.round(cfg.intervalo / 15) * 15) : 15,
+    diasAntecedencia: d.diasAntecedencia || 60, galeria: [], equipe: d.equipe || [],
+    demo: false, api: true, slug: l.slug, situacao: situacaoEfetiva(l), plano: l.plano, periodo: l.periodo || 'mensal', testeAte: l.teste_ate || '', suporteZap: SUPORTE_ZAP
+  };
+  return '/* gerado pelo servidor para ' + l.slug + ' */\nwindow.LOJA = ' + JSON.stringify(LOJA).replace(/</g, '\\u003c') + ';\n';
+}
+
+function manifesto(l, painel) {
+  return JSON.stringify({
+    name: painel ? l.nome + ' · Painel' : l.nome, short_name: (painel ? 'Painel ' : '') + (parse(l.dados, {}).nomeCurto || l.nome).slice(0, 12),
+    description: painel ? 'Agenda, atendimentos e caixa da barbearia.' : 'Marque seu horário em um minuto.',
+    lang: 'pt-BR', id: './' + (painel ? 'painel.html' : ''), start_url: painel ? 'painel.html' : './', scope: './', display: 'standalone', orientation: 'portrait',
+    background_color: '#fafaf8', theme_color: '#fafaf8',
+    icons: [
+      { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    ]
+  });
+}
+
+export function paginaSimples(titulo, corpo, status = 200) {
+  const h = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(titulo)}</title><link rel="stylesheet" href="/legal.css"></head><body><main class="simples">${corpo}</main></body></html>`;
+  return new Response(h, { status, headers: cab({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': CSP_APP }) });
+}
+
+function indisponivel(l) {
+  const d = parse(l.dados, {});
+  return paginaSimples(l.nome + ' · indisponível',
+    `<h1>${esc(l.nome)}</h1><p>A agenda online está <b>temporariamente indisponível</b>.</p>
+     <p>Para marcar seu horário, fale direto com a barbearia.</p>
+     ${d.whatsapp ? `<p><a class="botao" href="https://wa.me/${esc(d.whatsapp)}" rel="noopener noreferrer" target="_blank">Falar no WhatsApp</a></p>` : ''}
+     <p class="mini">Agenda por AEGO Barber</p>`, 503);
+}
+
+export async function onRequest(ctx) {
+  const { request, env, params } = ctx;
+  const url = new URL(request.url);
+  const slug = String(params.slug || '').toLowerCase();
+  const partes = Array.isArray(params.arquivo) ? params.arquivo : (params.arquivo ? [params.arquivo] : []);
+  const arquivo = partes.join('/');
+  if (!env.DB) return paginaSimples('Em configuração', '<h1>Em configuração</h1><p>O sistema está sendo preparado. Volte em alguns minutos.</p>', 503);
+  if (!partes.length && !url.pathname.endsWith('/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 301);
+
+  const loja = await lojaPorSlug(env.DB, slug);
+  if (!loja) return paginaSimples('Barbearia não encontrada', '<h1>Barbearia não encontrada</h1><p>Confira o endereço do link.</p><p><a class="botao" href="/">Conhecer a AEGO Barber</a></p>', 404);
+  const sit = situacaoEfetiva(loja);
+
+  if (arquivo === 'loja.config.js') return new Response(configJS(loja), { headers: cab({ 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' }) });
+  if (arquivo === 'manifest.json' || arquivo === 'manifest-cliente.json')
+    return new Response(manifesto(loja, arquivo === 'manifest.json'), { headers: cab({ 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-cache' }) });
+  if (arquivo === 'logo-loja.png') {
+    const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(loja.logo || '');
+    if (!m) return env.ASSETS.fetch(new Request(new URL('/demo/img/aego-escudo.png', url)));
+    const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+    return new Response(bin, { headers: cab({ 'Content-Type': m[1], 'Cache-Control': 'public, max-age=300' }) });
+  }
+
+  if (Object.prototype.hasOwnProperty.call(HTML, arquivo)) {
+    if (sit === 'pausada' && arquivo !== 'painel.html') return indisponivel(loja);
+    const r = await env.ASSETS.fetch(new Request(new URL(HTML[arquivo], url)));
+    if (!r.ok) return r;
+    const tirar = { 'firebase-config.js': 1, 'db-firebase.js': 1, 'db-demo.js': 1 };
+    const novo = new HTMLRewriter()
+      .on('meta[http-equiv="Content-Security-Policy"]', { element(e) { e.remove(); } })
+      .on('link[rel="preconnect"]', { element(e) { e.remove(); } })
+      .on('script[src]', { element(e) { if (tirar[e.getAttribute('src')]) e.remove(); } })
+      .transform(r);
+    return new Response(novo.body, { status: 200, headers: cab({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Security-Policy': CSP_APP }) });
+  }
+
+  if (arquivo === 'sw.js') {
+    const r = await env.ASSETS.fetch(new Request(new URL('/demo/sw.js', url)));
+    let t = await r.text();
+    t = t.replace(/'db-firebase\.js', 'db-demo\.js', 'firebase-config\.js', /, '');
+    return new Response(t, { headers: cab({ 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }) });
+  }
+
+  if (!/^[\w\-./]+$/.test(arquivo) || arquivo.indexOf('..') >= 0 || /^(db-demo|db-firebase|firebase-config)\.js$/.test(arquivo))
+    return new Response('Não encontrado', { status: 404 });
+  const r = await env.ASSETS.fetch(new Request(new URL('/demo/' + arquivo, url)));
+  const h = new Headers(r.headers);
+  Object.entries(CABECALHOS_SEG).forEach(([k, v]) => h.set(k, v));
+  return new Response(r.body, { status: r.status, headers: h });
+}

@@ -183,6 +183,11 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
   $('esqueci').addEventListener('click', function () {
     var b = this, email = $('email').value.trim();
     if (!emailOk(email)) { $('f-email').classList.add('is-error'); loginMsg('Digite seu e-mail acima e toque em "Esqueci a senha".'); $('email').focus(); return; }
+    if (LJ.api) {   // loja do servidor AEGO: nova senha pelo suporte (sem e-mail automático)
+      loginMsg('Para criar uma nova senha, chame o suporte AEGO no WhatsApp: abrimos a conversa para você.', true);
+      window.open('https://wa.me/' + LJ.suporteZap + '?text=' + encodeURIComponent('Olá! Esqueci a senha do painel da ' + LJ.nome + ' (' + email + ').'), '_blank', 'noopener');
+      return;
+    }
     if (navigator.onLine === false) { loginMsg('Sem internet. Confira a conexão e tente de novo.'); return; }
     b.disabled = true; b.textContent = 'Enviando…';
     DB.redefinirSenha(email).then(function () {

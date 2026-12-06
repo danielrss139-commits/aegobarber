@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planos · AEGO Barber</title>
+<meta name="description" content="Planos da AEGO Barber: agendamento online e painel para barbearias.">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/legal.css">
+<script src="/precos.js" defer></script>
+<script src="/planos.js" defer></script>
+<style>
+.plano{background:#fff;border:1px solid #e6e4de;border-radius:18px;padding:20px;margin:16px 0}
+.plano.forte{border:2px solid #151515}
+.plano h2{margin:0 0 4px;font-size:20px}
+.preco{font-size:28px;font-weight:700;margin:6px 0 2px}.preco small{font-size:15px;font-weight:500;color:#555}
+.plano ul{padding-left:20px;margin:12px 0 16px}.plano li{margin:6px 0}
+.plano .botao{display:block;text-align:center}
+.periodos{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#efeee9;border-radius:14px;padding:4px;margin:16px 0 4px}
+.periodos button{border:0;background:none;border-radius:11px;padding:10px 2px;font:600 13px "Hanken Grotesk",system-ui,sans-serif;color:#444;cursor:pointer;position:relative}
+.periodos button[aria-checked="true"]{background:#fff;color:#151515;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.eco{display:block;font-size:10px;font-weight:600;color:#1d6b2c;margin-top:2px}
+.gratis{display:inline-block;font-size:12px;font-weight:600;background:#e3f3e6;color:#1d6b2c;border-radius:999px;padding:3px 10px;margin:4px 0}
+.equiv{font-size:13px;color:#666}
+.selo{display:inline-block;font-size:12px;font-weight:600;background:#151515;color:#fff;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><img src="/demo/img/aego-escudo.png" alt=""><a href="/">AEGO Barber</a></div>
+<h1 id="planos">Planos</h1>
+<p>Agenda online para seus clientes e um painel só seu. Sem fidelidade: cancele quando quiser. O pagamento é combinado pelo WhatsApp.</p>
+
+<div class="periodos" id="periodos" role="radiogroup" aria-label="Período de cobrança"></div>
+<p class="mini" id="perInfo">Escolha como prefere pagar.</p>
+
+<section class="plano" id="basico">
+  <h2>Básico</h2>
+  <div class="preco" data-preco="basico">R$ 24,90 <small>/mês</small></div>
+  <div data-extra="basico"></div>
+  <ul>
+    <li>Página de agendamento da sua barbearia (link para mandar aos clientes)</li>
+    <li>Clientes marcam 24h pelo celular, sem criar conta</li>
+    <li>Painel do barbeiro: agenda do dia, atendimentos e caixa</li>
+    <li>Seus serviços, preços, horários e barbeiros</li>
+    <li>Venda de produtos (pomadas etc.) com controle de estoque</li>
+    <li>Instala como app no celular</li>
+    <li>Suporte pelo WhatsApp</li>
+  </ul>
+  <a class="botao" href="https://wa.me/5571983901535?text=Ol%C3%A1%2C%20AEGO!%20Quero%20o%20plano%20B%C3%A1sico%20(R%24%2024%2C90%2Fm%C3%AAs)%20para%20a%20minha%20barbearia." rel="noopener noreferrer" target="_blank" data-plano="basico">Quero esse plano</a>
+</section>
+
+<section class="plano forte" id="proprio">
+  <span class="selo">Mais completo</span>
+  <h2>Próprio</h2>
+  <div class="preco">R$ 247 <small>de entrada</small></div>
+  <div class="preco" data-preco="proprio">+ R$ 34,99 <small>/mês</small></div>
+  <div data-extra="proprio"></div>
+  <ul>
+    <li>Tudo do plano Básico</li>
+    <li>Montagem feita pela AEGO com a cara da sua barbearia: logo, cores, fotos e textos</li>
+    <li>Cadastro inicial de serviços, preços, horários, barbeiros e produtos feito por nós</li>
+    <li>Ajuda para colocar o link no Instagram e no WhatsApp da barbearia</li>
+    <li>Suporte prioritário pelo WhatsApp</li>
+  </ul>
+  <a class="botao" href="https://wa.me/5571983901535?text=Ol%C3%A1%2C%20AEGO!%20Quero%20o%20plano%20Pr%C3%B3prio%20(R%24%20247%20de%20entrada%20%2B%20R%24%2034%2C99%2Fm%C3%AAs)%20para%20a%20minha%20barbearia." rel="noopener noreferrer" target="_blank" data-plano="proprio">Quero esse plano</a>
+</section>
+
+<p class="mini">Ainda não há pagamento online: ao tocar em "Quero esse plano" abrimos o WhatsApp da AEGO para combinar. <a href="/demo/">Ver a demonstração</a> · <a href="/ajuda.html">Ajuda</a> · <a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a></p>
+</main>
+</body>
+</html>

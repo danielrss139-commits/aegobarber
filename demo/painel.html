@@ -32,9 +32,11 @@
 <script src="comum.js" defer></script>
 <script src="db-firebase.js" defer></script>
 <script src="db-demo.js" defer></script>
+<script src="db-api.js" defer></script>
 <script src="produto3d.js" defer></script>
 <script src="painel.js" defer></script>
 <script src="painel-pro.js" defer></script>
+<script src="extras.js" defer></script>
 </head>
 <body class="pg-painel pro">
 <div id="intro" class="abertura" aria-hidden="true" data-sub="Painel do barbeiro"></div>
@@ -239,7 +241,7 @@
           </div>
           <div class="manut-g">
             <span class="eyebrow">IA dos produtos</span>
-            <p class="note" id="iaSt" style="margin:0">A identificação usa a função /api/identificar-produto na Vercel.</p>
+            <p class="note" id="iaSt" style="margin:0">A identificação usa a função /api/identificar-produto do servidor AEGO.</p>
             <label class="field"><span class="field-label">Token do painel (opcional)</span><input class="input" id="iaToken" type="password" autocomplete="off" maxlength="80" placeholder="Só se você definiu PAINEL_TOKEN"></label>
             <button class="btn btn-ghost btn-block" id="iaTestar" type="button">Testar conexão com a IA</button>
           </div>

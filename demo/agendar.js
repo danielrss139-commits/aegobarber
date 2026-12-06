@@ -529,7 +529,8 @@
     DB.criarAgendamento({
       nome: nomeLimpo(), telefone: telDigitos($('zap').value),
       servicoId: p.servico.id, servicoNome: p.servico.nome, preco: p.servico.preco, duracao: p.servico.duracao,
-      data: p.data, inicio: p.inicio, barbeiroId: p.barbeiro && p.barbeiro.id, barbeiroNome: p.barbeiro && p.barbeiro.nome
+      data: p.data, inicio: p.inicio, barbeiroId: p.barbeiro && p.barbeiro.id, barbeiroNome: p.barbeiro && p.barbeiro.nome,
+      servicoIds: p.servico.ids || [p.servico.id], hp: ($('hpSite') && $('hpSite').value) || ''
     }).then(function (ag) {
       if (p.barbeiro && !ag.barbeiroNome) ag = Object.assign({}, ag, { barbeiroNome: p.barbeiro.nome, barbeiroFoto: p.barbeiro.foto });
       clearTimeout(lento); st.enviando = false;

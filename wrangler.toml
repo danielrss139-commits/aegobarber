@@ -1,0 +1,10 @@
+# Cloudflare Pages · AEGO Barber
+name = "aegobarber"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aegobarber"
+database_id = "COLOQUE_O_ID_DO_D1_AQUI"
+migrations_dir = "migrations"

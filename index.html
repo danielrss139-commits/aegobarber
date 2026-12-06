@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/demo/icons/apple-touch-icon.png">
 <meta property="og:title" content="AEGO Barber">
 <meta property="og:description" content="Agendamento online para barbearias.">
-<meta property="og:image" content="https://aegobarber.vercel.app/demo/img/og.png">
+<meta property="og:image" content="https://aegobarber.pages.dev/demo/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -65,8 +65,9 @@ small{display:block;margin-top:22px;color:#888;font-size:13px}
  h1{font-size:48px}
  .lede{margin:0;font-size:18px}
  .acoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
- .acoes .btn{margin-top:0}
+ .acoes .btn{margin-top:0}.acoes .btn:last-child{grid-column:1/-1}
 }
+.planos{margin-top:18px;font-size:14px;color:#444}.links{margin-top:14px;font-size:13px}.links a{color:#444}
 </style>
 <style>.marca{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--marca-base)!important;animation:aegoNomeIn .5s ease-out both!important}@keyframes aegoNomeIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.marca{animation:none!important}}</style>
 </head>
@@ -88,8 +89,11 @@ small{display:block;margin-top:22px;color:#888;font-size:13px}
   <div class="acoes">
     <a class="btn p" href="/demo/">Ver a demonstração</a>
     <a class="btn s" href="/demo/painel.html">Ver o painel do barbeiro</a>
+    <a class="btn s" href="/planos.html" id="verPlanos">Ver planos</a>
   </div>
   <small>Demonstração: os agendamentos ficam só no seu aparelho.</small>
+  <p class="planos"><b>Básico</b> R$ 24,90/mês · <b>Próprio</b> R$ 247 de entrada + R$ 34,99/mês · <a href="/planos.html">Ver planos</a></p>
+  <p class="links"><a href="https://wa.me/5571983901535?text=Ol%C3%A1%2C%20AEGO!%20Quero%20a%20agenda%20online%20na%20minha%20barbearia." rel="noopener noreferrer">Quero na minha barbearia</a> · <a href="/ajuda.html">Ajuda</a> · <a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a></p>
 </main>
 </body>
 </html>

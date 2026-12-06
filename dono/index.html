@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>AEGO · Painel do dono</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="dono.css">
+<script src="/precos.js" defer></script>
+<script src="dono.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="topo"><img src="/demo/img/aego-escudo.png" alt=""><a href="/">AEGO Barber</a></div>
+
+  <section id="login" class="hidden">
+    <h1>Painel do dono</h1>
+    <form id="fLogin" class="cartao" novalidate>
+      <label>E-mail<input id="lEmail" type="email" autocomplete="username" required maxlength="120"></label>
+      <label>Senha<input id="lSenha" type="password" autocomplete="current-password" required maxlength="128"></label>
+      <p id="lMsg" class="msg" role="alert"></p>
+      <button class="botao bloco" id="lEntrar" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="linha"><h1>Lojas</h1><button class="link" id="sair" type="button">Sair</button></div>
+    <div class="resumo" id="resumo"></div>
+    <button class="botao bloco" id="abrirNova" type="button">+ Nova loja</button>
+
+    <form id="fNova" class="cartao hidden" novalidate>
+      <h2>Nova loja</h2>
+      <label>Nome da barbearia<input id="nNome" required maxlength="60"></label>
+      <label>Endereço do link (slug)<input id="nSlug" required maxlength="40" pattern="[a-z0-9-]{3,40}" autocapitalize="off" spellcheck="false"><small id="nLink" class="mini"></small></label>
+      <label>E-mail de acesso ao painel<input id="nEmail" type="email" required maxlength="120" autocapitalize="off"></label>
+      <label>WhatsApp da barbearia (com DDD)<input id="nZap" type="tel" inputmode="numeric" maxlength="20"></label>
+      <label>Endereço<input id="nEnd" maxlength="120"></label>
+      <label>Bairro · Cidade<input id="nBairro" maxlength="60"></label>
+      <label>Instagram (opcional)<input id="nInsta" maxlength="40" autocapitalize="off"></label>
+      <label>Barbeiros (separe por vírgula)<input id="nEquipe" maxlength="130" placeholder="Ex.: João, Pedro"></label>
+      <div class="dupla">
+        <label>Plano<select id="nPlano"><option value="basico">Básico</option><option value="proprio">Próprio (+ entrada)</option></select></label>
+        <label>Período<select id="nPeriodo"><option value="semanal">Semanal</option><option value="quinzenal">Quinzenal</option><option value="mensal" selected>Mensal</option><option value="anual">Anual</option></select></label>
+      </div>
+      <p class="mini" id="nPreco"></p>
+      <div class="dupla">
+        <label>Situação<select id="nSit"><option value="teste">Teste</option><option value="ativa">Ativa</option></select></label>
+      </div>
+      <label>Dias de teste<input id="nDias" type="number" min="1" max="90" value="14"></label>
+      <label>Logo (opcional)<input id="nLogo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <p id="nMsg" class="msg" role="alert"></p>
+      <button class="botao bloco" id="nCriar" type="submit">Criar loja</button>
+      <button class="link bloco" id="nCancelar" type="button">Cancelar</button>
+    </form>
+
+    <div id="senhaNova" class="cartao destaque hidden" role="status"></div>
+    <div id="lista"></div>
+  </section>
+</main>
+</body>
+</html>

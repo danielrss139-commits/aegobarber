@@ -1,0 +1,21 @@
+.hidden{display:none!important}
+.cartao{background:#fff;border:1px solid #e6e4de;border-radius:16px;padding:16px;margin:14px 0}
+.cartao h2{margin-top:0}
+label{display:block;font-size:13px;font-weight:600;color:#444;margin:0 0 12px}
+input,select{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #d9d6cf;border-radius:12px;font:16px "Hanken Grotesk",system-ui,sans-serif;background:#fff;color:#151515}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bloco{display:block;width:100%;text-align:center;border:0;cursor:pointer;font:600 15px "Hanken Grotesk",system-ui,sans-serif}
+.link{background:none;border:0;color:#555;text-decoration:underline;cursor:pointer;font:14px "Hanken Grotesk",system-ui,sans-serif;padding:10px}
+.msg{color:#b3261e;font-size:14px;min-height:1em;margin:4px 0 10px}
+.linha{display:flex;align-items:center;justify-content:space-between}
+.resumo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.resumo div{background:#fff;border:1px solid #e6e4de;border-radius:14px;padding:12px}
+.resumo b{display:block;font-size:20px}.resumo span{font-size:12px;color:#666}
+.loja h3{margin:0 0 4px;font-size:17px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#efeee9;margin-right:6px}
+.tag.ativa{background:#e3f3e6;color:#1d6b2c}.tag.teste{background:#fff3d6;color:#7a5600}.tag.pausada{background:#fde4e1;color:#a32116}
+.dados{font-size:13px;color:#555;margin:8px 0;line-height:1.7}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.acoes button,.acoes a,.acoes select{flex:1 1 auto;border:1px solid #d9d6cf;background:#fafaf8;border-radius:12px;padding:10px;font:600 13px "Hanken Grotesk",system-ui,sans-serif;color:#151515;text-decoration:none;text-align:center;cursor:pointer}
+.destaque{border-color:#151515}
+.senha{font:600 18px ui-monospace,Menlo,monospace;background:#f3f2ee;padding:10px;border-radius:10px;word-break:break-all;margin:6px 0}

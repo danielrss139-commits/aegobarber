@@ -1,2 +1,7 @@
 node_modules
 .DS_Store
+dist/
+.wrangler/
+.dev.vars
+aegobarber-v2-credenciais.txt
+*credenciais*.txt

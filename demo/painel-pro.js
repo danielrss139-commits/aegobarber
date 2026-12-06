@@ -425,9 +425,9 @@
       .catch(function () { return { ok: false, erro: 'rede' }; });
   }
   var MSG_IA = {
-    'sem-chave': 'A IA ainda não foi ligada (falta a chave GEMINI_API_KEY na Vercel). O 3D ficou pronto; preencha os dados abaixo.',
-    'sem-funcao': 'A função de IA não está publicada neste endereço (ela roda na Vercel). O 3D ficou pronto; preencha os dados abaixo.',
-    'token': 'O token do painel não confere. Ajuste em Ajustes > Manutenção e Sistema.',
+    'sem-chave': 'A IA ainda não foi ligada (falta a chave GEMINI_API_KEY no Cloudflare). O 3D ficou pronto; preencha os dados abaixo.',
+    'sem-funcao': 'A função de IA não está publicada neste endereço . O 3D ficou pronto; preencha os dados abaixo.',
+    'token': 'Sua sessão expirou. Saia e entre de novo no painel.',
     'limite': 'A IA atingiu o limite de uso agora. Tente de novo em alguns minutos ou preencha à mão.',
     'rede': 'Sem internet para falar com a IA. Preencha os dados à mão.'
   };
