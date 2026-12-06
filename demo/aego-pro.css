@@ -1209,3 +1209,4 @@ html[data-theme="dark"] .pg-cliente .slots-c .slot.is-on { background: #f2f2f2 !
 .suc-outro { margin-top: 22px; color: #fff; border: 1px solid rgba(255,255,255,.28); border-radius: 99px; padding: 12px 22px; }
 .suc-ls { margin-top: 18px; }
 .suc-pe { margin-top: 40px; }
+.suc-dir { font-size: 9px; letter-spacing: .12em; margin: 8px 0 0; opacity: .7; }

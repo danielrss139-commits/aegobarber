@@ -588,7 +588,7 @@
       '<div class="suc-acoes rise" style="--i:5"><div class="suc-sep"><span>Confirmar e lembrar</span></div><div class="suc-circs">' + circ + '</div>' +
         '<button class="suc-outro" type="button" id="outro">Fazer outro agendamento</button>' +
         (links ? '<div class="suc-ls">' + links + '</div>' : '') + '</div>' +
-      '<footer class="suc-pe rise" style="--i:6"><p class="suc-dev">Desenvolvido por</p><img class="suc-aego" src="img/aego-logo.png" alt="AEGO" width="44" height="44"></footer>';
+      '<footer class="suc-pe rise" style="--i:6"><p class="suc-dev">Desenvolvido por</p><img class="suc-aego" src="img/aego-logo.png" alt="AEGO" width="44" height="44"><p class="suc-dir">© ' + new Date().getFullYear() + ' AEGO</p></footer>';
     $('suc-t').textContent = 'Até lá, ' + primeiro + '.';
     $('fluxo').classList.add('hidden');
     $('bar').classList.remove('is-on');
