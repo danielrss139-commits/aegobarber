@@ -562,13 +562,17 @@
     var wa = ZAP ? 'https://wa.me/' + ZAP + '?text=' + encodeURIComponent(texto) : '';
     var primeiro = String(ag.nome).split(' ')[0];
     var links = '';
-    if (wa) links += '<a class="btn btn-primary btn-block" target="_blank" rel="noopener noreferrer" href="' + esc(wa) + '">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-4A8 8 0 1 1 8.6 18.4z"/><path d="M9.2 9.3c.3 1.9 1.6 3.6 3.6 4.6l1.2-1.1 1.9.8-.3 1.6c-3.4.2-6.6-2.9-6.7-6.3l1.6-.4.8 1.9z"/></svg>' +
-      'Avisar no WhatsApp</a>';
-    if (MAPS) links += '<a class="btn btn-ghost btn-block" target="_blank" rel="noopener noreferrer" href="' + esc(MAPS) + '">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg>Como chegar</a>';
-    if (INSTA) links += '<a class="btn btn-ghost btn-block" target="_blank" rel="noopener noreferrer" href="' + esc(INSTA) + '">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5h8A4.5 4.5 0 0 1 20.5 8v8a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 16V8A4.5 4.5 0 0 1 8 3.5z"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r=".4"/></svg>@' + esc(LJ.instagram) + '</a>';
+    var ic = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + d + '"/></svg>'; };
+    var dt = function (min) { return ag.data.replace(/-/g, '') + 'T' + ('0' + Math.floor(min / 60)).slice(-2) + ('0' + (min % 60)).slice(-2) + '00'; };
+    var titulo = ag.servicoNome + ' · ' + LJ.nome, local = LJ.endereco || '';
+    var gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(titulo) + '&dates=' + dt(ag.inicio) + '/' + dt(ag.fim) +
+      '&ctz=America%2FBahia&location=' + encodeURIComponent(local) + '&details=' + encodeURIComponent(ag.barbeiroNome ? 'Com ' + ag.barbeiroNome : '');
+    var circ = '';
+    if (wa) circ += '<a class="suc-c" target="_blank" rel="noopener noreferrer" href="' + esc(wa) + '"><span>' + ic('M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z') + '</span>WhatsApp</a>';
+    circ += '<a class="suc-c" target="_blank" rel="noopener noreferrer" href="' + esc(gcal) + '"><span>' + ic('M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z') + '</span>Google</a>';
+    circ += '<button class="suc-c" type="button" id="suc-ics"><span>' + ic('M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701') + '</span>Apple</button>';
+    if (MAPS) links += '<a class="suc-l" target="_blank" rel="noopener noreferrer" href="' + esc(MAPS) + '">Como chegar</a>';
+    if (INSTA) links += '<a class="suc-l" target="_blank" rel="noopener noreferrer" href="' + esc(INSTA) + '">@' + esc(LJ.instagram) + '</a>';
     $('sucesso').innerHTML =
       '<div class="suc-fundo" aria-hidden="true"><img src="img/capa.webp" alt="" decoding="async"></div>' +
       '<a class="logo-link rise" style="--i:0" href="index.html" aria-label="' + esc(LJ.nome) + ', início">' + JC.marca('marca-md') + '</a>' +
@@ -581,9 +585,12 @@
         kv('Serviço', ag.servicoNome) + (ag.barbeiroNome ? kv('Barbeiro', ag.barbeiroNome) : '') + kv('Dia', cap(diaLongo(ag.data))) +
         kv('Horário', U.hhmm(ag.inicio) + ' – ' + U.hhmm(ag.fim), true) + kv('Valor', U.brlCurto(ag.preco), true) +
       '</div></div>' +
-      '<div class="links rise" style="--i:5">' + links +
-        '<button class="btn btn-text btn-block" type="button" id="outro">Fazer outro agendamento</button>' +
-      '</div>';
+      '<div class="suc-acoes rise" style="--i:5"><div class="suc-sep"><span>Confirmar e lembrar</span></div><div class="suc-circs">' + circ + '</div>' +
+        (links ? '<div class="suc-ls">' + links + '</div>' : '') +
+        '<button class="suc-outro" type="button" id="outro">Fazer outro agendamento</button></div>' +
+      '<footer class="suc-pe rise" style="--i:6"><p class="suc-sel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Conexão segura</p>' +
+        '<p class="suc-dev">Desenvolvido por</p><img class="suc-aego" src="img/aego-logo.png" alt="AEGO" width="44" height="44">' +
+        '<p class="suc-dir">© ' + new Date().getFullYear() + ' AEGO · Todos os direitos reservados</p></footer>';
     $('suc-t').textContent = 'Até lá, ' + primeiro + '.';
     $('fluxo').classList.add('hidden');
     $('bar').classList.remove('is-on');
@@ -591,6 +598,12 @@
     $('sucesso').classList.remove('suc-anim'); void $('sucesso').offsetWidth; $('sucesso').classList.add('suc-anim');
     window.scrollTo(0, 0);
     $('outro').addEventListener('click', reiniciar);
+    $('suc-ics').addEventListener('click', function () {
+      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AEGO//Barber//PT', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@aego', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+        'DTSTART:' + dt(ag.inicio), 'DTEND:' + dt(ag.fim), 'SUMMARY:' + titulo, 'LOCATION:' + local, 'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:' + titulo, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      var u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), l = document.createElement('a');
+      l.href = u; l.download = 'agendamento.ics'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+    });
   }
 
   function reiniciar() {

@@ -1187,3 +1187,22 @@ html[data-theme="dark"] .per-b.is-on { background: rgba(255,255,255,.14); color:
 html[data-theme="dark"] .pg-cliente .slots-c .slot { background: rgba(255,255,255,.05) !important; border-color: rgba(255,255,255,.1) !important; }
 html[data-theme="dark"] .pg-cliente .slots-c .slot.is-on { background: #f2f2f2 !important; color: #111 !important; }
 @media (prefers-reduced-motion: reduce) { .pg-cliente .step:not(.is-locked) > :not(.step-head) { animation: none; } }
+
+/* ===== v25: ações da confirmação em círculos + rodapé ===== */
+.suc-acoes { margin-top: 26px; }
+.suc-sep { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,.75); font-size: 13px; letter-spacing: .04em; }
+.suc-sep::before, .suc-sep::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.22); }
+.suc-circs { display: flex; justify-content: center; gap: 22px; margin-top: 18px; }
+.suc-c { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; font: inherit; font-size: 12px; letter-spacing: .03em; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+.suc-c span { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3); transition: transform .2s, background .2s; }
+.suc-c svg { width: 24px; height: 24px; color: #fff; }
+.suc-c:active span { transform: scale(.94); background: rgba(255,255,255,.22); }
+.suc-ls { display: flex; justify-content: center; gap: 22px; margin-top: 22px; }
+.suc-l { color: rgba(255,255,255,.85); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.35); }
+.suc-outro { display: block; margin: 18px auto 0; background: none; border: 0; color: rgba(255,255,255,.6); font: inherit; font-size: 14px; cursor: pointer; padding: 10px; }
+.suc-pe { margin: 34px 0 10px; text-align: center; color: rgba(255,255,255,.5); }
+.suc-sel { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; margin: 0 0 22px; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.7); }
+.suc-sel svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
+.suc-dev { font-size: 10px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; margin: 0 0 8px; }
+.suc-aego { display: block; margin: 0 auto; width: 44px; height: 44px; opacity: .85; }
+.suc-dir { font-size: 11px; margin: 8px 0 0; }
