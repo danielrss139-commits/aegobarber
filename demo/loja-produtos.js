@@ -16,7 +16,7 @@
   var calmo = JC.reduz;
 
   function dots(n) { var o = ''; for (var i = 1; i <= 5; i++) o += '<i class="' + (i <= n ? 'on' : '') + '"></i>'; return '<span class="dots" aria-label="Fixação ' + n + ' de 5">' + o + '</span>'; }
-  function capa(p) { var m = p.modelo3d || {}; var c = m.capa || (p.fotos && p.fotos.frente) || ''; return P3D.urlOk(c) ? c : ''; }
+  function capa(p) { var m = p.modelo3d || {}; var c = (p.fotos && p.fotos.frente) || m.capa || ''; return P3D.urlOk(c) ? c : ''; }
   var FIX = ['', 'leve', 'média-leve', 'média', 'forte', 'extra forte'];
 
   function carregar(tent) {
@@ -32,13 +32,13 @@
     var v = $('vitrine');
     if (!lista.length) { v.hidden = true; return; }
     v.hidden = false;
-    com3d = lista.filter(function (p) { return p.modelo3d; });
+    com3d = lista.filter(function (p) { return !!capa(p); });
     var big = (lista.map(function (p) { return p.categoria || 'Pomada'; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).join(' · ') + ' · ').toUpperCase();
     $('vtBig').innerHTML = '<span>' + esc(big + big + big) + '</span>';
     $('vtProg').innerHTML = com3d.map(function (_, i) { return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('');
     $('vtPin').hidden = !com3d.length;
     $('vtAnt').hidden = $('vtProx').hidden = com3d.length < 2;
-    var velhoM = $('vt3d').querySelectorAll('.vt-m'); if (palco) { palco.destruir(); palco = null; } velhoM.forEach(function (x) { x.remove(); });
+    var velhoM = $('vt3d').querySelectorAll('.vt-m'); if (palco && palco.destruir) { palco.destruir(); } palco = null; velhoM.forEach(function (x) { x.remove(); });
     $('vtCards').innerHTML = lista.map(function (p, i) {
       var c = capa(p);
       return '<article class="vt-card lg" style="--i:' + i + '" data-id="' + esc(p.id) + '">' +
@@ -65,10 +65,11 @@
     var box = document.createElement('div'); box.className = 'vt-m';
     if (!primeira && !calmo) { box.classList.add('entra'); box.style.setProperty('--d', dir); }
     el.appendChild(box);
-    palco = P3D.criar(box, p.modelo3d, { auto: visivel && !calmo, arrastar: false, faces: 28, inclinacao: -12 });
+    box.innerHTML = '<img class="vt-foto" src="' + esc(capa(p)) + '" alt="" width="720" height="720" decoding="async"><span class="vt-sombra"></span>';
+    palco = null;
     if (velho) {
       if (!primeira && !calmo) { velho.style.setProperty('--d', dir); velho.classList.add('sai'); }
-      setTimeout(function () { if (antigo) antigo.destruir(); if (velho.parentNode) velho.parentNode.removeChild(velho); }, calmo ? 0 : 420);
+      setTimeout(function () { if (antigo && antigo.destruir) antigo.destruir(); if (velho.parentNode) velho.parentNode.removeChild(velho); }, calmo ? 0 : 420);
     }
     if (!primeira && !calmo) requestAnimationFrame(function () { box.classList.remove('entra'); });
     var info = $('vtInfo');
@@ -104,7 +105,7 @@
   function abrir(id) {
     var p = lista.filter(function (x) { return x.id === id; })[0]; if (!p) return;
     var b = $('pdBody');
-    b.innerHTML = '<div class="pd-3d" id="pd3d"></div>' + (p.modelo3d ? '<p class="pd-dica">Arraste para girar</p>' : '') +
+    b.innerHTML = '<div class="pd-3d" id="pd3d"></div>' + '' +
       '<span class="pd-cat">' + esc([p.marca, p.categoria, p.conteudo].filter(Boolean).join(' · ')) + '</span>' +
       '<h2 class="pd-nome" id="pdT">' + esc(p.nome) + '</h2>' +
       '<div class="pd-chips">' + (p.fixacao ? '<span>' + dots(p.fixacao) + 'Fixação ' + FIX[p.fixacao] + '</span>' : '') + (p.brilho ? '<span>Brilho ' + esc(p.brilho.toLowerCase()) + '</span>' : '') + (p.indicacao ? '<span>' + esc(p.indicacao) + '</span>' : '') + '</div>' +
@@ -112,8 +113,7 @@
       (p.comoUsar ? '<p class="pd-desc small muted"><b>Como usar:</b> ' + esc(p.comoUsar) + '</p>' : '') +
       '<div class="pd-preco num">' + esc(U.brl(p.preco)) + '</div>';
     if (sheet3d) sheet3d.destruir();
-    if (p.modelo3d) sheet3d = P3D.criar($('pd3d'), p.modelo3d, { auto: true });
-    else $('pd3d').innerHTML = capa(p) ? '<img src="' + esc(capa(p)) + '" alt="" style="height:100%;margin:auto;object-fit:contain">' : '';
+    $('pd3d').innerHTML = capa(p) ? '<img src="' + esc(capa(p)) + '" alt="" style="height:100%;margin:auto;object-fit:contain">' : '';
     var msg = 'Olá! Vi no site a ' + p.nome + ' (' + U.brl(p.preco) + '). Quero reservar para retirar na barbearia.';
     var z = $('pdZap');
     if (LJ.whatsapp) { z.href = 'https://wa.me/' + LJ.whatsapp + '?text=' + encodeURIComponent(msg); z.classList.remove('hidden'); } else z.classList.add('hidden');

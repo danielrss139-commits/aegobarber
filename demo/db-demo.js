@@ -49,6 +49,12 @@ var FOTOS_DEMO = {
   function semear() {
     if (ler('semeado', false)) {   // quem abriu a demo antes desta versão ganha os produtos de exemplo
       if (localStorage.getItem(P + 'produtos') == null) localStorage.setItem(P + 'produtos', JSON.stringify(PRODUTOS_EXEMPLO()));
+      else if (!ler('prodFotosV2', false)) {   // v23: fotos novas e limpas nos produtos de exemplo
+        var novos = PRODUTOS_EXEMPLO(), atuais = ler('produtos', []);
+        atuais.forEach(function (p) { var n = novos.filter(function (x) { return x.id === p.id; })[0]; if (n) { p.fotos = n.fotos; p.modelo3d = n.modelo3d; } });
+        gravar('produtos', atuais);
+      }
+      localStorage.setItem(P + 'prodFotosV2', 'true');
       return;
     }
     var svcs = root.DBBase.SERVICOS_PADRAO.slice(), cfg = cfgPadrao(), h = U.hoje();
@@ -89,20 +95,20 @@ var FOTOS_DEMO = {
   }
   // 3 pomadas fictícias da marca AEGO (fotos e modelo 3D já prontos em img/prod-*)
   function PRODUTOS_EXEMPLO() {
-    function m(n, prop, cor) { return { lateral: FOTOS_DEMO['p' + n + '-lateral'], topo: FOTOS_DEMO['p' + n + '-tampa'], capa: FOTOS_DEMO['p' + n + '-frente'], proporcao: prop, cor: cor, versao: 1 }; }
+    function m(n, prop, cor) { return { lateral: FOTOS_DEMO['p' + n + '-lateral'], topo: FOTOS_DEMO['p' + n + '-tampa'], capa: 'img/produtos/p' + n + '.webp', proporcao: prop, cor: cor, versao: 1 }; }
     return [
       { id: 'p1', nome: 'AEGO Matte Clay', marca: 'AEGO', categoria: 'Argila', fixacao: 5, brilho: 'Fosco', conteudo: '70 g', preco: 59.9, estoque: 12, estoqueMin: 4, ativo: true, destaque: true, ordem: 1,
         descricao: 'Argila de fixação forte e efeito seco, sem brilho. Dá textura e volume que aguentam o dia inteiro, ideal para degradê, topetes e cortes texturizados.',
         comoUsar: 'Aqueça uma pequena quantidade entre as mãos e aplique no cabelo seco, de trás para frente.',
-        indicacao: 'Cabelos curtos a médios, finos ou grossos', fotos: { frente: FOTOS_DEMO['p1-frente'], topo: FOTOS_DEMO['p1-topo'] }, modelo3d: m(1, .758, '#5e6158'), ia: null, vendidos: 0 },
+        indicacao: 'Cabelos curtos a médios, finos ou grossos', fotos: { frente: 'img/produtos/p1.webp', topo: FOTOS_DEMO['p1-topo'] }, modelo3d: m(1, .758, '#5e6158'), ia: null, vendidos: 0 },
       { id: 'p2', nome: 'AEGO Fiber Wax', marca: 'AEGO', categoria: 'Cera', fixacao: 3, brilho: 'Fosco', conteudo: '100 ml', preco: 49.9, estoque: 3, estoqueMin: 4, ativo: true, destaque: false, ordem: 2,
         descricao: 'Cera em fibra com fixação média e acabamento natural. Remodela durante o dia e não deixa o cabelo duro, perfeita para um visual despojado.',
         comoUsar: 'Use pouca quantidade no cabelo seco ou levemente úmido e modele com os dedos.',
-        indicacao: 'Cabelos médios, lisos ou ondulados', fotos: { frente: FOTOS_DEMO['p2-frente'], topo: FOTOS_DEMO['p2-topo'] }, modelo3d: m(2, 1.02, '#6c674d'), ia: null, vendidos: 0 },
+        indicacao: 'Cabelos médios, lisos ou ondulados', fotos: { frente: 'img/produtos/p2.webp', topo: FOTOS_DEMO['p2-topo'] }, modelo3d: m(2, 1.02, '#6c674d'), ia: null, vendidos: 0 },
       { id: 'p3', nome: 'AEGO Shine Pomade', marca: 'AEGO', categoria: 'Pomada', fixacao: 3, brilho: 'Alto', conteudo: '85 g', preco: 44.9, estoque: 8, estoqueMin: 3, ativo: true, destaque: false, ordem: 3,
         descricao: 'Pomada à base d’água com brilho alto e fixação média. Sai fácil na lavagem e deixa o penteado clássico alinhado, do social ao pompadour.',
         comoUsar: 'Aplique no cabelo úmido para mais brilho ou no seco para mais controle. Finalize com pente.',
-        indicacao: 'Penteados clássicos, side part e pompadour', fotos: { frente: FOTOS_DEMO['p3-frente'], topo: FOTOS_DEMO['p3-topo'] }, modelo3d: m(3, .678, '#696e6a'), ia: null, vendidos: 0 }
+        indicacao: 'Penteados clássicos, side part e pompadour', fotos: { frente: 'img/produtos/p3.webp', topo: FOTOS_DEMO['p3-topo'] }, modelo3d: m(3, .678, '#696e6a'), ia: null, vendidos: 0 }
     ];
   }
   function sessao() { return ler('sessao', null); }

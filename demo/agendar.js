@@ -130,16 +130,18 @@
       duracao: l.reduce(function (t, s) { return t + Number(s.duracao || 0); }, 0), icone: l[0].icone, descricao: '' };
   }
   function renderServicos(anim) {
+    var sx = $('servicos').scrollLeft;
     $('servicos').innerHTML = st.servicos.map(function (s, i) {
       var on = (st.sel || []).indexOf(s.id) >= 0, x = extra(s);
       var th = '<span class="thumb" aria-hidden="true">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="" width="52" height="52" decoding="async"' + (i ? ' loading="lazy"' : '') + '>' : JC.icone(s)) + '</span>';
-      return '<li class="reveal' + (revelados ? ' is-in' : '') + '" style="--i:' + i + '"><button type="button" class="row svc opt' + (on ? ' is-on' : '') + '" role="checkbox" aria-checked="' + !!on + '" data-id="' + esc(s.id) + '">' +
-        th +
-        '<span class="row-main"><span class="row-title">' + esc(s.nome) + '</span><span class="row-sub" style="display:block">' + esc(dur(s.duracao)) + '</span></span>' +
-        '<span class="row-end">' + esc(U.brlCurto(s.preco)) + '<span class="row-mark" aria-hidden="true"></span></span></button>' +
-        (on && s.id === st.ultimo ? fotoHTML(s, anim) : '') + '</li>';
+      return '<li class="reveal is-in" style="--i:' + i + '"><button type="button" class="row svc sc opt' + (on ? ' is-on' : '') + '" role="checkbox" aria-checked="' + !!on + '" data-id="' + esc(s.id) + '">' +
+        '<span class="sc-n num" aria-hidden="true">' + pad(i + 1) + '</span>' + th +
+        '<span class="sc-nome">' + esc(s.nome) + '</span>' +
+        '<span class="sc-pe"><span class="sc-dur">' + esc(dur(s.duracao)) + '</span><span class="sc-preco num">' + esc(U.brlCurto(s.preco)) + '</span></span>' +
+        '<span class="row-mark" aria-hidden="true"></span></button></li>';
     }).join('');
-    if (!revelados) observarLinhas();
+    $('servicos').scrollLeft = sx;
+    revelados = true;
   }
   function observarLinhas() {
     var lis = $('servicos').querySelectorAll('.reveal');
@@ -165,7 +167,7 @@
     revelados = true;
     if (!st.servico) {
       msgHorario(''); renderServicos(false);
-      ['s2', 's3', 's4'].forEach(function (x) { $(x).classList.add('is-locked'); });
+      ['s2', 's3', 'sB', 's4'].forEach(function (x) { $(x).classList.add('is-locked'); });
       st.inicio = null; atualizarBarra(); return;
     }
     st.inicio = null;
@@ -173,10 +175,7 @@
       msgHorario('');
       renderServicos(true);
       var nb = $('servicos').querySelector('.row[data-id="' + st.ultimo + '"]');
-      if (nb) setTimeout(function () {
-        var r = nb.getBoundingClientRect();
-        if (r.top < 0 || r.top > window.innerHeight * .45) window.scrollTo({ top: r.top + window.scrollY - 16, behavior: reduz ? 'auto' : 'smooth' });
-      }, 60);
+      if (nb) pop(nb);
     }
     $('s2').classList.remove('is-locked');
     renderDias();
@@ -367,10 +366,37 @@
       var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on);
     });
     pop(b);
+    var primeira = $('sB').classList.contains('is-locked');
+    $('sB').classList.remove('is-locked');
+    if (st.barbeiro) $('s4').classList.remove('is-locked');
+    atualizarBarra();
+    if (primeira) setTimeout(function () { rolarPara('sB'); }, 160);
+  });
+
+  /* ---------- barbeiro (equipe) ---------- */
+  var EQUIPE = (Array.isArray(LJ.equipe) && LJ.equipe.length ? LJ.equipe : [
+    { id: 'b1', nome: 'Léo', funcao: 'Degradê', foto: 'img/equipe/b1.webp' },
+    { id: 'b2', nome: 'Caio', funcao: 'Barba', foto: 'img/equipe/b2.webp' },
+    { id: 'b3', nome: 'Davi', funcao: 'Tesoura', foto: 'img/equipe/b3.webp' }
+  ]).slice(0, 4);
+  function renderEquipe() {
+    $('barbeiros').innerHTML = EQUIPE.map(function (b, i) {
+      var on = st.barbeiro && st.barbeiro.id === b.id;
+      return '<button type="button" class="eq opt' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + !!on + '" data-b="' + esc(b.id) + '" style="--i:' + i + '">' +
+        '<span class="eq-foto"><img src="' + esc(b.foto) + '" alt="" width="240" height="240" loading="lazy" decoding="async"></span>' +
+        '<span class="eq-nome">' + esc(b.nome) + '</span><span class="eq-fn">' + esc(b.funcao || '') + '</span></button>';
+    }).join('');
+  }
+  renderEquipe();
+  $('barbeiros').addEventListener('click', function (e) {
+    var b = e.target.closest('.eq'); if (!b || st.feito) return;
+    st.barbeiro = EQUIPE.filter(function (x) { return x.id === b.dataset.b; })[0] || null;
+    $('barbeiros').querySelectorAll('.eq').forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on); });
+    pop(b);
     var primeira = $('s4').classList.contains('is-locked');
     $('s4').classList.remove('is-locked');
     atualizarBarra();
-    if (primeira) setTimeout(function () { rolarPara('s4'); }, 140);
+    if (primeira) setTimeout(function () { rolarPara('s4'); }, 160);
   });
 
   /* ---------- seus dados (mesmas regras do servidor) ---------- */
@@ -414,6 +440,7 @@
     $('s1').classList.toggle('is-done', !!st.servico);
     $('s2').classList.toggle('is-done', !!st.data);
     $('s3').classList.toggle('is-done', st.inicio != null);
+    $('sB').classList.toggle('is-done', !!st.barbeiro);
     $('s4').classList.toggle('is-done', nomeOk() && telOk());
     if (!st.servico) { bar.classList.remove('is-on'); return; }
     bar.classList.add('is-on');
@@ -422,7 +449,7 @@
     if (st.data) p.push(cap(diaLongo(st.data)));
     $('sum2').textContent = st.inicio != null ? p.join(' ') + ' às ' + U.hhmm(st.inicio)
       : p.concat(st.data ? 'escolha o horário' : 'escolha o dia').join(' · ');
-    var pronto = st.data && st.inicio != null && nomeOk() && telOk();
+    var pronto = st.data && st.inicio != null && st.barbeiro && nomeOk() && telOk();
     $('continuar').classList.toggle('is-ready', !!pronto);
     $('continuar').setAttribute('aria-disabled', pronto ? 'false' : 'true');
     $('continuar').style.opacity = pronto ? '' : '.5';
@@ -436,6 +463,7 @@
     if (st.enviando) return;
     if (!st.data) { toast('Escolha o dia.'); rolarPara('s2'); return; }
     if (st.inicio == null) { toast('Escolha um horário.'); rolarPara('s3'); return; }
+    if (!st.barbeiro) { toast('Escolha o barbeiro.'); rolarPara('sB'); return; }
     if (!nomeOk()) {
       $('f-nome').classList.add('is-error'); $('f-nome').querySelector('.field-hint').classList.remove('hidden');
       rolarPara('s4'); $('nome').focus({ preventScroll: true }); return;
@@ -452,13 +480,14 @@
   function kv(k, v, num) { return '<div class="kv-row"><span class="kv-k">' + esc(k) + '</span><span class="kv-v' + (num ? ' num' : '') + '">' + esc(v) + '</span></div>'; }
   function resumoKV() {
     return kv('Serviço', st.servico.nome) +
+      kv('Barbeiro', st.barbeiro ? st.barbeiro.nome : '—') +
       kv('Dia', cap(diaLongo(st.data))) +
       kv('Horário', U.hhmm(st.inicio) + ' – ' + U.hhmm(st.inicio + Number(st.servico.duracao)), true) +
       kv('Nome', nomeLimpo()) +
       kv('Valor', U.brlCurto(st.servico.preco), true);
   }
   function abrirSheet() {
-    st.pend = { servico: st.servico, data: st.data, inicio: st.inicio };
+    st.pend = { servico: st.servico, data: st.data, inicio: st.inicio, barbeiro: st.barbeiro };
     $('sheet-kv').innerHTML = resumoKV();
     $('sheet-msg').classList.add('hidden'); $('sheet-msg').classList.remove('sheet-lento');
     $('confirmar').disabled = false; $('confirmar').textContent = 'Confirmar agendamento';
@@ -488,8 +517,9 @@
     DB.criarAgendamento({
       nome: nomeLimpo(), telefone: telDigitos($('zap').value),
       servicoId: p.servico.id, servicoNome: p.servico.nome, preco: p.servico.preco, duracao: p.servico.duracao,
-      data: p.data, inicio: p.inicio
+      data: p.data, inicio: p.inicio, barbeiroId: p.barbeiro && p.barbeiro.id, barbeiroNome: p.barbeiro && p.barbeiro.nome
     }).then(function (ag) {
+      if (p.barbeiro && !ag.barbeiroNome) ag = Object.assign({}, ag, { barbeiroNome: p.barbeiro.nome, barbeiroFoto: p.barbeiro.foto });
       clearTimeout(lento); st.enviando = false;
       fecharSheet(); sucesso(ag);
     }).catch(function (err) {
@@ -516,7 +546,7 @@
   /* ---------- sucesso ---------- */
   function sucesso(ag) {
     st.feito = true;
-    var texto = 'Olá! Marquei ' + ag.servicoNome + ' ' + diaZap(ag.data) + ' às ' + U.hhmm(ag.inicio) + ' na ' + LJ.nome + '. Nome: ' + ag.nome;
+    var texto = 'Olá! Marquei ' + ag.servicoNome + (ag.barbeiroNome ? ' com ' + ag.barbeiroNome : '') + ' ' + diaZap(ag.data) + ' às ' + U.hhmm(ag.inicio) + ' na ' + LJ.nome + '. Nome: ' + ag.nome;
     var wa = ZAP ? 'https://wa.me/' + ZAP + '?text=' + encodeURIComponent(texto) : '';
     var primeiro = String(ag.nome).split(' ')[0];
     var links = '';
@@ -530,12 +560,12 @@
     $('sucesso').innerHTML =
       '<a class="logo-link rise" style="--i:0" href="index.html" aria-label="' + esc(LJ.nome) + ', início">' + JC.marca('marca-md') + '</a>' +
       '<div class="gl suc-card">' +
-      '<svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M20 33.5l8 8 16-18"/></svg>' +
+      '<div class="suc-ok" aria-hidden="true"><span class="suc-onda"></span><span class="suc-onda o2"></span><svg class="check suc-check" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M20 33.5l8 8 16-18"/></svg></div>' +
       '<p class="eyebrow rise" style="--i:1">Horário marcado</p>' +
       '<h1 class="rise" style="--i:2;margin-top:8px" id="suc-t"></h1>' +
       '<p class="muted rise" style="--i:3;margin:6px 0 0">' + (wa ? 'Avise a barbearia no WhatsApp para confirmar.' : 'Até breve! Chegue alguns minutos antes.') + '</p>' +
-      '<div class="kv rise" style="--i:4">' +
-        kv('Serviço', ag.servicoNome) + kv('Dia', cap(diaLongo(ag.data))) +
+      '<div class="kv suc-kv">' +
+        kv('Serviço', ag.servicoNome) + (ag.barbeiroNome ? kv('Barbeiro', ag.barbeiroNome) : '') + kv('Dia', cap(diaLongo(ag.data))) +
         kv('Horário', U.hhmm(ag.inicio) + ' – ' + U.hhmm(ag.fim), true) + kv('Valor', U.brlCurto(ag.preco), true) +
       '</div></div>' +
       '<div class="links rise" style="--i:5">' + links +
@@ -545,15 +575,16 @@
     $('fluxo').classList.add('hidden');
     $('bar').classList.remove('is-on');
     $('sucesso').classList.remove('hidden');
+    $('sucesso').classList.remove('suc-anim'); void $('sucesso').offsetWidth; $('sucesso').classList.add('suc-anim');
     window.scrollTo(0, 0);
     $('outro').addEventListener('click', reiniciar);
   }
 
   function reiniciar() {
-    st.feito = false; st.servico = null; st.sel = []; st.ultimo = null; st.data = null; st.inicio = null; st.livres = [];
+    st.feito = false; st.servico = null; st.sel = []; st.ultimo = null; st.data = null; st.inicio = null; st.livres = []; st.barbeiro = null; renderEquipe();
     $('nome').value = ''; $('zap').value = '';
     msgHorario('');
-    ['s2', 's3', 's4'].forEach(function (id) { $(id).classList.add('is-locked'); });
+    ['s2', 's3', 'sB', 's4'].forEach(function (id) { $(id).classList.add('is-locked'); });
     $('horarios').innerHTML = '<p class="muted small">Escolha o serviço e o dia para ver os horários livres.</p>';
     $('nlivres').textContent = '';
     renderServicos(); renderDias(); atualizarBarra();

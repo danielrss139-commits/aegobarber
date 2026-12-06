@@ -33,6 +33,7 @@
 <script src="agendar.js" defer></script>
 <script src="trilha.js" defer></script>
 <script src="avaliacoes.js" defer></script>
+<script src="saudacao.js" defer></script>
 <script src="produto3d.js" defer></script>
 <script src="loja-produtos.js" defer></script>
 </head>
@@ -43,9 +44,9 @@
 <main id="fluxo" class="wrap">
   <header class="hero">
     <div class="capa rise" style="--i:0">
-      <img class="capa-img" src="img/capa.webp" alt="Barbeiro realizando acabamento em um corte" width="1122" height="1402" fetchpriority="high" decoding="async" loading="eager">
+      <img class="capa-img" src="img/capa.webp" alt="Barbeiro realizando acabamento em um corte" width="1536" height="1919" fetchpriority="high" decoding="async" loading="eager">
       <img class="capa-logo" src="img/aego-logo.png" alt="AEGO">
-      <p class="capa-frase">Cada corte<br>conta uma história.</p>
+      <p class="capa-frase" aria-live="polite">Cada corte<br>conta uma história.</p>
     </div>
     <h1 class="hero-nome rise" style="--i:1" data-loja="nome"></h1>
     <p class="hero-lede rise" style="--i:2" data-loja="slogan"></p>
@@ -57,10 +58,10 @@
     <div class="marquee" id="marquee"><div class="marquee-track" id="mtrack"></div></div>
   </section>
 
-  <div class="trilha" id="trilha"><div class="trilha-linha" aria-hidden="true"><i id="trilhaFill"></i></div>
+  <div class="trilha" id="trilha">
   <section class="step gl rise" style="--i:4" id="s1" aria-labelledby="t1">
-    <div class="step-head"><span class="step-dot" aria-hidden="true"></span><h2 class="step-title" id="t1">Serviço</h2><span class="step-note">pode escolher mais de um</span></div>
-    <ul class="list" id="servicos" role="radiogroup" aria-labelledby="t1"></ul>
+    <div class="step-head"><span class="step-dot" aria-hidden="true"></span><h2 class="step-title" id="t1">Serviço</h2><span class="step-note">deslize · escolha um ou mais</span></div>
+    <ul class="list svc-trilho" id="servicos" role="radiogroup" aria-labelledby="t1"></ul>
   </section>
 
   <section class="step gl is-locked rise" style="--i:5" id="s2" aria-labelledby="t2">
@@ -75,6 +76,11 @@
     <div class="step-head"><span class="step-dot" aria-hidden="true"></span><h2 class="step-title" id="t3">Horário</h2><span class="step-note" id="nlivres"></span></div>
     <p class="msg hidden" id="msg-horario" role="alert"></p>
     <div id="horarios"><p class="muted small">Escolha o serviço e o dia para ver os horários livres.</p></div>
+  </section>
+
+  <section class="step gl is-locked rise" style="--i:7" id="sB" aria-labelledby="tB">
+    <div class="step-head"><span class="step-dot" aria-hidden="true"></span><h2 class="step-title" id="tB">Barbeiro</h2><span class="step-note" id="bNote">quem vai te atender</span></div>
+    <div class="equipe" id="barbeiros" role="radiogroup" aria-labelledby="tB"></div>
   </section>
 
   <section class="step gl is-locked rise" style="--i:7" id="s4" aria-labelledby="t4">
