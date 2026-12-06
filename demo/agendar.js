@@ -351,14 +351,26 @@
     // entra com leve tilt só quando muda o dia/serviço (atualização ao vivo não anima de novo)
     var chave = st.data + '|' + (st.servico && st.servico.id + ':' + st.servico.duracao), anim = !reduz && chave !== ultimaGrade;
     ultimaGrade = chave;
-    box.innerHTML = '<div class="slots" role="radiogroup" aria-labelledby="t3">' + st.livres.map(function (t, i) {
+    var PER = [['m', 'Manhã', 0, 720], ['t', 'Tarde', 720, 1080], ['n', 'Noite', 1080, 1441]];
+    var grupos = PER.map(function (p) { return { id: p[0], nome: p[1], l: st.livres.filter(function (t) { return t >= p[2] && t < p[3]; }) }; }).filter(function (g) { return g.l.length; });
+    var temSel = st.inicio != null && grupos.some(function (g) { return g.id === st.periodo && g.l.indexOf(st.inicio) >= 0; });
+    if (!grupos.some(function (g) { return g.id === st.periodo; })) st.periodo = null;
+    if (st.inicio != null && !temSel) grupos.forEach(function (g) { if (g.l.indexOf(st.inicio) >= 0) st.periodo = g.id; });
+    if (!st.periodo) st.periodo = grupos[0].id;
+    var g = grupos.filter(function (x) { return x.id === st.periodo; })[0];
+    box.innerHTML = (grupos.length > 1 ? '<div class="per" role="tablist">' + grupos.map(function (x) {
+        return '<button type="button" class="per-b' + (x.id === st.periodo ? ' is-on' : '') + '" role="tab" aria-selected="' + (x.id === st.periodo) + '" data-per="' + x.id + '">' + x.nome + '<small class="num">' + x.l.length + '</small></button>';
+      }).join('') + '</div>' : '') +
+      '<div class="slots slots-c" role="radiogroup" aria-labelledby="t3">' + g.l.map(function (t, i) {
       var on = st.inicio === t;
       return '<button type="button" class="slot opt' + (on ? ' is-on' : '') + (anim ? ' tilt-in' : '') + '" role="radio" aria-checked="' + on + '" data-t="' + Number(t) + '"' +
-        (anim ? ' style="--i:' + Math.min(i, 16) + '"' : '') + '>' + U.hhmm(t) + '</button>';
+        (anim ? ' style="--i:' + Math.min(i, 12) + '"' : '') + '>' + U.hhmm(t) + '</button>';
     }).join('') + '</div>';
   }
   $('horarios').addEventListener('click', function (e) {
     if (e.target.closest('[data-recarregar-h]')) { carregarHorarios(); return; }
+    var pb = e.target.closest('[data-per]');
+    if (pb) { st.periodo = pb.dataset.per; ultimaGrade = ''; renderHorarios(); return; }
     var b = e.target.closest('.slot'); if (!b || st.feito) return;
     st.inicio = +b.dataset.t;
     msgHorario('');
