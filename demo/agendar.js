@@ -383,8 +383,8 @@
     $('barbeiros').innerHTML = EQUIPE.map(function (b, i) {
       var on = st.barbeiro && st.barbeiro.id === b.id;
       return '<button type="button" class="eq opt' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + !!on + '" data-b="' + esc(b.id) + '" style="--i:' + i + '">' +
-        '<span class="eq-foto"><img src="' + esc(b.foto) + '" alt="" width="240" height="240" loading="lazy" decoding="async"></span>' +
-        '<span class="eq-nome">' + esc(b.nome) + '</span><span class="eq-fn">' + esc(b.funcao || '') + '</span></button>';
+        '<span class="eq-foto"><img src="' + esc(b.foto) + '" alt="" width="240" height="240" loading="lazy" decoding="async">' +
+        '<span class="eq-nome">' + esc(b.nome) + '</span></span></button>';
     }).join('');
   }
   renderEquipe();
@@ -558,8 +558,9 @@
     if (INSTA) links += '<a class="btn btn-ghost btn-block" target="_blank" rel="noopener noreferrer" href="' + esc(INSTA) + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5h8A4.5 4.5 0 0 1 20.5 8v8a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 16V8A4.5 4.5 0 0 1 8 3.5z"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r=".4"/></svg>@' + esc(LJ.instagram) + '</a>';
     $('sucesso').innerHTML =
+      '<div class="suc-fundo" aria-hidden="true"><img src="img/capa.webp" alt="" decoding="async"></div>' +
       '<a class="logo-link rise" style="--i:0" href="index.html" aria-label="' + esc(LJ.nome) + ', início">' + JC.marca('marca-md') + '</a>' +
-      '<div class="gl suc-card">' +
+      '<div class="gl suc-card suc-vidro">' +
       '<div class="suc-ok" aria-hidden="true"><span class="suc-onda"></span><span class="suc-onda o2"></span><svg class="check suc-check" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M20 33.5l8 8 16-18"/></svg></div>' +
       '<p class="eyebrow rise" style="--i:1">Horário marcado</p>' +
       '<h1 class="rise" style="--i:2;margin-top:8px" id="suc-t"></h1>' +
