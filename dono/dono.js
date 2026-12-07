@@ -49,113 +49,199 @@
       $('lista').textContent = msg(err);
     });
   }
+  var TODAS = [], FILTRO = 'todas', ABERTOS = {}, PRIMEIRA = true;
+  var FILTROS = [['todas', 'Todas'], ['ativa', 'Ativas'], ['teste', 'Em teste'], ['pausada', 'Pausadas']];
   function render(r) {
-    var todas = r.lojas || [];
-    var pend = todas.filter(function (l) { return l.emAnalise; });
-    var lojas = todas.filter(function (l) { return !l.emAnalise; });
+    TODAS = r.lojas || [];
+    var pend = TODAS.filter(function (l) { return l.emAnalise; });
+    var lojas = TODAS.filter(function (l) { return !l.emAnalise; });
+    // aguardando aprovação (só aparece quando tem)
     var pb = $('pendentes'); pb.textContent = '';
-    if (pend.length) {
-      var h = el('h2', 'pend-titulo', 'Cadastros em análise'); h.appendChild(el('span', '', String(pend.length))); pb.appendChild(h);
-      pend.sort(function (a, b) { return (a.analise && a.analise.enviadoEm || 0) - (b.analise && b.analise.enviadoEm || 0); });
-      pend.forEach(function (l) { pb.appendChild(cartaoPendente(l)); });
-    }
+    $('secPend').classList.toggle('hidden', !pend.length);
+    $('contaPend').textContent = String(pend.length);
+    pend.sort(function (a, b) { return (a.analise && a.analise.enviadoEm || 0) - (b.analise && b.analise.enviadoEm || 0); });
+    pend.forEach(function (l) { pb.appendChild(cartaoPendente(l)); });
+    // resumo
     var mensal = 0, potencial = 0, entradas = 0, ativas = 0, testes = 0;
     lojas.forEach(function (l) {
       var p = preco(l.plano, l.periodo);
       if (l.situacaoEfetiva === 'ativa') { mensal += p.porMes; ativas++; entradas += p.entrada; }
       else if (l.situacaoEfetiva === 'teste') { potencial += p.porMes; testes++; }
     });
-    var ct = $('contagem'); ct.textContent = '';
-    [[ativas, 'ativas'], [pend.length, 'em análise'], [todas.length, 'total']].forEach(function (x) {
-      var d = el('div'); d.appendChild(el('b', '', String(x[0]))); d.appendChild(el('span', '', x[1])); ct.appendChild(d);
-    });
     var res = $('resumo'); res.textContent = '';
-    [[brl(mensal), 'receita mensal estimada (ativas)'], [brl(potencial), 'a mais se os testes virarem clientes'],
-      [ativas + ' / ' + lojas.length, 'lojas ativas / total'], [brl(entradas), 'entradas do plano Próprio (ativas)']].forEach(function (x) {
-      var d = el('div'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); res.appendChild(d);
+    var top = el('div', 'res-receita');
+    top.appendChild(el('span', 'res-rot', 'Receita por mês (ativas)'));
+    top.appendChild(el('b', '', brl(mensal)));
+    res.appendChild(top);
+    var nums = el('div', 'res-nums');
+    [[ativas, 'Lojas ativas', 'ativa'], [testes, 'Em teste', 'teste'], [pend.length, 'Em análise', 'analise']].forEach(function (x) {
+      var d = el('div', 'res-num'); d.setAttribute('data-res', x[2]);
+      d.appendChild(el('b', '', String(x[0]))); d.appendChild(el('span', '', x[1])); nums.appendChild(d);
+    });
+    res.appendChild(nums);
+    var sec = el('div', 'res-extra');
+    [['+ ' + brl(potencial) + '/mês', 'a mais se os testes virarem clientes'], [brl(entradas), 'entradas do Próprio (ativas)']].forEach(function (x) {
+      var d = el('p'); d.appendChild(el('b', '', x[0])); d.appendChild(document.createTextNode(' ' + x[1])); sec.appendChild(d);
+    });
+    res.appendChild(sec);
+    // filtros
+    var cont = { todas: lojas.length, ativa: 0, teste: 0, pausada: 0 };
+    lojas.forEach(function (l) { if (cont[l.situacaoEfetiva] != null) cont[l.situacaoEfetiva]++; });
+    var fb = $('filtros'); fb.textContent = '';
+    FILTROS.forEach(function (f) {
+      var b = el('button', 'chip', f[1]); b.type = 'button'; b.setAttribute('data-filtro', f[0]);
+      b.appendChild(el('span', 'chip-n', String(cont[f[0]])));
+      b.setAttribute('aria-pressed', String(FILTRO === f[0]));
+      b.addEventListener('click', function () { FILTRO = f[0]; render({ lojas: TODAS }); });
+      fb.appendChild(b);
+    });
+    desenharLista();
+  }
+  function desenharLista() {
+    var lojas = TODAS.filter(function (l) { return !l.emAnalise; });
+    var q = slugDe($('busca').value).replace(/-/g, ' ').trim();
+    var vis = lojas.filter(function (l) {
+      if (FILTRO !== 'todas' && l.situacaoEfetiva !== FILTRO) return false;
+      return !q || slugDe(l.nome).replace(/-/g, ' ').indexOf(q) >= 0;
     });
     var box = $('lista'); box.textContent = '';
-    if (!lojas.length) box.appendChild(el('p', 'mini', 'Nenhuma loja ativa ainda. Toque em "+ Nova loja".'));
-    lojas.forEach(function (l) { box.appendChild(cartao(l)); });
+    box.classList.toggle('anima', PRIMEIRA); PRIMEIRA = false;
+    if (!lojas.length) box.appendChild(el('p', 'vazio', 'Nenhuma loja ainda. Toque em "+ Nova loja".'));
+    else if (!vis.length) box.appendChild(el('p', 'vazio', 'Nenhuma loja encontrada com esse filtro.'));
+    vis.forEach(function (l) { box.appendChild(cartao(l)); });
   }
+  $('busca').addEventListener('input', desenharLista);
+
   var DIAS3 = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
   function textoHorarios(h) {
     if (!h) return '—';
     return [1, 2, 3, 4, 5, 6, 0].filter(function (i) { return h[i]; }).map(function (i) { return DIAS3[i] + ' ' + hm(h[i][0]) + '–' + hm(h[i][1]); }).join(' · ') || 'Fechado';
   }
+  function zapBonito(z) {
+    var d = String(z || '').replace(/\D/g, ''); if (d.length > 11 && d.slice(0, 2) === '55') d = d.slice(2);
+    if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return z || '—';
+  }
+  // lista de informações com rótulos alinhados (rótulo à esquerda, valor à direita)
+  function lista(linhas) {
+    var dl = el('dl', 'info');
+    linhas.forEach(function (x) {
+      var r = el('div', 'info-l'); r.appendChild(el('dt', '', x[0]));
+      var dd = el('dd'); if (x[1] && x[1].nodeType) dd.appendChild(x[1]); else dd.textContent = x[1]; r.appendChild(dd);
+      dl.appendChild(r);
+    });
+    return dl;
+  }
+  function linkZap(z, txt) {
+    if (!z) return '—';
+    var a = el('a', 'zap', zapBonito(z)); a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.href = 'https://wa.me/' + String(z).replace(/\D/g, '') + (txt ? '?text=' + encodeURIComponent(txt) : '');
+    return a;
+  }
+  function copiavel(texto, rotulo) {
+    var w = el('span', 'copia');
+    var t = el('span', 'copia-txt', texto.replace(/^https?:\/\//, '')); t.title = texto; w.appendChild(t);
+    var b = el('button', 'copia-btn', 'Copiar'); b.type = 'button'; b.setAttribute('data-acao', 'copiar'); b.setAttribute('aria-label', 'Copiar ' + rotulo);
+    b.addEventListener('click', function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () { b.textContent = 'Copiado'; }, function () { b.textContent = 'Erro'; })
+        .then(function () { setTimeout(function () { b.textContent = 'Copiar'; }, 1800); });
+    });
+    w.appendChild(b); return w;
+  }
+  function etiquetas(st, textoSt, l) {
+    var t = el('div', 'etq');
+    t.appendChild(el('span', 'tag ' + st, textoSt));
+    t.appendChild(el('span', 'etq-txt', (l.plano === 'proprio' ? 'Próprio' : 'Básico') + ' · ' + (PRECOS.periodos[l.periodo] || PRECOS.periodos.mensal).nome));
+    return t;
+  }
   function cartaoPendente(l) {
     var a = l.analise || {}, c = el('div', 'cartao loja pendente'); c.setAttribute('data-slug', l.slug); c.setAttribute('data-pendente', '1');
     c.appendChild(el('h3', '', l.nome));
-    var t = el('div'); t.appendChild(el('span', 'tag analise', 'Em análise'));
-    t.appendChild(el('span', 'tag', l.plano === 'proprio' ? 'Próprio' : 'Básico'));
-    t.appendChild(el('span', 'tag', (PRECOS.periodos[l.periodo] || PRECOS.periodos.mensal).nome)); c.appendChild(t);
-    var dd = el('div', 'dados');
-    [['Responsável', a.donoNome || '—'], ['WhatsApp', l.whatsapp || '—'], ['Bairro · Cidade', l.bairroCidade || '—'], ['Endereço', l.endereco || '—'],
-      ['Link pedido', location.origin + '/b/' + l.slug + '/'], ['Cobrança', preco(l.plano, l.periodo).texto], ['Barbeiros', String(a.numBarbeiros || '—')],
-      ['Instagram', l.instagram ? '@' + l.instagram : '—'], ['Logo', l.temLogo ? 'enviada' : 'não'], ['Login do painel', l.email || '—'],
-      ['Horários', textoHorarios(a.horarios)], ['Enviado em', a.enviadoEm ? new Date(a.enviadoEm).toLocaleString('pt-BR', { timeZone: 'America/Bahia' }) : '—']].forEach(function (x) {
-      var linha = el('div'); linha.appendChild(el('b', '', x[0] + ': ')); linha.appendChild(document.createTextNode(x[1])); dd.appendChild(linha);
-    });
-    var sv = el('div'); sv.appendChild(el('b', '', 'Serviços:'));
-    var ul = el('ul', 'pend-svc');
-    (a.servicos || []).forEach(function (s) { ul.appendChild(el('li', '', s.nome + ' — ' + brl(s.preco) + ' · ' + s.duracao + ' min')); });
-    sv.appendChild(ul); dd.appendChild(sv);
-    c.appendChild(dd);
-    var ac = el('div', 'acoes');
-    if (l.whatsapp) {
-      var z = el('a', '', 'WhatsApp'); z.target = '_blank'; z.rel = 'noopener noreferrer';
-      z.href = 'https://wa.me/' + l.whatsapp + '?text=' + encodeURIComponent('Olá, ' + (a.donoNome || '').split(' ')[0] + '! Aqui é da AEGO. Recebemos o cadastro da ' + l.nome + '.');
-      ac.appendChild(z);
+    c.appendChild(etiquetas('analise', 'Em análise', l));
+    var enviado = a.enviadoEm ? new Date(a.enviadoEm).toLocaleString('pt-BR', { timeZone: 'America/Bahia', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+    c.appendChild(lista([['Responsável', a.donoNome || '—'], ['WhatsApp', linkZap(l.whatsapp)], ['Cidade', l.bairroCidade || '—'], ['Endereço', l.endereco || '—'],
+      ['Cobrança', preco(l.plano, l.periodo).texto], ['Barbeiros', String(a.numBarbeiros || '—')], ['Instagram', l.instagram ? '@' + l.instagram : '—'],
+      ['Logo', l.temLogo ? 'enviada' : 'não'], ['Link pedido', copiavel(location.origin + '/b/' + l.slug + '/', 'link')], ['Login', l.email || '—'],
+      ['Horários', textoHorarios(a.horarios)], ['Enviado em', enviado]]));
+    if ((a.servicos || []).length) {
+      var sv = el('div', 'pend-svc-box'); sv.appendChild(el('p', 'grupo-tit', 'Serviços'));
+      var ul = el('ul', 'pend-svc');
+      a.servicos.forEach(function (s) { var li = el('li'); li.appendChild(el('span', '', s.nome)); li.appendChild(el('span', 'svc-v', brl(s.preco) + ' · ' + s.duracao + ' min')); ul.appendChild(li); });
+      sv.appendChild(ul); c.appendChild(sv);
     }
+    var ac = el('div', 'acoes-duas');
     var ap = botao('Aprovar', function () {
       if (!confirm('Aprovar ' + l.nome + '? O link e o painel passam a funcionar.')) return;
       return api('/api/dono/aprovar', { id: l.id }).then(carregar);
-    }, 'aprovar'); ap.classList.add('aprovar'); ac.appendChild(ap);
-    var rc = botao('Recusar/Excluir', function () {
+    }, 'aprovar'); ap.className = 'btn-pri'; ac.appendChild(ap);
+    var rc = botao('Recusar', function () {
       if (!confirm('Recusar e apagar o cadastro da ' + l.nome + '? Isso não pode ser desfeito.')) return;
       return api('/api/dono/recusar', { id: l.id }).then(carregar);
-    }, 'recusar'); rc.classList.add('recusar'); ac.appendChild(rc);
+    }, 'recusar'); rc.className = 'btn-sec perigo'; ac.appendChild(rc);
     c.appendChild(ac);
+    if (l.whatsapp) {
+      var z = linkZap(l.whatsapp, 'Olá, ' + (a.donoNome || '').split(' ')[0] + '! Aqui é da AEGO. Recebemos o cadastro da ' + l.nome + '.');
+      z.className = 'link-zap'; z.textContent = 'Falar no WhatsApp'; c.appendChild(z);
+    }
     return c;
   }
+  function linhaGer(rotulo, ajuda, controle) {
+    var r = el('div', 'ger-l');
+    var t = el('div', 'ger-txt'); t.appendChild(el('span', 'ger-rot', rotulo)); if (ajuda) t.appendChild(el('span', 'ger-ajuda', ajuda));
+    r.appendChild(t); r.appendChild(controle); return r;
+  }
   function cartao(l) {
-    var c = el('div', 'cartao loja'); c.setAttribute('data-slug', l.slug);
+    var c = el('article', 'cartao loja'); c.setAttribute('data-slug', l.slug);
+    var s = l.situacaoEfetiva, p = preco(l.plano, l.periodo), per = PRECOS.periodos[l.periodo] || PRECOS.periodos.mensal;
     c.appendChild(el('h3', '', l.nome));
-    var t = el('div');
-    var s = l.situacaoEfetiva;
-    t.appendChild(el('span', 'tag ' + s, SIT[s] + (l.situacao === 'teste' && s === 'pausada' ? ' (teste vencido)' : '')));
-    t.appendChild(el('span', 'tag', l.plano === 'proprio' ? 'Próprio' : 'Básico'));
-    c.appendChild(t);
-    var p = preco(l.plano, l.periodo);
-    t.appendChild(el('span', 'tag', (PRECOS.periodos[l.periodo] || PRECOS.periodos.mensal).nome));
-    var dd = el('div', 'dados');
-    [['Link', location.origin + '/b/' + l.slug + '/'], ['Cobrança', p.texto], ['Equivale por mês', brl(p.porMes)],
-      ['Teste até', l.situacao === 'teste' ? dataBR(l.testeAte) : '—'], ['Criada em', dataBR(new Date(l.criadaEm).toISOString())],
-      ['Agendamentos (30 dias)', String(l.agendamentos30d || 0)], ['Login do painel', l.email || '—'], ['WhatsApp', l.whatsapp || '—']].forEach(function (x) {
-      var linha = el('div'); linha.appendChild(el('b', '', x[0] + ': ')); linha.appendChild(document.createTextNode(x[1])); dd.appendChild(linha);
-    });
-    c.appendChild(dd);
-    var ac = el('div', 'acoes');
-    var a1 = el('a', '', 'Página do cliente'); a1.href = '/b/' + l.slug + '/'; a1.target = '_blank'; a1.rel = 'noopener'; ac.appendChild(a1);
-    var a2 = el('a', '', 'Painel da loja'); a2.href = '/b/' + l.slug + '/painel.html'; a2.target = '_blank'; a2.rel = 'noopener'; ac.appendChild(a2);
-    if (s === 'pausada') ac.appendChild(botao('Ativar', function () { return mudar(l, 'ativa'); }, 'ativar'));
-    else ac.appendChild(botao('Pausar', function () { return confirm('Pausar ' + l.nome + '? A agenda sai do ar para os clientes.') && mudar(l, 'pausada'); }, 'pausar'));
-    if (l.situacao === 'teste' || s === 'pausada') ac.appendChild(botao('Teste +14 dias', function () { return mudar(l, 'teste', 14); }, 'teste'));
-    ac.appendChild(botao('Plano: trocar', function () { return api('/api/dono/editarLoja', { id: l.id, plano: l.plano === 'proprio' ? 'basico' : 'proprio' }).then(carregar); }, 'plano'));
+    c.appendChild(etiquetas(s, SIT[s] + (l.situacao === 'teste' && s === 'pausada' ? ' (teste vencido)' : ''), l));
+    // principal: valor, prazo, agendamentos
+    var m = el('div', 'principais');
+    function bloco(rot, val, sub, suf) { var d = el('div', 'pr'); d.appendChild(el('span', 'pr-rot', rot)); var b = el('b', '', val); if (suf) b.appendChild(el('small', '', suf)); d.appendChild(b); if (sub) d.appendChild(el('span', 'pr-sub', sub)); m.appendChild(d); }
+    bloco('Valor', brl(p.valor), l.periodo !== 'mensal' ? '≈ ' + brl(p.porMes) + '/mês' : '', per.sufixo);
+    if (l.situacao === 'teste') bloco('Teste até', dataBR(l.testeAte));
+    else bloco('Vencimento', '—', 'sem data');
+    bloco('Agendamentos', String(l.agendamentos30d || 0), 'últimos 30 dias');
+    c.appendChild(m);
+    var ac = el('div', 'acoes-duas');
+    var a1 = el('a', 'btn-pri', 'Abrir loja'); a1.href = '/b/' + l.slug + '/'; a1.target = '_blank'; a1.rel = 'noopener'; a1.setAttribute('data-acao', 'abrir'); ac.appendChild(a1);
+    var a2 = el('a', 'btn-sec', 'Painel'); a2.href = '/b/' + l.slug + '/painel.html'; a2.target = '_blank'; a2.rel = 'noopener'; a2.setAttribute('data-acao', 'painel'); ac.appendChild(a2);
+    c.appendChild(ac);
+    // detalhes e ações (fechado)
+    var det = el('details', 'mais'); if (ABERTOS[l.id]) det.open = true;
+    det.addEventListener('toggle', function () { ABERTOS[l.id] = det.open; });
+    var sm = el('summary', '', 'Detalhes e ações'); det.appendChild(sm);
+    var corpo = el('div', 'mais-corpo');
+    corpo.appendChild(el('p', 'grupo-tit', 'Informações'));
+    corpo.appendChild(lista([['Link', copiavel(location.origin + '/b/' + l.slug + '/', 'link da loja')], ['Login do painel', l.email || '—'],
+      ['WhatsApp', linkZap(l.whatsapp)], ['Cobrança', p.texto], ['Por mês', '≈ ' + brl(p.porMes)], ['Criada em', dataBR(new Date(l.criadaEm).toISOString())]]));
+    corpo.appendChild(el('p', 'grupo-tit', 'Gerenciar'));
+    var ger = el('div', 'ger');
+    var outro = l.plano === 'proprio' ? 'basico' : 'proprio';
+    ger.appendChild(linhaGer('Plano', l.plano === 'proprio' ? 'Próprio' : 'Básico',
+      botao('Trocar para ' + (outro === 'proprio' ? 'Próprio' : 'Básico'), function () { return api('/api/dono/editarLoja', { id: l.id, plano: outro }).then(carregar); }, 'plano')));
     var sel = el('select'); sel.setAttribute('aria-label', 'Período de cobrança'); sel.setAttribute('data-acao', 'periodo');
-    PRECOS.ordem.forEach(function (k) { var o = el('option', '', 'Período: ' + PRECOS.periodos[k].nome); o.value = k; if (k === (l.periodo || 'mensal')) o.selected = true; sel.appendChild(o); });
+    PRECOS.ordem.forEach(function (k) { var o = el('option', '', PRECOS.periodos[k].nome); o.value = k; if (k === (l.periodo || 'mensal')) o.selected = true; sel.appendChild(o); });
     sel.addEventListener('change', function () { sel.disabled = true; api('/api/dono/editarLoja', { id: l.id, periodo: sel.value }).then(carregar, function (e) { alert(msg(e)); sel.disabled = false; }); });
-    ac.appendChild(sel);
-    ac.appendChild(botao('Nova senha', function () {
+    ger.appendChild(linhaGer('Período', 'de cobrança', sel));
+    if (l.situacao === 'teste' || s === 'pausada') ger.appendChild(linhaGer('Teste', l.situacao === 'teste' ? 'até ' + dataBR(l.testeAte) : 'dar mais prazo',
+      botao('Teste +14 dias', function () { return mudar(l, 'teste', 14); }, 'teste')));
+    if (s === 'pausada') ger.appendChild(linhaGer('Situação', 'pausada: clientes não agendam', botao('Ativar', function () { return mudar(l, 'ativa'); }, 'ativar')));
+    else { var bp = botao('Pausar', function () { return confirm('Pausar ' + l.nome + '? A agenda sai do ar para os clientes até você ativar de novo.') && mudar(l, 'pausada'); }, 'pausar'); bp.classList.add('perigo');
+      ger.appendChild(linhaGer('Situação', 'tirar a agenda do ar', bp)); }
+    ger.appendChild(linhaGer('Senha do painel', 'a antiga para de funcionar', botao('Nova senha', function () {
       if (!confirm('Criar nova senha para ' + l.nome + '? A senha antiga para de funcionar.')) return;
       return api('/api/dono/novaSenha', { id: l.id }).then(function (j) { mostrarSenha(l.nome, j.r.email, j.r.senha, l.slug); });
-    }, 'senha'));
-    c.appendChild(ac);
+    }, 'senha')));
+    corpo.appendChild(ger);
+    det.appendChild(corpo);
+    c.appendChild(det);
     return c;
   }
   function botao(txt, fn, acao) {
-    var b = el('button', '', txt); b.type = 'button'; b.setAttribute('data-acao', acao);
+    var b = el('button', 'btn-mini', txt); b.type = 'button'; b.setAttribute('data-acao', acao);
     b.addEventListener('click', function () {
       b.disabled = true;
       Promise.resolve().then(fn).catch(function (e) { alert(msg(e)); }).then(function () { b.disabled = false; });

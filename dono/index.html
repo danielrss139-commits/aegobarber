@@ -32,12 +32,26 @@
   </section>
 
   <section id="app" class="hidden">
-    <div class="linha"><h1>Lojas</h1><button class="link" id="sair" type="button">Sair</button></div>
-    <div class="contagem vidro" id="contagem" aria-label="Resumo das lojas"></div>
-    <div id="pendentes"></div>
-    <div class="resumo" id="resumo"></div>
-    <button class="botao bloco" id="abrirNova" type="button">+ Nova loja</button>
+    <div class="ola">
+      <div><h1>Olá, Daniel</h1><p class="ola-sub">Suas lojas em um só lugar.</p></div>
+      <button class="btn-sec" id="sair" type="button">Sair</button>
+    </div>
 
+    <section class="bloco-sec hidden" id="secPend" aria-labelledby="tPend">
+      <h2 class="sec-titulo" id="tPend">Aguardando aprovação <span class="conta" id="contaPend"></span></h2>
+      <div id="pendentes"></div>
+    </section>
+
+    <section class="bloco-sec" aria-labelledby="tResumo">
+      <h2 class="sec-titulo" id="tResumo">Resumo</h2>
+      <div class="resumo vidro" id="resumo"></div>
+    </section>
+
+    <section class="bloco-sec" aria-labelledby="tLojas">
+      <div class="sec-cab">
+        <h2 class="sec-titulo" id="tLojas">Lojas</h2>
+        <button class="btn-novo" id="abrirNova" type="button">+ Nova loja</button>
+      </div>
     <form id="fNova" class="cartao hidden" novalidate>
       <h2>Nova loja</h2>
       <label>Nome da barbearia<input id="nNome" required maxlength="60"></label>
@@ -64,7 +78,10 @@
     </form>
 
     <div id="senhaNova" class="cartao destaque hidden" role="status"></div>
-    <div id="lista"></div>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar lojas"></div>
+      <label class="busca"><span class="sr">Buscar loja pelo nome</span><input id="busca" type="search" placeholder="Buscar pelo nome" autocomplete="off" maxlength="60"></label>
+      <div id="lista"></div>
+    </section>
   </section>
 </main>
 </body>
