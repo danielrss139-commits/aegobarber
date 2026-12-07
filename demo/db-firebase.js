@@ -185,6 +185,7 @@ function _cmpAg(a,b){return a.data===b.data?(_min(a.inicio)-_min(b.inicio))||((a
       var o = { horarios: h, almoco: d.almoco && d.almoco.length === 2 ? [d.almoco[0], d.almoco[1]] : null,
         folgas: (d.folgas || []).slice(), intervalo: d.intervalo || 15 };
       if (Array.isArray(d.equipe)) o.equipe = d.equipe.slice(0, 12);
+      if (d.mostrarUnico) o.mostrarUnico = true;
       return o;
     }
     function paraCfg(cfg) {
@@ -192,6 +193,7 @@ function _cmpAg(a,b){return a.data===b.data?(_min(a.inicio)-_min(b.inicio))||((a
       var o = { horarios: h, almoco: cfg.almoco ? [Number(cfg.almoco[0]), Number(cfg.almoco[1])] : null,
         folgas: (cfg.folgas || []).slice(0, 400), intervalo: Number(cfg.intervalo) || 30 };
       if (Array.isArray(cfg.equipe)) o.equipe = cfg.equipe.slice(0, 12).map(function (b) { return { id: String(b.id), nome: String(b.nome).slice(0, 30), foto: b.foto || '' }; });
+      if (cfg.mostrarUnico) o.mostrarUnico = true;
       return o;
     }
     function faixasDeSlots(minutos) {   // [540,555,570,630] -> [[540,585],[630,645]]

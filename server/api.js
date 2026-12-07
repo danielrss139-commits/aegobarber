@@ -70,6 +70,7 @@ function limparConfig(c) {
   const out = { horarios: h, almoco: c.almoco && faixaOk(c.almoco) ? [+c.almoco[0], +c.almoco[1]] : null, folgas,
     intervalo: iv >= 5 && iv <= 240 ? iv : 15 };
   if (c.equipe != null) out.equipe = limparEquipe(c.equipe);
+  if (c.mostrarUnico === true) out.mostrarUnico = true;
   return out;
 }
 /* equipe (barbeiros) editada no painel: até 12, nome obrigatório, foto opcional (imagem pequena ou arquivo img/) */

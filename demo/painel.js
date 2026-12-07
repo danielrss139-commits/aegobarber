@@ -633,17 +633,19 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
         (foto ? '<img src="' + esc(foto) + '" alt="">' : '<span>' + esc(JC.iniciais(b.nome)) + '</span>') +
         '<i class="eq-cam" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M3 6.5h2.6L7 4.5h4l1.4 2H15v7.5H3z"/><circle cx="9" cy="10" r="2.4"/></svg></i></button>' +
       '<label class="lbl-nome"><span class="field-label">Nome</span><input class="input" data-k="nome" value="' + esc(b.nome || '') + '" placeholder="Nome do barbeiro" maxlength="30"></label>' +
-      '<div class="eq-acoes">' + (foto ? '<button class="btn btn-text btn-sm" type="button" data-semfoto>Tirar foto</button>' : '') +
+      '<div class="eq-acoes">' +
       '<button class="ibtn" data-rm type="button" aria-label="Remover ' + esc(b.nome || 'barbeiro') + '">' + ICO_X + '</button></div>' +
       '<input type="hidden" data-k="foto" value="' + esc(foto) + '"></div>';
   }
   function eqDica() {
     var n = $('eqEd').querySelectorAll('.eq-ed').length;
     $('eqDica').textContent = n > 1 ? 'O cliente escolhe com quem quer cortar.'
-      : n === 1 ? 'Com um barbeiro só, o cliente agenda direto, sem precisar escolher.'
+      : n === 1 ? ($('eqMostra').checked ? 'O cliente vê o barbeiro na página, já marcado, e agenda normalmente.' : 'O cliente agenda direto, sem aparecer a etapa do barbeiro.')
       : 'Sem barbeiros na lista, o cliente agenda direto, sem escolher.';
+    $('eqUnico').classList.toggle('hidden', n !== 1);
   }
-  function renderEq(cfg) { $('eqEd').innerHTML = JC.equipeDe(cfg).map(eqLinha).join(''); eqDica(); }
+  function renderEq(cfg) { $('eqMostra').checked = !!(cfg && cfg.mostrarUnico); $('eqEd').innerHTML = JC.equipeDe(cfg).map(eqLinha).join(''); eqDica(); }
+  $('eqMostra').addEventListener('change', eqDica);
   function lerEq() {
     var out = [];
     $('eqEd').querySelectorAll('.eq-ed').forEach(function (el) {
@@ -677,7 +679,6 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
       if (nm && !confirm('Remover ' + nm + ' da equipe?')) return;
       el.remove(); eqDica(); return;
     }
-    if (e.target.closest('[data-semfoto]')) { var b0 = lerEq().filter(function (b) { return b.id === el.dataset.id; })[0]; b0.foto = ''; trocarLinha(el, b0); return; }
     if (e.target.closest('[data-foto]')) { eqAlvo = el; $('eqArq').value = ''; $('eqArq').click(); }
   });
   $('eqEd').addEventListener('input', function (e) {
@@ -706,7 +707,8 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
     if (!ok) return toast('Coloque o nome de cada barbeiro (2 a 30 letras).');
     var bt = $('eqSalvar'); if (bt.disabled || !st.cfg) return; bt.disabled = true;
     var cfg = JSON.parse(JSON.stringify(st.cfg)); delete cfg.existe; cfg.equipe = lista;
-    DB.salvarConfig(cfg).then(function () { st.cfg.equipe = lista; toast('Barbeiros salvos'); }, function (err) { toast(JC.msgErro(err)); })
+    var m1 = lista.length === 1 && $('eqMostra').checked; if (m1) cfg.mostrarUnico = true; else delete cfg.mostrarUnico;
+    DB.salvarConfig(cfg).then(function () { st.cfg.equipe = lista; if (m1) st.cfg.mostrarUnico = true; else delete st.cfg.mostrarUnico; toast('Barbeiros salvos'); }, function (err) { toast(JC.msgErro(err)); })
       .then(function () { bt.disabled = false; });
   });
 

@@ -388,8 +388,10 @@
   /* ---------- barbeiro (equipe) ----------
      A equipe vem do painel (config.equipe). 2+ barbeiros: o cliente escolhe.
      1 barbeiro: já vem escolhido e a etapa some. Nenhum: agenda sem barbeiro. */
-  var EQUIPE = [], equipeFeita = false;
+  var EQUIPE = [], equipeFeita = false, MOSTRA1 = false;
   function escolhaBarbeiro() { return EQUIPE.length > 1; }
+  // 1 barbeiro: o dono escolhe no painel se ele aparece (já marcado, com a foto) ou se a etapa some
+  function mostrarEtapa() { return escolhaBarbeiro() || (EQUIPE.length === 1 && MOSTRA1); }
   function barbeiroOk() { return !escolhaBarbeiro() || !!st.barbeiro; }
   function fotoBarbeiro(b) {
     return b.foto ? '<img src="' + esc(b.foto) + '" alt="" width="240" height="240" loading="lazy" decoding="async">'
@@ -398,17 +400,20 @@
   function renderEquipe() {
     $('barbeiros').innerHTML = EQUIPE.map(function (b, i) {
       var on = st.barbeiro && st.barbeiro.id === b.id;
+      if (!escolhaBarbeiro()) return '<div class="eq opt is-on eq-unico" style="--i:0">' +
+        '<span class="eq-foto">' + fotoBarbeiro(b) + '</span><span class="eq-nome">' + esc(b.nome) + '</span></div>';
       return '<button type="button" class="eq opt' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + !!on + '" data-b="' + esc(b.id) + '" style="--i:' + i + '">' +
         '<span class="eq-foto">' + fotoBarbeiro(b) + '</span><span class="eq-nome">' + esc(b.nome) + '</span></button>';
     }).join('');
   }
   function aplicarEquipe(cfg) {
-    var nova = JC.equipeDe(cfg);
-    if (equipeFeita && JSON.stringify(nova) === JSON.stringify(EQUIPE)) return;
-    equipeFeita = true; EQUIPE = nova;
-    if (escolhaBarbeiro()) {
-      // barbeiro escolhido saiu da equipe: limpa a escolha
+    var nova = JC.equipeDe(cfg), m1 = !!(cfg && cfg.mostrarUnico);
+    if (equipeFeita && m1 === MOSTRA1 && JSON.stringify(nova) === JSON.stringify(EQUIPE)) return;
+    equipeFeita = true; EQUIPE = nova; MOSTRA1 = m1;
+    if (mostrarEtapa()) {
+      // barbeiro escolhido saiu da equipe: limpa a escolha; com 1 só, ele já vem marcado
       if (st.barbeiro && !EQUIPE.some(function (b) { return b.id === st.barbeiro.id; })) st.barbeiro = null;
+      if (!escolhaBarbeiro()) { st.barbeiro = EQUIPE[0]; if (st.inicio != null) $('s4').classList.remove('is-locked'); }
       $('sB').classList.remove('hidden');
       renderEquipe();
     } else {
