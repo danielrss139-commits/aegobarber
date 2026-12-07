@@ -149,3 +149,16 @@ body{position:relative;min-height:100vh;min-height:100dvh;overflow-x:hidden}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .cartao-pl{background:#111317}.cartao-pl.forte{background:#141922}.seg{background:#121418}
 }
+
+/* ===== v39: mais leve (menos coisa animando por trás do vidro) ===== */
+.ceu{contain:strict}
+.palavra .letra{animation-name:letraLeve}
+@keyframes letraLeve{from{opacity:0;transform:translateY(.42em)}to{opacity:1;transform:none}}
+.palavra.pronta::after{animation:brilho 2.6s ease-in-out 1.4s 1 both}
+.palavra .p-miolo{animation:none}
+@media (max-width:979px),(hover:none){
+  .luz{animation:none!important;will-change:auto}
+  .cartao-pl.forte::before{animation:none;opacity:.85}
+  .cartao-pl{-webkit-backdrop-filter:blur(10px) saturate(1.2)!important;backdrop-filter:blur(10px) saturate(1.2)!important}
+  .nav-pl{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+}

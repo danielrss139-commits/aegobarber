@@ -175,7 +175,22 @@
     },
     salvarProduto: function (x) { return painel('salvarProduto', x); },
     removerProduto: function (id) { return painel('removerProduto', id); },
-    venderProduto: function (id, qtd, forma) { return painel('venderProduto', id, qtd, forma); }
+    venderProduto: function (id, qtd, forma) { return painel('venderProduto', id, qtd, forma); },
+
+    /* ---------- conta do cliente (cookie próprio, separado do login do painel) ---------- */
+    cliente: {
+      config: function () { return pedir('GET', '/api/cliente/config').then(function (j) { return j.r; }); },
+      eu: function () { return pedir('GET', '/api/cliente/eu').then(function (j) { return j.r; }); },
+      cadastrar: function (x) {
+        return pedir('POST', '/api/cliente/cadastro', { nome: x.nome, email: x.email, telefone: x.telefone || '', senha: x.senha, hp: x.hp || '' }).then(function (j) { return j.r; });
+      },
+      entrar: function (email, senha) { return pedir('POST', '/api/cliente/login', { email: email, senha: senha }).then(function (j) { return j.r; }); },
+      sair: function () { return pedir('POST', '/api/cliente/sair', {}).then(function () { return null; }, function () { return null; }); },
+      agendamentos: function () { return pedir('GET', '/api/cliente/agendamentos').then(function (j) { return j.r; }); },
+      cancelar: function (id) { return pedir('POST', '/api/cliente/agendamentos/' + encodeURIComponent(id) + '/cancelar', {}).then(function (j) { emitir(); return j.r; }); },
+      // Entrar com Apple: só quando o servidor tem APPLE_CLIENT_ID e APPLE_REDIRECT_URI (config().apple)
+      apple: function () { location.href = '/api/cliente/apple/iniciar?slug=' + encodeURIComponent(SLUG); return new Promise(function () {}); }
+    }
   };
   root.DB = DB;
 })(window);

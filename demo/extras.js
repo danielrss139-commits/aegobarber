@@ -22,7 +22,7 @@
     '.ax-folha h2{font-size:19px;margin:0 0 6px}.ax-folha p{margin:0 0 12px;color:#444}',
     '.ax-folha ol{margin:0 0 16px;padding-left:22px}.ax-folha li{margin:0 0 10px}.ax-folha b{color:#151515}',
     '.ax-bt{display:block;width:100%;text-align:center;padding:14px;border-radius:14px;border:0;background:#151515;color:#fff;font:600 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;cursor:pointer;margin-top:8px}',
-    '.ax-bt.sec{background:#efeee9;color:#151515}',
+    '.ax-bt.sec{background:#e9eeef;color:#151515}',
     '.ax-legal{text-align:center;font:12px/1.6 "Hanken Grotesk",system-ui,sans-serif;color:#777;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}',
     '.ax-legal a{color:#555;text-decoration:underline;margin:0 6px}',
     '.ax-lgpd{font-size:12px;color:#666;margin:6px 2px 0;line-height:1.5}.ax-lgpd a{color:#444}',

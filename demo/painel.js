@@ -334,9 +334,9 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
       }
       var nowLi = '<li class="now' + (anim ? ' is-in' : '') + '" aria-label="Agora, ' + U.hhmm(agora) + '"><span class="now-l"></span><span class="now-t">' + U.hhmm(agora) + '</span></li>';
       var html = ags.map(function (a, i) {
-        var feito = a.status === 'atendido', faltou = a.status === 'faltou';
+        var feito = a.status === 'atendido', cancel = a.status === 'cancelado', faltou = a.status === 'faltou' || cancel;
         var acts = (feito || faltou)
-          ? '<span class="ag-status"><span class="dot"></span>' + (feito ? 'Atendido · no caixa' : 'Não veio') + '</span>' +
+          ? '<span class="ag-status"><span class="dot"></span>' + (feito ? 'Atendido · no caixa' : cancel ? 'Cancelado pelo cliente' : 'Não veio') + '</span>' +
             '<button class="btn btn-text btn-sm" data-a="desfazer" data-id="' + esc(a.id) + '" type="button">Desfazer</button>'
           : '<a class="btn btn-ghost btn-sm" href="' + esc(zapLink(a)) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' +
             '<button class="btn btn-primary btn-sm" data-a="atendido" data-id="' + esc(a.id) + '" type="button">Atendido</button>' +

@@ -17,7 +17,7 @@
     });
     h.appendChild(miolo);
     h.classList.add('pronta');
-    if (calmo) return;
+    if (calmo || window.matchMedia('(hover: none)').matches) return;
     /* parallax: a palavra sobe mais devagar que a página (só transform, um rAF por quadro) */
     var pend = false;
     function mover() { pend = false; var y = Math.min(window.scrollY || 0, 600); h.style.setProperty('--py', (y * 0.22).toFixed(1)); }

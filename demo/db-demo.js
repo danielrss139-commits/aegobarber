@@ -166,6 +166,11 @@ var FOTOS_DEMO = {
       var a = { id: U.uid(), nome: String(x.nome).trim().replace(/\s+/g, ' '), telefone: U.soDigitos(x.telefone || x.whatsapp),
         servicoId: x.servicoId, servicoNome: x.servicoNome, preco: x.preco, duracao: dur, data: x.data, inicio: ini, fim: fim,
         status: 'marcado', criadoEm: Date.now(), origem: x.origem === 'painel' ? 'painel' : 'online' };
+      var cli = x.origem === 'painel' ? null : clienteAtual();   // cliente logado: o agendamento fica na conta dele
+      if (cli) {
+        a.clienteId = cli.id;
+        if (!cli.telefone && a.telefone) { var cs = ler('clientes', []); cs.forEach(function (c) { if (c.id === cli.id) c.telefone = a.telefone; }); localStorage.setItem(P + 'clientes', JSON.stringify(cs)); }
+      }
       var l = ler('agendamentos', []); l.push(a); gravar('agendamentos', l);
       return ok(Object.assign({}, a, { whatsapp: a.telefone }));
     },
@@ -222,6 +227,75 @@ var FOTOS_DEMO = {
     if (x.categoria) { n.categoria = String(x.categoria).slice(0, 20); n.produtoId = x.produtoId || null; n.qtd = x.qtd || 1; n.forma = x.forma || ''; }
     var l = ler(t, []); l.push(n); gravar(t, l); return ok(n);
   }
+  /* ---------- conta do cliente (demonstração: tudo no localStorage, nada sai do aparelho) ---------- */
+  var CANCELA_ATE_MIN = 120;
+  function clienteAtual() { var id = ler('cliente_sessao', null); return id ? ler('clientes', []).filter(function (c) { return c.id === id; })[0] || null : null; }
+  function pubCli(c) { return c ? { id: c.id, nome: c.nome, email: c.email || '', telefone: c.telefone || '', apple: !!c.apple } : null; }
+  function hashDemo(senha, sal) {
+    if (!(root.crypto && crypto.subtle)) return Promise.resolve('txt$' + sal + '$' + senha.length);
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(senha), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(sal), iterations: 20000 }, k, 256);
+    }).then(function (b) { return 'pbkdf2$' + sal + '$' + Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
+  }
+  function minutosAte(data, inicio) { var d = U.parseISO(data); d.setMinutes(Number(inicio)); return Math.round((d.getTime() - Date.now()) / 60000); }
+  function paraCliente(a) {
+    var falta = minutosAte(a.data, a.inicio);
+    return { id: a.id, servicoNome: a.servicoNome, preco: a.preco, duracao: a.duracao, data: a.data, inicio: a.inicio, fim: a.fim, status: a.status,
+      barbeiroNome: a.barbeiroNome || null, futuro: a.status === 'marcado' && falta + Number(a.duracao || 0) > 0, podeCancelar: a.status === 'marcado' && falta >= CANCELA_ATE_MIN };
+  }
+  function entrarComo(c) { localStorage.setItem(P + 'cliente_sessao', JSON.stringify(c.id)); return ok(pubCli(c)); }
+  DB.cliente = {
+    demo: true,
+    config: function () { return ok({ apple: false, appleDemo: true }); },
+    eu: function () { return ok(pubCli(clienteAtual())); },
+    cadastrar: function (x) {
+      x = x || {};
+      var nome = String(x.nome || '').trim().replace(/\s+/g, ' ').slice(0, 60), email = String(x.email || '').trim().toLowerCase(), tel = U.soDigitos(x.telefone);
+      if (nome.length < 2) return Promise.reject(erro('invalido', 'nome'));
+      if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) return Promise.reject(erro('invalido', 'email'));
+      if (tel && (tel.length < 10 || tel.length > 13)) return Promise.reject(erro('invalido', 'telefone'));
+      var s = String(x.senha || '');
+      if (!(s.length >= 8 && s.length <= 128 && /[A-Za-z]/.test(s) && /\d/.test(s))) return Promise.reject(erro('senha-fraca', 'senha'));
+      if (ler('clientes', []).some(function (c) { return c.email === email; })) return Promise.reject(erro('email-em-uso', 'email'));
+      var sal = U.uid();
+      return hashDemo(s, sal).then(function (h) {
+        var c = { id: 'c' + U.uid(), nome: nome, email: email, telefone: tel, senhaHash: h, apple: null, criadoEm: Date.now() };
+        var l = ler('clientes', []); l.push(c); localStorage.setItem(P + 'clientes', JSON.stringify(l));
+        return entrarComo(c);
+      });
+    },
+    entrar: function (email, senha) {
+      email = String(email || '').trim().toLowerCase();
+      var c = ler('clientes', []).filter(function (y) { return y.email === email; })[0];
+      if (!c || !c.senhaHash) return Promise.reject(erro('auth/invalid-credential', 'login'));
+      return hashDemo(String(senha || ''), c.senhaHash.split('$')[1]).then(function (h) {
+        if (h !== c.senhaHash) throw erro('auth/invalid-credential', 'login');
+        return entrarComo(c);
+      });
+    },
+    sair: function () { localStorage.removeItem(P + 'cliente_sessao'); return ok(null); },
+    agendamentos: function () {
+      var c = clienteAtual(); if (!c) return Promise.reject(erro('permission-denied', 'login'));
+      var l = ler('agendamentos', []).filter(function (a) { return a.clienteId === c.id; })
+        .sort(function (a, b) { return _cmpAg(b, a); }).map(paraCliente);
+      return ok({ lista: l, regraMin: CANCELA_ATE_MIN });
+    },
+    cancelar: function (id) {
+      var c = clienteAtual(); if (!c) return Promise.reject(erro('permission-denied', 'login'));
+      var a = ler('agendamentos', []).filter(function (y) { return y.id === id && y.clienteId === c.id; })[0];
+      if (!a) return Promise.reject(erro('nao-encontrado', 'agendamento'));
+      if (a.status !== 'marcado') return Promise.reject(erro('invalido', 'status'));
+      if (minutosAte(a.data, a.inicio) < CANCELA_ATE_MIN) return Promise.reject(erro('prazo', 'Cancelamento só até 2h antes. Fale com a barbearia.'));
+      return DB.atualizarAgendamento(id, { status: 'cancelado' }).then(paraCliente);
+    },
+    // demonstração: simula o "Entrar com Apple" (na loja de verdade vai para appleid.apple.com)
+    apple: function () {
+      var l = ler('clientes', []), c = l.filter(function (y) { return y.apple === 'demo-apple'; })[0];
+      if (!c) { c = { id: 'c' + U.uid(), nome: 'Cliente Apple', email: 'cliente@privaterelay.appleid.com', telefone: '', senhaHash: null, apple: 'demo-apple', criadoEm: Date.now() }; l.push(c); localStorage.setItem(P + 'clientes', JSON.stringify(l)); }
+      return entrarComo(c);
+    }
+  };
   DB.demo = { email: EMAIL, senha: SENHA };
   root.DB = DB;
 })(window);

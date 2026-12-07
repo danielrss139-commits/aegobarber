@@ -7,6 +7,7 @@
      POST /api/l/<slug>/agendar                                           público, com limites
      POST /api/painel/<funcao>  { args: [...] }   sessão de loja; a loja vem SEMPRE da sessão
      POST /api/dono/<funcao>    { ... }           sessão do dono (Daniel)
+     /api/cliente/...                                contas de cliente (server/clientes.js)
    Toda consulta a dados filtra por loja_id. Nenhum segredo vai para o navegador. */
 import {
   json, erro, ErroApi, ipDe, lerCookie, cookieSessao, COOKIE, SESSAO_DIAS, hashSenha, iguais, sha256, aleatorio, hex,
@@ -14,6 +15,7 @@ import {
   idNovo, contar, ver, zerar, ITER
 } from './util.js';
 
+import { rotaCliente, clienteDaSessao } from './clientes.js';
 import '../precos.js';   // tabela única de preços (window/globalThis.AEGO_PRECOS)
 export const PRECOS = globalThis.AEGO_PRECOS;
 const PERIODOS = ['semanal', 'quinzenal', 'mensal', 'anual'];
@@ -189,12 +191,14 @@ async function criarAgendamento(env, loja, x, opts) {
   const id = idNovo(), agora = Date.now();
   // grava só se não houver outro horário ocupando a faixa (um comando só = sem corrida)
   const r = await db.prepare(
-    `INSERT INTO agendamentos (loja_id, id, nome, telefone, servico_id, servico_nome, preco, duracao, data, inicio, fim, status, origem, barbeiro_id, barbeiro_nome, ip, criado_em)
-     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'marcado', ?12, ?13, ?14, ?15, ?16
+    `INSERT INTO agendamentos (loja_id, id, nome, telefone, servico_id, servico_nome, preco, duracao, data, inicio, fim, status, origem, barbeiro_id, barbeiro_nome, ip, criado_em, cliente_id)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'marcado', ?12, ?13, ?14, ?15, ?16, ?17
      WHERE NOT EXISTS (SELECT 1 FROM agendamentos WHERE loja_id = ?1 AND data = ?9 AND status NOT IN ('faltou','cancelado') AND inicio < ?11 AND fim > ?10)`)
     .bind(loja.id, id, nome, tel || '', escolhidos[0].id, servicoNome.slice(0, 120), preco, duracao, data, inicio, fim,
-      painel ? 'painel' : 'online', barbeiro ? barbeiro.id : null, barbeiro ? barbeiro.nome : null, painel ? null : ip.slice(0, 64), agora).run();
+      painel ? 'painel' : 'online', barbeiro ? barbeiro.id : null, barbeiro ? barbeiro.nome : null, painel ? null : ip.slice(0, 64), agora, opts.cliente ? opts.cliente.id : null).run();
   if (!r.meta || r.meta.changes !== 1) throw new ErroApi('ocupado', 409);
+  // cliente logado sem WhatsApp na conta: guarda o deste agendamento (o próximo já vem preenchido)
+  if (opts.cliente && !opts.cliente.telefone && tel) await db.prepare(`UPDATE clientes SET telefone = ? WHERE id = ? AND telefone = ''`).bind(tel, opts.cliente.id).run();
   await tocar(db, loja.id);
   return deAg({ id, nome, telefone: tel, servico_id: escolhidos[0].id, servico_nome: servicoNome, preco, duracao, data, inicio, fim, status: 'marcado',
     origem: painel ? 'painel' : 'online', barbeiro_id: barbeiro && barbeiro.id, barbeiro_nome: barbeiro && barbeiro.nome, criado_em: agora });
@@ -464,6 +468,7 @@ const DONO = {
       env.DB.prepare('DELETE FROM agendamentos WHERE loja_id = ?').bind(l.id),
       env.DB.prepare('DELETE FROM lancamentos WHERE loja_id = ?').bind(l.id),
       env.DB.prepare('DELETE FROM produtos WHERE loja_id = ?').bind(l.id),
+      env.DB.prepare('DELETE FROM clientes WHERE loja_id = ?').bind(l.id),
       env.DB.prepare('DELETE FROM lojas WHERE id = ? AND em_analise = 1').bind(l.id)
     ]);
     return null;
@@ -627,7 +632,12 @@ export async function onRequest(ctx) {
     const url = new URL(request.url);
     const partes = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
     const metodo = request.method;
-    if (metodo === 'POST' && !mesmaOrigem(request)) return erro('origem', 403);
+    // o retorno do "Entrar com Apple" é um POST vindo de appleid.apple.com (protegido pelo state de uso único + id_token assinado)
+    const retornoApple = partes[0] === 'cliente' && partes[1] === 'apple' && partes[2] === 'retorno';
+    if (metodo === 'POST' && !retornoApple && !mesmaOrigem(request)) return erro('origem', 403);
+
+    /* ----- contas de cliente ----- */
+    if (partes[0] === 'cliente') return await rotaCliente(env, request, url, partes, (s) => lojaPorSlug(env.DB, s), situacaoEfetiva);
 
     /* ----- auth ----- */
     if (partes[0] === 'auth') {
@@ -682,7 +692,8 @@ export async function onRequest(ctx) {
       }
       if (fn === 'agendar' && metodo === 'POST') {
         const corpo = await lerJSON(request, 5000);
-        const ag = await criarAgendamento(env, loja, corpo, { ip: ipDe(request) });
+        const cliente = await clienteDaSessao(env, request, loja);   // cliente logado: o agendamento fica na conta dele
+        const ag = await criarAgendamento(env, loja, corpo, { ip: ipDe(request), cliente });
         // devolve só o necessário para a tela de sucesso
         return json({ ok: true, r: ag });
       }
