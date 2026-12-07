@@ -1258,3 +1258,17 @@ body.pg-painel .ag.is-prox { box-shadow: inset 3px 0 0 #5b82c4, 0 6px 18px -10px
 body.pg-painel .mini.is-prox { background: linear-gradient(90deg, rgba(91,130,196,.12), transparent 70%); box-shadow: inset 3px 0 0 #5b82c4; }
 body.pg-painel .spark-a { fill: rgba(91,130,196,.16); }
 body.pg-painel .av { background: linear-gradient(145deg, #fff, #dde5f1); box-shadow: 0 4px 10px -6px rgba(30,45,80,.3); }
+
+/* ===== v38: agendamento do cliente no mesmo tom do painel (cinza claro com toque azul, sem reflexo) ===== */
+html:not([data-theme="dark"]) body.pg-cliente, html:not([data-theme="dark"]):has(body.pg-cliente) { background: #eef1f5 !important; }
+html:not([data-theme="dark"]) body.pg-cliente::after { background: radial-gradient(60% 40% at 0% 30%, rgba(160,186,230,.38), transparent 70%), radial-gradient(55% 35% at 100% 75%, rgba(196,212,238,.45), transparent 70%) !important; animation: none !important; }
+body.pg-cliente .fundo::after, body.pg-cliente .lg::before { display: none !important; animation: none !important; }
+html:not([data-theme="dark"]) .pg-cliente .gl, html:not([data-theme="dark"]) .pg-cliente .vt-card, html:not([data-theme="dark"]) .pg-cliente .vt-info,
+html:not([data-theme="dark"]) .pg-cliente .bar, html:not([data-theme="dark"]) .pg-cliente .chip, html:not([data-theme="dark"]) .pg-cliente .opt, html:not([data-theme="dark"]) .pg-cliente .ag {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 24px -14px rgba(30,45,80,.2) !important; }
+html:not([data-theme="dark"]) .pg-cliente .capa::after { background: linear-gradient(180deg, rgba(0,0,0,.22) 0%, rgba(0,0,0,0) 24%, rgba(238,241,245,0) 58%, #eef1f5 100%) !important; }
+html:not([data-theme="dark"]) .pg-cliente .hero-lede { color: #626a78 !important; }
+.pg-cliente .trilha-linha i { background: linear-gradient(#151515, #4f76b8) !important; }
+.pg-cliente .step.is-atual .trilha-n::after { border-color: rgba(79,118,184,.5) !important; }
+.pg-cliente .step.is-atual { box-shadow: 0 10px 30px -14px rgba(20,35,70,.22), inset 0 0 0 1px rgba(79,118,184,.32) !important; }
+html:not([data-theme="dark"]) .pg-cliente .eq.is-on .eq-foto { box-shadow: 0 0 0 2px #eef1f5, 0 0 0 3.5px #151515, 0 12px 24px -12px rgba(0,0,0,.4); }
