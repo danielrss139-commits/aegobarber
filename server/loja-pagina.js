@@ -62,6 +62,14 @@ function indisponivel(l) {
      <p class="mini">Agenda por AEGO Barber</p>`, 503);
 }
 
+function emAnalise(l, painel) {
+  return paginaSimples(l.nome + ' · em análise',
+    `<h1>Loja em análise</h1><p>Recebemos o cadastro da <b>${esc(l.nome)}</b>. A equipe AEGO está conferindo os dados.</p>
+     <p>${painel ? 'O painel libera assim que o cadastro for aprovado. Vamos avisar pelo WhatsApp.' : 'A agenda online desta barbearia abre em breve.'}</p>
+     ${painel ? `<p><a class="botao" href="https://wa.me/${SUPORTE_ZAP}?text=${encodeURIComponent('Olá, AEGO! Quero saber do cadastro da ' + l.nome + '.')}" rel="noopener noreferrer" target="_blank">Falar com a AEGO</a></p>` : ''}
+     <p class="mini">AEGO Barber</p>`, 503);
+}
+
 export async function onRequest(ctx) {
   const { request, env, params } = ctx;
   const url = new URL(request.url);
@@ -86,6 +94,7 @@ export async function onRequest(ctx) {
   }
 
   if (Object.prototype.hasOwnProperty.call(HTML, arquivo)) {
+    if (sit === 'analise') return emAnalise(loja, arquivo === 'painel.html');
     if (sit === 'pausada' && arquivo !== 'painel.html') return indisponivel(loja);
     const r = await env.ASSETS.fetch(new Request(new URL(HTML[arquivo], url)));
     if (!r.ok) return r;

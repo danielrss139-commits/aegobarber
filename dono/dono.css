@@ -19,3 +19,10 @@ input,select{display:block;width:100%;margin-top:5px;padding:12px;border:1px sol
 .acoes button,.acoes a,.acoes select{flex:1 1 auto;border:1px solid #d9d6cf;background:#fafaf8;border-radius:12px;padding:10px;font:600 13px "Hanken Grotesk",system-ui,sans-serif;color:#151515;text-decoration:none;text-align:center;cursor:pointer}
 .destaque{border-color:#151515}
 .senha{font:600 18px ui-monospace,Menlo,monospace;background:#f3f2ee;padding:10px;border-radius:10px;word-break:break-all;margin:6px 0}
+.pend-titulo{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:18px}
+.pend-titulo span{background:#151515;color:#fff;border-radius:999px;font-size:12px;padding:2px 9px}
+.cartao.pendente{border:2px solid #e0b64a;background:#fffdf6}
+.tag.analise{background:#fff3d6;color:#7a5600}
+.pend-svc{margin:6px 0 0;padding-left:18px;font-size:13px;color:#444}.pend-svc li{margin:2px 0}
+.acoes .aprovar{background:#151515;color:#fff;border-color:#151515}
+.acoes .recusar{color:#a32116}

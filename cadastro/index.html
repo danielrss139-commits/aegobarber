@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cadastrar minha barbearia · AEGO Barber</title>
+<meta name="description" content="Cadastre sua barbearia na AEGO Barber: agenda online e painel só seu.">
+<meta name="theme-color" content="#fafaf8">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="cadastro.css">
+<script src="/precos.js" defer></script>
+<script src="cadastro.js" defer></script>
+</head>
+<body>
+<main class="quiz">
+  <div class="topo"><img src="/demo/img/aego-escudo.png" alt=""><a href="/">AEGO Barber</a></div>
+  <div class="progresso" id="progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do cadastro"><span id="barra"></span></div>
+  <p class="passo-n" id="passoN"></p>
+
+  <form id="quiz" novalidate autocomplete="on">
+    <!-- campo armadilha para robôs: pessoas não veem -->
+    <div class="hp" aria-hidden="true"><label>Site<input id="site" name="site" tabindex="-1" autocomplete="off"></label></div>
+
+    <section class="passo" data-passo="plano">
+      <h1>Qual plano você quer?</h1>
+      <p class="ajuda">Você pode trocar depois.</p>
+      <div class="periodos" id="periodos" role="radiogroup" aria-label="Como prefere pagar"></div>
+      <div id="planos" role="radiogroup" aria-label="Plano"></div>
+    </section>
+
+    <section class="passo" data-passo="nome">
+      <h1>Qual o nome da barbearia?</h1>
+      <label>Nome da barbearia<input id="nome" maxlength="60" autocomplete="organization" placeholder="Ex.: Barbearia do Zé"></label>
+      <label>Link da sua agenda
+        <div class="link-campo"><span>aegobarber.pages.dev/b/</span><input id="slug" maxlength="40" autocapitalize="off" spellcheck="false" inputmode="url"></div>
+      </label>
+      <p class="status" id="slugStatus" aria-live="polite"></p>
+    </section>
+
+    <section class="passo" data-passo="dono">
+      <h1>Quem é o responsável?</h1>
+      <label>Seu nome<input id="donoNome" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome"></label>
+      <label>WhatsApp da barbearia (com DDD)<input id="whatsapp" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel" placeholder="(71) 99999-9999"></label>
+    </section>
+
+    <section class="passo" data-passo="endereco">
+      <h1>Onde fica a barbearia?</h1>
+      <label>Bairro e cidade<input id="bairroCidade" maxlength="60" placeholder="Ex.: Pituba · Salvador"></label>
+      <label>Endereço<input id="endereco" maxlength="120" autocomplete="street-address" placeholder="Rua, número e complemento"></label>
+    </section>
+
+    <section class="passo" data-passo="servicos">
+      <h1>Quais serviços você faz?</h1>
+      <p class="ajuda">Coloque o preço e quanto tempo leva. Pelo menos um.</p>
+      <div id="servicos"></div>
+      <button class="mais" id="addServico" type="button">+ Adicionar serviço</button>
+    </section>
+
+    <section class="passo" data-passo="horarios">
+      <h1>Quando a barbearia abre?</h1>
+      <p class="ajuda">Marque os dias e o horário de cada um.</p>
+      <div id="horarios"></div>
+    </section>
+
+    <section class="passo" data-passo="equipe">
+      <h1>Sobre a equipe</h1>
+      <label>Quantos barbeiros trabalham aí?
+        <div class="contador"><button type="button" id="menosB" aria-label="Menos um">−</button><output id="numB">1</output><button type="button" id="maisB" aria-label="Mais um">+</button></div>
+      </label>
+      <label>Instagram (opcional)<input id="instagram" maxlength="40" autocapitalize="off" spellcheck="false" placeholder="@suabarbearia"></label>
+      <label>Logo (opcional)<input id="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <img id="logoPrev" class="logo-prev hidden" alt="Prévia da logo">
+    </section>
+
+    <section class="passo" data-passo="acesso">
+      <h1>Crie o acesso ao seu painel</h1>
+      <p class="ajuda">É com ele que você vê a agenda e o caixa.</p>
+      <label>E-mail<input id="email" type="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
+      <label>Senha<input id="senha" type="password" maxlength="128" autocomplete="new-password"></label>
+      <ul class="regras" id="regras">
+        <li data-r="tam">10 caracteres ou mais</li><li data-r="mai">Uma letra maiúscula</li><li data-r="min">Uma letra minúscula</li>
+        <li data-r="num">Um número</li><li data-r="sim">Um símbolo (ex.: ! @ # $)</li>
+      </ul>
+      <label>Repita a senha<input id="senha2" type="password" maxlength="128" autocomplete="new-password"></label>
+    </section>
+
+    <section class="passo" data-passo="pagamento">
+      <h1>Pagamento</h1>
+      <div class="resumo-cad" id="resumo"></div>
+      <div class="aviso">
+        <b>Pagamento online em breve no app.</b>
+        <p>Por enquanto, a equipe AEGO confere seu cadastro e manda o pagamento pelo WhatsApp. Sua agenda é liberada depois disso.</p>
+      </div>
+      <label class="check"><input id="aceite" type="checkbox"> <span>Li e aceito os <a href="/termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></span></label>
+    </section>
+
+    <section class="passo" data-passo="pronto">
+      <div class="ok-icone" aria-hidden="true">✓</div>
+      <h1>Cadastro enviado!</h1>
+      <p>Sua barbearia está <b>em análise</b>. Assim que a AEGO aprovar, este vai ser o link da sua agenda:</p>
+      <p class="link-final" id="linkFinal"></p>
+      <p class="ajuda">Para agilizar, mande uma mensagem para a AEGO no WhatsApp.</p>
+      <a class="botao bloco" id="zapFinal" href="https://wa.me/5571983901535" target="_blank" rel="noopener noreferrer">Falar com a AEGO no WhatsApp</a>
+      <a class="link bloco" href="/">Voltar ao início</a>
+    </section>
+
+    <p class="msg" id="msg" role="alert"></p>
+    <div class="nav" id="nav">
+      <button class="voltar" id="voltar" type="button">Voltar</button>
+      <button class="botao" id="seguir" type="submit">Continuar</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

@@ -10,7 +10,7 @@
     var v = p.valores[per];
     return { valor: v, porMes: v * PRECOS.periodos[per].porMes, entrada: p.entrada, texto: brl(v) + PRECOS.periodos[per].sufixo + (p.entrada ? ' + ' + brl(p.entrada) + ' de entrada' : '') };
   }
-  var SIT = { teste: 'Teste', ativa: 'Ativa', pausada: 'Pausada' };
+  var SIT = { teste: 'Teste', ativa: 'Ativa', pausada: 'Pausada', analise: 'Em análise' };
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function brl(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function dataBR(iso) { if (!iso) return '—'; var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
@@ -50,7 +50,15 @@
     });
   }
   function render(r) {
-    var lojas = r.lojas || [];
+    var todas = r.lojas || [];
+    var pend = todas.filter(function (l) { return l.emAnalise; });
+    var lojas = todas.filter(function (l) { return !l.emAnalise; });
+    var pb = $('pendentes'); pb.textContent = '';
+    if (pend.length) {
+      var h = el('h2', 'pend-titulo', 'Cadastros em análise'); h.appendChild(el('span', '', String(pend.length))); pb.appendChild(h);
+      pend.sort(function (a, b) { return (a.analise && a.analise.enviadoEm || 0) - (b.analise && b.analise.enviadoEm || 0); });
+      pend.forEach(function (l) { pb.appendChild(cartaoPendente(l)); });
+    }
     var mensal = 0, potencial = 0, entradas = 0, ativas = 0, testes = 0;
     lojas.forEach(function (l) {
       var p = preco(l.plano, l.periodo);
@@ -63,8 +71,49 @@
       var d = el('div'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); res.appendChild(d);
     });
     var box = $('lista'); box.textContent = '';
-    if (!lojas.length) box.appendChild(el('p', 'mini', 'Nenhuma loja ainda. Toque em "+ Nova loja".'));
+    if (!lojas.length) box.appendChild(el('p', 'mini', 'Nenhuma loja ativa ainda. Toque em "+ Nova loja".'));
     lojas.forEach(function (l) { box.appendChild(cartao(l)); });
+  }
+  var DIAS3 = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  function textoHorarios(h) {
+    if (!h) return '—';
+    return [1, 2, 3, 4, 5, 6, 0].filter(function (i) { return h[i]; }).map(function (i) { return DIAS3[i] + ' ' + hm(h[i][0]) + '–' + hm(h[i][1]); }).join(' · ') || 'Fechado';
+  }
+  function cartaoPendente(l) {
+    var a = l.analise || {}, c = el('div', 'cartao loja pendente'); c.setAttribute('data-slug', l.slug); c.setAttribute('data-pendente', '1');
+    c.appendChild(el('h3', '', l.nome));
+    var t = el('div'); t.appendChild(el('span', 'tag analise', 'Em análise'));
+    t.appendChild(el('span', 'tag', l.plano === 'proprio' ? 'Próprio' : 'Básico'));
+    t.appendChild(el('span', 'tag', (PRECOS.periodos[l.periodo] || PRECOS.periodos.mensal).nome)); c.appendChild(t);
+    var dd = el('div', 'dados');
+    [['Responsável', a.donoNome || '—'], ['WhatsApp', l.whatsapp || '—'], ['Bairro · Cidade', l.bairroCidade || '—'], ['Endereço', l.endereco || '—'],
+      ['Link pedido', location.origin + '/b/' + l.slug + '/'], ['Cobrança', preco(l.plano, l.periodo).texto], ['Barbeiros', String(a.numBarbeiros || '—')],
+      ['Instagram', l.instagram ? '@' + l.instagram : '—'], ['Logo', l.temLogo ? 'enviada' : 'não'], ['Login do painel', l.email || '—'],
+      ['Horários', textoHorarios(a.horarios)], ['Enviado em', a.enviadoEm ? new Date(a.enviadoEm).toLocaleString('pt-BR', { timeZone: 'America/Bahia' }) : '—']].forEach(function (x) {
+      var linha = el('div'); linha.appendChild(el('b', '', x[0] + ': ')); linha.appendChild(document.createTextNode(x[1])); dd.appendChild(linha);
+    });
+    var sv = el('div'); sv.appendChild(el('b', '', 'Serviços:'));
+    var ul = el('ul', 'pend-svc');
+    (a.servicos || []).forEach(function (s) { ul.appendChild(el('li', '', s.nome + ' — ' + brl(s.preco) + ' · ' + s.duracao + ' min')); });
+    sv.appendChild(ul); dd.appendChild(sv);
+    c.appendChild(dd);
+    var ac = el('div', 'acoes');
+    if (l.whatsapp) {
+      var z = el('a', '', 'WhatsApp'); z.target = '_blank'; z.rel = 'noopener noreferrer';
+      z.href = 'https://wa.me/' + l.whatsapp + '?text=' + encodeURIComponent('Olá, ' + (a.donoNome || '').split(' ')[0] + '! Aqui é da AEGO. Recebemos o cadastro da ' + l.nome + '.');
+      ac.appendChild(z);
+    }
+    var ap = botao('Aprovar', function () {
+      if (!confirm('Aprovar ' + l.nome + '? O link e o painel passam a funcionar.')) return;
+      return api('/api/dono/aprovar', { id: l.id }).then(carregar);
+    }, 'aprovar'); ap.classList.add('aprovar'); ac.appendChild(ap);
+    var rc = botao('Recusar/Excluir', function () {
+      if (!confirm('Recusar e apagar o cadastro da ' + l.nome + '? Isso não pode ser desfeito.')) return;
+      return api('/api/dono/recusar', { id: l.id }).then(carregar);
+    }, 'recusar'); rc.classList.add('recusar'); ac.appendChild(rc);
+    c.appendChild(ac);
+    return c;
   }
   function cartao(l) {
     var c = el('div', 'cartao loja'); c.setAttribute('data-slug', l.slug);

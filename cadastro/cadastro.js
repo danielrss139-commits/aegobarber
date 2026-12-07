@@ -1,0 +1,298 @@
+/* AEGO Barber · quiz de cadastro da barbearia (/cadastro/)
+   Uma pergunta por tela, barra de progresso. Preços vêm de /precos.js (tabela única).
+   Ao enviar, a loja nasce "em análise" no servidor; o dono aprova no /dono/. */
+(function () {
+  'use strict';
+  var T = window.AEGO_PRECOS;
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function brl(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function slugDe(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 40); }
+  function soDig(s) { return String(s || '').replace(/\D/g, ''); }
+  var ORIGEM = location.origin;
+  var inicio = Date.now();
+
+  var q = new URLSearchParams(location.search);
+  var estado = {
+    plano: T.planos[q.get('plano')] ? q.get('plano') : '',
+    periodo: T.periodos[q.get('periodo')] ? q.get('periodo') : 'mensal',
+    numB: 1, logo: '', slugManual: false, slugLivre: null
+  };
+  var passos = [].slice.call(document.querySelectorAll('.passo'));
+  var atual = 0;
+
+  /* ---------- 1. plano ---------- */
+  var boxPer = $('periodos'), boxPl = $('planos');
+  T.ordem.forEach(function (k) {
+    var b = el('button', '', T.periodos[k].nome); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.per = k;
+    if (T.periodos[k].destaque) b.appendChild(el('span', 'eco', T.periodos[k].destaque));
+    b.addEventListener('click', function () { estado.periodo = k; renderPlanos(); });
+    boxPer.appendChild(b);
+  });
+  var DESC = { basico: 'Agenda online e painel. Você mesmo cadastra tudo.', proprio: 'Tudo do Básico + a AEGO monta com a cara da sua barbearia.' };
+  Object.keys(T.planos).forEach(function (id) {
+    var b = el('button', 'plano-op'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.plano = id;
+    b.addEventListener('click', function () { estado.plano = id; renderPlanos(); erro(''); });
+    boxPl.appendChild(b);
+  });
+  function textoPreco(id, per) {
+    var pl = T.planos[id], P = T.periodos[per];
+    return brl(pl.valores[per]) + P.sufixo + (pl.entrada ? ' + ' + brl(pl.entrada) + ' de entrada' : '');
+  }
+  function renderPlanos() {
+    boxPer.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.per === estado.periodo)); });
+    boxPl.querySelectorAll('.plano-op').forEach(function (b) {
+      var id = b.dataset.plano, pl = T.planos[id], P = T.periodos[estado.periodo];
+      b.setAttribute('aria-checked', String(id === estado.plano));
+      b.textContent = '';
+      var t = el('b', '', pl.nome); if (id === 'proprio') t.appendChild(el('span', 'selo', 'Mais completo')); b.appendChild(t);
+      var v = el('div', 'v', brl(pl.valores[estado.periodo]) + ' '); v.appendChild(el('small', '', P.sufixo)); b.appendChild(v);
+      if (pl.entrada) b.appendChild(el('div', 'd', '+ ' + brl(pl.entrada) + ' de entrada (uma vez)'));
+      if (estado.periodo !== 'mensal') b.appendChild(el('div', 'd', '≈ ' + brl(pl.valores[estado.periodo] * P.porMes) + ' por mês'));
+      b.appendChild(el('div', 'd', DESC[id] || ''));
+    });
+  }
+  renderPlanos();
+
+  /* ---------- 2. nome e link ---------- */
+  var slugT = null, slugSeq = 0;
+  $('nome').addEventListener('input', function () { if (!estado.slugManual) { $('slug').value = slugDe(this.value).replace(/-+$/, ''); checarSlug(); } });
+  $('slug').addEventListener('input', function () { estado.slugManual = true; this.value = slugDe(this.value); checarSlug(); });
+  function statusSlug(txt, cls) { var s = $('slugStatus'); s.textContent = txt; s.className = 'status ' + (cls || ''); }
+  function checarSlug() {
+    clearTimeout(slugT); estado.slugLivre = null;
+    var s = $('slug').value.replace(/-+$/, '');
+    if (!s) { statusSlug(''); return Promise.resolve(false); }
+    if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(s)) { statusSlug('Use de 3 a 40 letras, números ou hífen.', 'ruim'); estado.slugLivre = false; return Promise.resolve(false); }
+    statusSlug('Conferindo…');
+    return new Promise(function (ok) {
+      slugT = setTimeout(function () {
+        var seq = ++slugSeq;
+        fetch('/api/cadastro/slug?s=' + encodeURIComponent(s) + '&nome=' + encodeURIComponent($('nome').value), { credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (seq !== slugSeq) return ok(estado.slugLivre);
+            if (!j.ok) { statusSlug(j.erro === 'limite' ? 'Muitas tentativas. Espere alguns minutos.' : 'Não deu para conferir agora.', 'ruim'); estado.slugLivre = null; return ok(false); }
+            estado.slugLivre = j.livre;
+            if (j.livre) statusSlug('Disponível: aegobarber.pages.dev/b/' + j.slug + '/', 'ok');
+            else {
+              statusSlug('Esse link já está em uso.' + (j.sugestao ? ' Que tal "' + j.sugestao + '"?' : ''), 'ruim');
+              if (j.sugestao && !estado.slugManual) { $('slug').value = j.sugestao; estado.slugLivre = true; statusSlug('Disponível: aegobarber.pages.dev/b/' + j.sugestao + '/', 'ok'); }
+            }
+            ok(estado.slugLivre);
+          }, function () { statusSlug('Sem conexão. Tente de novo.', 'ruim'); ok(false); });
+      }, 350);
+    });
+  }
+
+  /* ---------- 3. whatsapp com máscara ---------- */
+  $('whatsapp').addEventListener('input', function () {
+    var d = soDig(this.value); if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2); d = d.slice(0, 11);
+    var f = d.length > 2 ? '(' + d.slice(0, 2) + ') ' + (d.length > 7 ? d.slice(2, d.length - 4) + '-' + d.slice(-4) : d.slice(2)) : d;
+    this.value = f;
+  });
+
+  /* ---------- 5. serviços ---------- */
+  var DURS = [10, 15, 20, 30, 40, 45, 50, 60, 75, 90, 120];
+  function addServico(nome, preco, dur) {
+    var box = el('div', 'svc');
+    var tirar = el('button', 'tirar', '×'); tirar.type = 'button'; tirar.setAttribute('aria-label', 'Remover serviço');
+    tirar.addEventListener('click', function () { if (document.querySelectorAll('.svc').length > 1) box.remove(); });
+    var ln = el('label', '', 'Serviço'), n = el('input'); n.maxLength = 60; n.className = 'svc-nome'; n.placeholder = 'Ex.: Corte'; n.value = nome || ''; ln.appendChild(n);
+    var du = el('div', 'dupla');
+    var lp = el('label', '', 'Preço (R$)'), p = el('input'); p.inputMode = 'decimal'; p.maxLength = 8; p.className = 'svc-preco'; p.placeholder = '0,00'; p.value = preco || ''; lp.appendChild(p);
+    var ld = el('label', '', 'Tempo'), s = el('select'); s.className = 'svc-dur';
+    DURS.forEach(function (m) { var o = el('option', '', m < 60 ? m + ' min' : (m / 60 | 0) + 'h' + (m % 60 ? ' ' + m % 60 : '')); o.value = m; if (m === (dur || 30)) o.selected = true; s.appendChild(o); });
+    ld.appendChild(s); du.appendChild(lp); du.appendChild(ld);
+    box.appendChild(tirar); box.appendChild(ln); box.appendChild(du);
+    $('servicos').appendChild(box);
+    return n;
+  }
+  addServico('Corte', '', 30); addServico('Barba', '', 30);
+  $('addServico').addEventListener('click', function () { if (document.querySelectorAll('.svc').length < 30) addServico('', '', 30).focus(); });
+  function lerServicos() {
+    return [].slice.call(document.querySelectorAll('.svc')).map(function (b) {
+      var preco = String(b.querySelector('.svc-preco').value).replace(/[^\d,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+      return { nome: b.querySelector('.svc-nome').value.trim(), preco: preco === '' ? NaN : Number(preco), duracao: Number(b.querySelector('.svc-dur').value) };
+    }).filter(function (s) { return s.nome || !isNaN(s.preco); });
+  }
+
+  /* ---------- 6. horários ---------- */
+  var DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
+  var HORAS = []; for (var m = 5 * 60; m <= 23 * 60 + 30; m += 30) HORAS.push(String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+  ORDEM_DIAS.forEach(function (i) {
+    var linha = el('div', 'dia'); linha.dataset.dia = i;
+    var lb = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = i !== 0; lb.appendChild(cb); lb.appendChild(document.createTextNode(DIAS[i].slice(0, 3)));
+    var a = el('select'), f = el('select'); a.setAttribute('aria-label', DIAS[i] + ': abre'); f.setAttribute('aria-label', DIAS[i] + ': fecha');
+    HORAS.forEach(function (h) { var o1 = el('option', '', h); o1.value = h; a.appendChild(o1); var o2 = el('option', '', h); o2.value = h; f.appendChild(o2); });
+    a.value = '09:00'; f.value = i === 6 ? '17:00' : '19:00';
+    function sync() { linha.classList.toggle('fechado', !cb.checked); a.disabled = f.disabled = !cb.checked; }
+    cb.addEventListener('change', sync); sync();
+    linha.appendChild(lb); linha.appendChild(a); linha.appendChild(f);
+    $('horarios').appendChild(linha);
+  });
+  function lerHorarios() {
+    var h = {};
+    document.querySelectorAll('.dia').forEach(function (d) {
+      var s = d.querySelectorAll('select');
+      h[d.dataset.dia] = d.querySelector('input').checked ? [s[0].value, s[1].value] : null;
+    });
+    return h;
+  }
+
+  /* ---------- 7. equipe e logo ---------- */
+  function setB(n) { estado.numB = Math.max(1, Math.min(30, n)); $('numB').textContent = estado.numB; }
+  $('menosB').addEventListener('click', function () { setB(estado.numB - 1); });
+  $('maisB').addEventListener('click', function () { setB(estado.numB + 1); });
+  $('logo').addEventListener('change', function () {
+    var f = this.files && this.files[0]; estado.logo = '';
+    $('logoPrev').classList.add('hidden');
+    if (!f) return;
+    if (f.size > 8e6) { erro('A imagem é muito grande. Escolha uma menor.'); this.value = ''; return; }
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var k = Math.min(1, 256 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      estado.logo = c.toDataURL('image/png'); $('logoPrev').src = estado.logo; $('logoPrev').classList.remove('hidden');
+    };
+    img.onerror = function () { erro('Não deu para abrir essa imagem.'); };
+    img.src = url;
+  });
+
+  /* ---------- 8. senha ---------- */
+  var REGRAS = { tam: function (s) { return s.length >= 10; }, mai: function (s) { return /[A-Z]/.test(s); }, min: function (s) { return /[a-z]/.test(s); },
+    num: function (s) { return /\d/.test(s); }, sim: function (s) { return /[^A-Za-z0-9]/.test(s); } };
+  $('senha').addEventListener('input', function () { var s = this.value; document.querySelectorAll('#regras li').forEach(function (li) { li.classList.toggle('ok', REGRAS[li.dataset.r](s)); }); });
+  function senhaForte(s) { return s.length <= 128 && Object.keys(REGRAS).every(function (k) { return REGRAS[k](s); }); }
+
+  /* ---------- validação por passo ---------- */
+  function erro(t) { $('msg').textContent = t || ''; }
+  function validar(nome) {
+    if (nome === 'plano') return estado.plano ? '' : 'Escolha um plano.';
+    if (nome === 'nome') {
+      if ($('nome').value.trim().length < 2) return 'Digite o nome da barbearia.';
+      $('slug').value = $('slug').value.replace(/-+$/, '');
+      if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test($('slug').value)) return 'O link precisa de 3 a 40 letras, números ou hífen.';
+      return checarSlug().then(function (livre) { return livre ? '' : 'Escolha outro link: esse não está disponível.'; });
+    }
+    if (nome === 'dono') {
+      if ($('donoNome').value.trim().length < 2) return 'Digite seu nome.';
+      var z = soDig($('whatsapp').value); if (z.length < 10 || z.length > 11) return 'Digite o WhatsApp com DDD. Ex.: (71) 99999-9999';
+      return '';
+    }
+    if (nome === 'endereco') {
+      if ($('bairroCidade').value.trim().length < 3) return 'Digite o bairro e a cidade.';
+      if ($('endereco').value.trim().length < 5) return 'Digite o endereço.';
+      return '';
+    }
+    if (nome === 'servicos') {
+      var l = lerServicos();
+      if (!l.length) return 'Coloque pelo menos um serviço com preço.';
+      for (var i = 0; i < l.length; i++) {
+        if (l[i].nome.length < 2) return 'Falta o nome de um serviço.';
+        if (isNaN(l[i].preco) || l[i].preco < 0 || l[i].preco > 10000) return 'Confira o preço de "' + l[i].nome + '".';
+      }
+      return '';
+    }
+    if (nome === 'horarios') {
+      var h = lerHorarios(), abre = 0;
+      for (var d in h) { if (h[d]) { abre++; if (h[d][1] <= h[d][0]) return 'Em ' + DIAS[d] + ', o horário de fechar precisa ser depois do de abrir.'; } }
+      return abre ? '' : 'Marque pelo menos um dia aberto.';
+    }
+    if (nome === 'equipe') return '';
+    if (nome === 'acesso') {
+      if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test($('email').value.trim())) return 'Digite um e-mail válido.';
+      if (!senhaForte($('senha').value)) return 'A senha precisa cumprir todos os itens da lista.';
+      if ($('senha').value !== $('senha2').value) return 'As duas senhas não estão iguais.';
+      return '';
+    }
+    if (nome === 'pagamento') return $('aceite').checked ? '' : 'Marque que aceita os Termos para enviar.';
+    return '';
+  }
+
+  /* ---------- navegação ---------- */
+  var reais = passos.length - 1;   // o último é a tela de sucesso
+  function ir(i) {
+    atual = i; erro('');
+    passos.forEach(function (p, k) { p.classList.toggle('ativo', k === i); });
+    var nome = passos[i].dataset.passo, fim = nome === 'pronto';
+    var pct = fim ? 100 : Math.round((i / reais) * 100);
+    $('barra').style.width = Math.max(4, pct) + '%'; $('progresso').setAttribute('aria-valuenow', String(pct));
+    $('passoN').textContent = fim ? 'Concluído' : 'Passo ' + (i + 1) + ' de ' + reais;
+    $('voltar').hidden = i === 0 || fim;
+    $('nav').classList.toggle('so', i === 0);
+    $('nav').classList.toggle('hidden', fim);
+    $('seguir').textContent = nome === 'pagamento' ? 'Enviar cadastro' : 'Continuar';
+    if (nome === 'pagamento') resumo();
+    window.scrollTo(0, 0);
+    try { history.replaceState(null, '', '#' + nome); } catch (e) {}
+    var f = passos[i].querySelector('input:not([type=checkbox]):not([type=file]),select');
+    if (f && i > 0 && !fim && window.matchMedia('(min-width: 700px)').matches) f.focus();
+  }
+  /* limpa a mensagem de erro quando a pessoa mexe em qualquer campo */
+  $('quiz').addEventListener('input', function () { erro(''); });
+  $('quiz').addEventListener('change', function () { erro(''); });
+  $('voltar').addEventListener('click', function () { if (atual > 0) ir(atual - 1); });
+  var ocupado = false;
+  $('quiz').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (ocupado) return;
+    var nome = passos[atual].dataset.passo;
+    ocupado = true; $('seguir').disabled = true;
+    Promise.resolve(validar(nome)).then(function (msg) {
+      if (msg) { erro(msg); return; }
+      if (nome === 'pagamento') return enviar();
+      ir(atual + 1);
+    }).then(function () { ocupado = false; $('seguir').disabled = false; });
+  });
+
+  function resumo() {
+    var r = $('resumo'); r.textContent = '';
+    var pl = T.planos[estado.plano];
+    [['Plano', pl.nome + ' · ' + T.periodos[estado.periodo].nome], ['Valor', textoPreco(estado.plano, estado.periodo)],
+      ['Barbearia', $('nome').value.trim()], ['Link', 'aegobarber.pages.dev/b/' + $('slug').value + '/'],
+      ['Serviços', String(lerServicos().length)]].forEach(function (x) {
+      var d = el('div'); d.appendChild(el('span', '', x[0])); d.appendChild(el('span', '', x[1])); r.appendChild(d);
+    });
+  }
+
+  var MSGS = { 'slug-em-uso': 'Esse link acabou de ser usado por outra barbearia. Volte e escolha outro.',
+    'email-em-uso': 'Esse e-mail já tem acesso a uma loja. Use outro e-mail.', limite: 'Muitos cadastros seguidos deste aparelho. Tente mais tarde ou fale com a AEGO no WhatsApp.',
+    'fila-cheia': 'Muitos cadastros esperando agora. Fale com a AEGO no WhatsApp.', rede: 'Sem conexão. Confira a internet e tente de novo.' };
+  var CAMPO = { nome: 'nome', slug: 'nome', donoNome: 'dono', whatsapp: 'dono', bairroCidade: 'endereco', endereco: 'endereco', servicos: 'servicos',
+    horarios: 'horarios', email: 'acesso', senha: 'acesso', logo: 'equipe', numBarbeiros: 'equipe', plano: 'plano', periodo: 'plano' };
+  function enviar() {
+    var corpo = {
+      site: $('site').value, t: inicio, plano: estado.plano, periodo: estado.periodo,
+      nome: $('nome').value.trim(), slug: $('slug').value, donoNome: $('donoNome').value.trim(), whatsapp: soDig($('whatsapp').value),
+      bairroCidade: $('bairroCidade').value.trim(), endereco: $('endereco').value.trim(), servicos: lerServicos(), horarios: lerHorarios(),
+      numBarbeiros: estado.numB, instagram: $('instagram').value.trim(), logo: estado.logo || undefined,
+      email: $('email').value.trim().toLowerCase(), senha: $('senha').value
+    };
+    $('seguir').textContent = 'Enviando…';
+    return fetch('/api/cadastro', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, erro: 'rede' }; }); }, function () { return { ok: false, erro: 'rede' }; })
+      .then(function (j) {
+        if (!j.ok) {
+          $('seguir').textContent = 'Enviar cadastro';
+          if (j.erro === 'invalido' && j.msg && CAMPO[j.msg]) {
+            var alvo = passos.findIndex(function (p) { return p.dataset.passo === CAMPO[j.msg]; });
+            if (alvo >= 0) { ir(alvo); erro('Confira esta parte: algum dado não foi aceito.'); return; }
+          }
+          if (j.erro === 'invalido' && j.msg === 'rapido') { erro('Espere uns segundos e toque de novo em Enviar.'); return; }
+          erro(MSGS[j.erro] || 'Não foi possível enviar agora. Tente de novo.'); return;
+        }
+        $('senha').value = ''; $('senha2').value = '';
+        var link = ORIGEM + '/b/' + j.r.slug + '/';
+        $('linkFinal').textContent = link;
+        var pl = T.planos[j.r.plano], per = T.periodos[j.r.periodo];
+        var txt = 'Olá, AEGO! Acabei de cadastrar a ' + j.r.nome + ' no app. Plano ' + pl.nome + ', período ' + per.nome.toLowerCase() + ' (' + textoPreco(j.r.plano, j.r.periodo) + '). Link: ' + link;
+        $('zapFinal').href = 'https://wa.me/' + T.whatsapp + '?text=' + encodeURIComponent(txt);
+        ir(passos.length - 1);
+      });
+  }
+
+  // começa no plano; se veio da página de planos com plano escolhido, mostra ele marcado
+  ir(0);
+})();

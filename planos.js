@@ -1,4 +1,4 @@
-/* Página de planos: troca o período (Semanal/Quinzenal/Mensal/Anual), atualiza preços e o texto do WhatsApp.
+/* Página de planos: troca o período (Semanal/Quinzenal/Mensal/Anual), atualiza preços e o link do cadastro.
    Os preços vêm de /precos.js (tabela única). */
 (function () {
   'use strict';
@@ -26,8 +26,8 @@
       if (P.selo) ex.appendChild(el('span', 'gratis', P.selo));
       if (per !== 'mensal') ex.appendChild(el('div', 'equiv', '≈ ' + brl(v * P.porMes) + ' por mês'));
       var a = document.querySelector('a[data-plano="' + id + '"]');
-      var msg = 'Olá, AEGO! Quero o plano ' + pl.nome + ' ' + P.nome.toLowerCase() + ' (' + brl(v) + P.sufixo + (pl.entrada ? ' + ' + brl(pl.entrada) + ' de entrada' : '') + ') para a minha barbearia.';
-      a.href = 'https://wa.me/' + T.whatsapp + '?text=' + encodeURIComponent(msg);
+      // abre o cadastro (quiz) com o plano e o período já escolhidos
+      a.href = '/cadastro/?plano=' + encodeURIComponent(id) + '&periodo=' + encodeURIComponent(per);
     });
   }
   render();

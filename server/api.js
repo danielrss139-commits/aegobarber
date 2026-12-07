@@ -27,6 +27,7 @@ export async function lojaPorSlug(db, slug) {
 }
 export function situacaoEfetiva(l) {
   if (!l) return 'pausada';
+  if (l.em_analise) return 'analise';           // cadastro novo, esperando o dono aprovar
   if (l.situacao === 'pausada') return 'pausada';
   if (l.situacao === 'teste' && l.teste_ate && l.teste_ate < hoje()) return 'pausada';
   return l.situacao;
@@ -346,7 +347,13 @@ async function addLanc(env, loja, tipo, x) {
 /* ===================== dono (Daniel) ===================== */
 function resumoLoja(l, extra) {
   const d = parse(l.dados, {});
-  return Object.assign({ id: l.id, slug: l.slug, nome: l.nome, plano: l.plano, periodo: periodoOk(l.periodo), situacao: l.situacao, situacaoEfetiva: situacaoEfetiva(l),
+  const cfg = parse(l.config, null), cad = parse(l.cadastro, null);
+  const analise = l.em_analise ? {
+    donoNome: cad && cad.donoNome || '', numBarbeiros: cad && cad.numBarbeiros || 0, enviadoEm: cad && cad.enviadoEm || l.criada_em,
+    servicos: parse(l.servicos, []).map((s) => ({ nome: s.nome, preco: s.preco, duracao: s.duracao })),
+    horarios: cfg && cfg.horarios ? cfg.horarios : null
+  } : null;
+  return Object.assign({ emAnalise: !!l.em_analise, analise, id: l.id, slug: l.slug, nome: l.nome, plano: l.plano, periodo: periodoOk(l.periodo), situacao: l.situacao, situacaoEfetiva: situacaoEfetiva(l),
     testeAte: l.teste_ate, criadaEm: l.criada_em, whatsapp: d.whatsapp || '', endereco: d.endereco || '', bairroCidade: d.bairroCidade || '',
     instagram: d.instagram || '', equipe: (d.equipe || []).map((b) => b.nome), temLogo: !!l.logo }, extra || {});
 }
@@ -415,8 +422,30 @@ const DONO = {
       .bind(nome, plano, periodo, teste, JSON.stringify(dados), c.logo != null ? c.logo : l.logo, l.id).run();
     return resumoLoja(await env.DB.prepare('SELECT * FROM lojas WHERE id = ?').bind(l.id).first());
   },
+  async aprovar(env, c) {
+    const l = await env.DB.prepare('SELECT * FROM lojas WHERE id = ? AND em_analise = 1').bind(String(c.id)).first();
+    if (!l) throw new ErroApi('nao-encontrado', 404);
+    await env.DB.prepare(`UPDATE lojas SET em_analise = 0, situacao = 'ativa', teste_ate = NULL, versao = versao + 1 WHERE id = ?`).bind(l.id).run();
+    return resumoLoja(await env.DB.prepare('SELECT * FROM lojas WHERE id = ?').bind(l.id).first());
+  },
+  async recusar(env, c) {
+    // só apaga cadastros ainda em análise (loja aprovada se pausa, não se apaga por aqui)
+    const l = await env.DB.prepare('SELECT id FROM lojas WHERE id = ? AND em_analise = 1').bind(String(c.id)).first();
+    if (!l) throw new ErroApi('nao-encontrado', 404);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM sessoes WHERE loja_id = ?').bind(l.id),
+      env.DB.prepare('DELETE FROM usuarios WHERE loja_id = ?').bind(l.id),
+      env.DB.prepare('DELETE FROM agendamentos WHERE loja_id = ?').bind(l.id),
+      env.DB.prepare('DELETE FROM lancamentos WHERE loja_id = ?').bind(l.id),
+      env.DB.prepare('DELETE FROM produtos WHERE loja_id = ?').bind(l.id),
+      env.DB.prepare('DELETE FROM lojas WHERE id = ? AND em_analise = 1').bind(l.id)
+    ]);
+    return null;
+  },
   async situacao(env, c) {
     if (!['teste', 'ativa', 'pausada'].includes(c.situacao)) throw new ApiInvalido();
+    const pend = await env.DB.prepare('SELECT em_analise FROM lojas WHERE id = ?').bind(String(c.id)).first();
+    if (pend && pend.em_analise) throw new ApiInvalido('use Aprovar');
     const l = await env.DB.prepare('SELECT * FROM lojas WHERE id = ?').bind(String(c.id)).first();
     if (!l) throw new ErroApi('nao-encontrado', 404);
     let teste = l.teste_ate;
@@ -441,6 +470,114 @@ const DONO = {
     return null;
   }
 };
+
+/* ===================== cadastro público (/cadastro/) =====================
+   A barbearia preenche o quiz; a loja nasce com em_analise = 1 (link e painel ainda não funcionam).
+   O dono (Daniel) aprova ou recusa no /dono/. Proteções: honeypot, tempo mínimo, limite por IP,
+   limite de cadastros pendentes, validação e tamanho de cada campo, slug e e-mail únicos. */
+const SLUGS_RESERVADOS = new Set(['demo', 'dono', 'api', 'admin', 'cadastro', 'planos', 'painel', 'ajuda', 'termos', 'privacidade',
+  'aego', 'aegobarber', 'www', 'app', 'login', 'suporte', 'teste', 'b', 'static', 'assets']);
+const LIM_CAD_HORA = 3, LIM_CAD_DIA = 6, LIM_SLUG_10MIN = 80, MAX_PENDENTES = 40;
+export function slugDe(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, ''); }
+async function slugLivre(db, slug) {
+  if (!slugOk(slug) || SLUGS_RESERVADOS.has(slug)) return false;
+  return !(await db.prepare('SELECT 1 FROM lojas WHERE slug = ?').bind(slug).first());
+}
+async function sugerirSlug(db, base) {
+  base = slugDe(base).slice(0, 34);
+  if (base.length < 3) base = (base + '-barbearia').replace(/^-/, '');
+  if (await slugLivre(db, base)) return base;
+  for (let i = 2; i < 30; i++) { const s = (base.slice(0, 36) + '-' + i); if (await slugLivre(db, s)) return s; }
+  return '';
+}
+function hm2min(v) { const m = /^(\d{2}):(\d{2})$/.exec(String(v || '')); if (!m) return null; const h = +m[1], mi = +m[2]; return h < 24 && mi < 60 ? h * 60 + mi : null; }
+const FOTO_SVC = [[/sobrancel/, 'sobrancelha', 'img/svc/sobrancelha.webp'], [/(corte|cabelo).*(barba)|(barba).*(corte|cabelo)|combo|\+/, 'combo', 'img/svc/corte-barba.webp'],
+  [/barba/, 'barba', 'img/svc/barba.webp'], [/degrad|disfar|maquin|pezinho/, 'maquina', 'img/svc/degrade.webp'], [/corte|cabelo|social|tesoura/, 'tesoura', 'img/svc/corte.webp']];
+function servicosDoCadastro(lista) {
+  if (!Array.isArray(lista) || lista.length < 1 || lista.length > 30) throw new ApiInvalido('servicos');
+  const usados = {};
+  return limparServicos(lista.map((x, i) => {
+    const nome = txt(x && x.nome, 60), preco = Number(x && x.preco), dur = parseInt(x && x.duracao, 10);
+    if (nome.length < 2) throw new ApiInvalido('servicos');
+    if (!(preco >= 0 && preco <= 10000)) throw new ApiInvalido('servicos');
+    if (!(dur >= 5 && dur <= 480)) throw new ApiInvalido('servicos');
+    let id = slugDe(nome).slice(0, 40) || 's' + i; while (usados[id]) id += '-' + i; usados[id] = 1;
+    const n = nome.toLowerCase(), f = FOTO_SVC.find((r) => r[0].test(n));
+    return { id, nome, preco, duracao: dur, ordem: i + 1, ativo: true, icone: f ? f[1] : 'tesoura', foto: f ? f[2] : '', descricao: '' };
+  }));
+}
+function horariosDoCadastro(h) {
+  if (!h || typeof h !== 'object') throw new ApiInvalido('horarios');
+  const out = {}; let abertos = 0;
+  for (let i = 0; i < 7; i++) {
+    const f = h[i] || h[String(i)];
+    if (!f) { out[i] = null; continue; }
+    const a = hm2min(f[0]), b = hm2min(f[1]);
+    if (a == null || b == null || b - a < 30) throw new ApiInvalido('horarios');
+    out[i] = [a, b]; abertos++;
+  }
+  if (!abertos) throw new ApiInvalido('horarios');
+  return limparConfig({ horarios: out, almoco: null, folgas: [], intervalo: 15 });
+}
+async function cadastroSlug(env, request, url) {
+  const ip = ipDe(request);
+  if (await contar(env.DB, 'cadslug:ip:' + ip, 600) > LIM_SLUG_10MIN) return erro('limite', 429);
+  const pedido = slugDe(url.searchParams.get('s') || '');
+  const livre = await slugLivre(env.DB, pedido);
+  return json({ ok: true, slug: pedido, livre, sugestao: livre ? pedido : await sugerirSlug(env.DB, url.searchParams.get('nome') || pedido) });
+}
+async function cadastroEnviar(env, request) {
+  const db = env.DB, ip = ipDe(request);
+  const c = await lerJSON(request, 400000);
+  if (c.site || c.hp) throw new ApiInvalido();                                     // honeypot
+  const t = Number(c.t);                                                          // quando o quiz abriu (ms)
+  if (!(t > 0) || Date.now() - t < 8000) throw new ApiInvalido('rapido');          // robô preenche em segundos
+  if (await ver(db, 'cad:ip:' + ip) >= LIM_CAD_HORA || await ver(db, 'cad:ipd:' + ip) >= LIM_CAD_DIA) throw new ErroApi('limite', 429);
+  const plano = c.plano === 'proprio' ? 'proprio' : c.plano === 'basico' ? 'basico' : null;
+  if (!plano) throw new ApiInvalido('plano');
+  if (!PERIODOS.includes(c.periodo)) throw new ApiInvalido('periodo');
+  const nome = txt(c.nome, 60), donoNome = txt(c.donoNome, 60);
+  if (nome.length < 2) throw new ApiInvalido('nome');
+  if (donoNome.length < 2) throw new ApiInvalido('donoNome');
+  const zap = soDigitos(c.whatsapp);
+  if (zap.length < 10 || zap.length > 13) throw new ApiInvalido('whatsapp');
+  const bairroCidade = txt(c.bairroCidade, 60), endereco = txt(c.endereco, 120);
+  if (bairroCidade.length < 3) throw new ApiInvalido('bairroCidade');
+  if (endereco.length < 5) throw new ApiInvalido('endereco');
+  const slug = String(c.slug || '').trim().toLowerCase();
+  if (!slugOk(slug) || SLUGS_RESERVADOS.has(slug)) throw new ApiInvalido('slug');
+  const email = String(c.email || '').trim().toLowerCase();
+  if (!emailOk(email)) throw new ApiInvalido('email');
+  if (!senhaForte(c.senha)) throw new ApiInvalido('senha');
+  const nb = parseInt(c.numBarbeiros, 10);
+  if (!(nb >= 1 && nb <= 30)) throw new ApiInvalido('numBarbeiros');
+  if (c.logo && !logoOk(c.logo)) throw new ApiInvalido('logo');
+  const servicos = servicosDoCadastro(c.servicos);
+  const config = horariosDoCadastro(c.horarios);
+  if (!(await slugLivre(db, slug))) throw new ErroApi('slug-em-uso', 409);
+  if (await db.prepare('SELECT 1 FROM usuarios WHERE email = ?').bind(email).first()) throw new ErroApi('email-em-uso', 409);
+  const pend = await db.prepare('SELECT COUNT(*) AS n FROM lojas WHERE em_analise = 1').first();
+  if (pend && pend.n >= MAX_PENDENTES) throw new ErroApi('fila-cheia', 503);
+  // conta a tentativa só depois de passar na validação (erro de digitação não gasta o limite)
+  await contar(db, 'cad:ip:' + ip, 3600); await contar(db, 'cad:ipd:' + ip, 86400);
+  const primeiro = donoNome.split(' ')[0];
+  const dados = dadosLoja({ whatsapp: zap, instagram: c.instagram || '', endereco, bairroCidade, cor: '#151515', equipe: [primeiro] }, { diasAntecedencia: 60 });
+  const id = 'l' + idNovo(), h = await hashSenha(c.senha), agora = Date.now();
+  const cad = { donoNome, numBarbeiros: nb, enviadoEm: agora, origem: 'cadastro' };
+  try {
+    await db.batch([
+      db.prepare(`INSERT INTO lojas (id, slug, nome, dados, logo, servicos, config, plano, periodo, situacao, teste_ate, criada_em, em_analise, cadastro)
+                  VALUES (?,?,?,?,?,?,?,?,?,'teste',NULL,?,1,?)`)
+        .bind(id, slug, nome, JSON.stringify(dados), c.logo || '', JSON.stringify(servicos), JSON.stringify(config), plano, c.periodo, agora, JSON.stringify(cad)),
+      db.prepare('INSERT INTO usuarios (email, hash, sal, iter, papel, loja_id, criado_em) VALUES (?,?,?,?,?,?,?)')
+        .bind(email, h.hash, h.sal, h.iter, 'loja', id, agora)
+    ]);
+  } catch (e) {
+    if (/UNIQUE/i.test(String(e && e.message))) throw new ErroApi('slug-em-uso', 409);   // corrida: outro pegou o mesmo link
+    throw e;
+  }
+  return json({ ok: true, r: { slug, nome, plano, periodo: c.periodo } });
+}
 
 /* ===================== roteador ===================== */
 function mesmaOrigem(request) {
@@ -489,13 +626,21 @@ export async function onRequest(ctx) {
       return erro('rota', 404);
     }
 
+    /* ----- cadastro público ----- */
+    if (partes[0] === 'cadastro') {
+      if (partes[1] === 'slug' && metodo === 'GET') return await cadastroSlug(env, request, url);
+      if (!partes[1] && metodo === 'POST') return await cadastroEnviar(env, request);
+      return erro('rota', 404);
+    }
+
     /* ----- público por loja ----- */
     if (partes[0] === 'l') {
       const loja = await lojaPorSlug(env.DB, partes[1]);
       if (!loja) return erro('loja-nao-encontrada', 404);
       const fn = partes[2];
       if (fn === 'versao' && metodo === 'GET') return json({ ok: true, v: loja.versao, situacao: situacaoEfetiva(loja) });
-      if (situacaoEfetiva(loja) === 'pausada') return erro('pausada', 423);
+      const sitPub = situacaoEfetiva(loja);
+      if (sitPub === 'pausada' || sitPub === 'analise') return erro(sitPub, 423);
       if (metodo === 'GET') {
         if (fn === 'servicos') return json({ ok: true, r: parse(loja.servicos, []) });
         if (fn === 'config') { const c = parse(loja.config, null); return json({ ok: true, r: c ? Object.assign(c, { existe: true }) : Object.assign(JSON.parse(JSON.stringify(CONFIG_PADRAO)), { existe: false }) }); }
@@ -528,7 +673,8 @@ export async function onRequest(ctx) {
       const fn = PAINEL[partes[1]];
       if (!fn || !Object.prototype.hasOwnProperty.call(PAINEL, partes[1])) return erro('rota', 404);
       const corpo = await lerJSON(request);
-      if (situacaoEfetiva(loja) === 'pausada') return erro('pausada', 423);
+      const sitPainel = situacaoEfetiva(loja);
+      if (sitPainel === 'pausada' || sitPainel === 'analise') return erro(sitPainel, 423);
       return json({ ok: true, r: await fn(env, loja, Array.isArray(corpo.args) ? corpo.args : []) });
     }
 
