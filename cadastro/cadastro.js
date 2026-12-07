@@ -78,7 +78,7 @@
     if (I.tag) b.appendChild(el('span', 'tag-pl', I.tag));
     b.addEventListener('click', function () {
       estado.plano = id; renderPlanos(); erro('');
-      if (boxPl.scrollWidth > boxPl.clientWidth + 4) boxPl.scrollTo({ left: b.offsetLeft - (boxPl.clientWidth - b.offsetWidth) / 2, behavior: calmo ? 'auto' : 'smooth' });
+      if (boxPl.scrollWidth > boxPl.clientWidth + 4) boxPl.scrollTo({ left: inicioPl(b), behavior: calmo ? 'auto' : 'smooth' });
     });
     boxPl.appendChild(b);
     cartao[id] = { b: b, num: nv, suf: suf, ex: ex, pil: pil, ultimo: NaN };
@@ -105,8 +105,10 @@
   /* no celular os cartões deslizam de lado: começa no plano já escolhido ou no plano em destaque */
   function centrarPlano() {
     var alvo = cartao[estado.plano || 'proprio']; if (!alvo || boxPl.scrollWidth <= boxPl.clientWidth + 4) return;
-    boxPl.scrollLeft = alvo.b.offsetLeft - (boxPl.clientWidth - alvo.b.offsetWidth) / 2;
+    boxPl.scrollLeft = inicioPl(alvo.b);
   }
+  /* posição de rolagem que alinha o cartão à esquerda (respeita o scroll-padding do carrossel) */
+  function inicioPl(c) { return Math.max(0, c.offsetLeft - (parseFloat(getComputedStyle(boxPl).scrollPaddingLeft) || 0)); }
 
   /* ---------- 2. nome e link ---------- */
   var slugT = null, slugSeq = 0;

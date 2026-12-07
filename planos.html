@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/planos.css">
 <script src="/precos.js" defer></script>
 <script src="/planos.js" defer></script>
+<script src="/vitrine.js" defer></script>
 <style>
 html{color-scheme:dark}
 html,body{background:#040506;color:#eef2f8}
@@ -23,8 +24,8 @@ main{position:relative;z-index:1;max-width:760px;padding-top:calc(14px + env(saf
 .nav-pl .d{color:#eef2f8;text-decoration:none;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08)}
 .chamada{text-align:center;margin:26px auto 0;max-width:420px;font-size:14px;line-height:1.5;color:rgba(222,230,242,.62)}
 .chamada b{color:#eef2f8;font-weight:600}
-.palco{margin-top:18px}
-.rodape-pl{text-align:center;font-size:12.5px;line-height:1.6;color:rgba(214,222,236,.5);margin:8px auto 0;max-width:460px}
+.palco{margin-top:26px}
+.rodape-pl{text-align:center;font-size:12.5px;line-height:1.6;color:rgba(214,222,236,.58);margin:4px auto 0;max-width:460px;overflow-wrap:anywhere}
 .rodape-pl a{color:rgba(236,242,250,.8)}
 </style>
 </head>
@@ -39,7 +40,7 @@ main{position:relative;z-index:1;max-width:760px;padding-top:calc(14px + env(saf
 <p class="seg-info" id="perInfo">Escolha como prefere pagar.</p>
 
 <div class="palco">
-  <h1 class="palavra" id="planos">Planos</h1>
+  <h1 class="palavra" id="planos" data-anim>Planos</h1>
   <div class="cartoes" id="cartoes">
     <section class="cartao-pl" id="basico" style="--k:1">
       <div class="topo-c"><h2 class="nome">Básico</h2>

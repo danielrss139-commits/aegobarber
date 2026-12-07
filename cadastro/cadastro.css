@@ -36,9 +36,9 @@ a{color:#e6edf8}
 
 /* passo 1: vitrine (estilos base em /planos.css) */
 .passo[data-passo="plano"] .seg{margin-top:20px}
-.passo[data-passo="plano"] .palco{margin-top:16px}
-.passo[data-passo="plano"] .palavra{font-size:clamp(84px,25vw,180px)}
-.passo[data-passo="plano"] .cartoes{margin-top:-46px;padding-bottom:8px}
+.passo[data-passo="plano"] .palco{margin-top:18px}
+.passo[data-passo="plano"] .cartoes{margin-top:-20px}
+.passo[data-passo="plano"] .pontos-pl{margin:-6px 0 4px}
 .plano-op{display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .25s ease,box-shadow .25s ease}
 .plano-op > span{display:block}
 .plano-op .topo-c{display:flex}.plano-op .preco-pl{display:flex}.plano-op .extra-pl{display:flex}.plano-op .lista-pl{display:grid}
@@ -86,7 +86,10 @@ input[type=file]{padding:10px;font-size:14px;color:rgba(226,232,242,.75)}
 .aviso b{display:block;margin-bottom:4px;color:#ffe3ad}.aviso p{margin:0;font-size:14px;color:rgba(255,236,200,.78)}
 .check{display:flex;align-items:center;font-weight:500;font-size:14px}
 .msg{color:#ff9d94;font-size:14px;min-height:1.2em;margin:6px 0 8px}
-.nav{display:grid;grid-template-columns:auto 1fr;gap:10px;position:sticky;bottom:0;z-index:5;background:linear-gradient(180deg,rgba(4,5,6,0),rgba(4,5,6,.9) 36%);margin:0 -20px;padding:14px 20px calc(10px + env(safe-area-inset-bottom))}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:520px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(4,5,6,0),rgba(4,5,6,.82) 30%,rgba(4,5,6,.94));padding:22px 20px calc(12px + env(safe-area-inset-bottom))}
+/* espaço no fim do formulário = altura do botão fixo + área segura: nada fica escondido atrás dele */
+#quiz{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .botao{background:#fff;color:#08090b;border-radius:999px}
 .nav .botao{border:0;cursor:pointer;font:700 16px "Hanken Grotesk",system-ui,sans-serif;min-height:52px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .nav .botao:disabled{opacity:.5}

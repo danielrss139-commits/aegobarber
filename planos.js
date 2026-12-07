@@ -46,9 +46,6 @@
     });
   }
   render();
-  /* no celular os cartões deslizam de lado: começa no plano em destaque */
-  var trilho = document.getElementById('cartoes'), forte = document.getElementById('proprio');
-  if (trilho && forte && trilho.scrollWidth > trilho.clientWidth + 4) {
-    trilho.scrollLeft = forte.offsetLeft - (trilho.clientWidth - forte.offsetWidth) / 2;
-  }
+  /* no celular os cartões deslizam de lado: o plano em destaque já vem primeiro (ordem no CSS) */
+  var trilho = document.getElementById('cartoes'); if (trilho) trilho.scrollLeft = 0;
 })();
