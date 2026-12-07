@@ -1,27 +1,55 @@
 /* AEGO Barber · quiz de cadastro (mobile primeiro, 390px) */
 @font-face{font-family:"Playfair";src:url(/demo/fonts/playfair.ttf) format("truetype");font-weight:400 900;font-display:swap}
 .hidden{display:none!important}
-.quiz{max-width:520px;padding-top:20px}
+html,body{background:#f4f3ef}
+/* fundo: manchas suaves em degradê (sem filtro de blur: leve no Android) para o vidro aparecer */
+.fundo{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(42% 26% at 100% 30%,rgba(21,21,21,.26),rgba(21,21,21,0) 72%),
+  radial-gradient(50% 30% at 0% 62%,rgba(21,21,21,.14),rgba(21,21,21,0) 72%),
+  radial-gradient(60% 30% at 20% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
+  radial-gradient(70% 40% at 85% 100%,rgba(120,116,106,.20),rgba(120,116,106,0) 70%),
+  linear-gradient(180deg,#f6f5f1,#ecebe6)}
+.quiz{position:relative;z-index:1}
+/* vidro: só em poucas superfícies (topo, períodos, cartões de plano) */
+.vidro,.periodos,.plano-op{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 0 0 1px rgba(21,21,21,.05),0 8px 24px rgba(21,21,21,.06);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .vidro,.periodos,.plano-op{background:#fff}.cab.vidro{background:rgba(250,250,248,.97)}}
+/* topo fixo: seta discreta, logo pequena, indicador de passos */
+.cab{position:sticky;top:0;z-index:20;border-width:0 0 1px;border-radius:0;padding-top:env(safe-area-inset-top);
+  box-shadow:0 1px 0 rgba(21,21,21,.05),0 6px 20px rgba(21,21,21,.04)}
+.cab-in{max-width:520px;margin:0 auto;height:56px;padding:0 14px;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:6px}
+.seta{width:40px;height:40px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:#151515;cursor:pointer;transition:opacity .2s}
+.seta:active{background:rgba(21,21,21,.06)}
+.seta.oculta{opacity:0;pointer-events:none}
+.marca{display:flex;align-items:center;gap:8px;text-decoration:none;color:#151515;justify-self:start}
+.marca img{width:26px;height:26px;display:block}
+.marca span{font-weight:500;font-size:12px;letter-spacing:.32em;color:#555}
+.indicador{display:flex;align-items:center;gap:10px}
+.pontos{display:flex;align-items:center;gap:4px}
+.pontos i{display:block;width:5px;height:5px;border-radius:999px;background:rgba(21,21,21,.16);transition:width .35s ease,background .35s ease}
+.pontos i.feito{background:rgba(21,21,21,.55)}
+.pontos i.atual{width:18px;background:#151515}
+.frac{font-size:12px;font-weight:400;color:#777;min-width:22px;text-align:right;font-variant-numeric:tabular-nums}
+.quiz{max-width:520px;padding-top:22px}
 .quiz h1{font-family:"Playfair",Georgia,serif;font-weight:400;font-size:28px;letter-spacing:-.02em;margin:6px 0 8px}
-.progresso{height:6px;background:#ebe9e3;border-radius:999px;overflow:hidden;margin:14px 0 6px}
-.progresso span{display:block;height:100%;width:0;background:#151515;border-radius:999px;transition:width .35s ease}
-.passo-n{font-size:12px;color:#888;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
 .passo{display:none;animation:entra .3s ease both}
 .passo.ativo{display:block}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.passo{animation:none}.progresso span{transition:none}}
+@media (prefers-reduced-motion:reduce){.passo{animation:none}.pontos i{transition:none}}
 .ajuda{color:#666;font-size:14px;margin:0 0 14px}
 label{display:block;font-size:13px;font-weight:600;color:#444;margin:0 0 14px}
 input,select{display:block;width:100%;margin-top:6px;padding:13px 12px;border:1px solid #d9d6cf;border-radius:12px;font:16px "Hanken Grotesk",system-ui,sans-serif;background:#fff;color:#151515}
 input:focus,select:focus{outline:2px solid #151515;outline-offset:1px}
 input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0 8px 0 0;vertical-align:middle;accent-color:#151515}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
-.periodos{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#efeee9;border-radius:14px;padding:4px;margin:6px 0 14px}
+.periodos{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-radius:16px;padding:4px;margin:6px 0 14px}
 .periodos button{border:0;background:none;border-radius:11px;padding:10px 2px;font:600 13px "Hanken Grotesk",system-ui,sans-serif;color:#444;cursor:pointer}
-.periodos button[aria-checked="true"]{background:#fff;color:#151515;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.periodos button[aria-checked="true"]{background:#fff;color:#151515;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.08)}
 .periodos .eco{display:block;font-size:10px;color:#1d6b2c;margin-top:2px}
-.plano-op{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e6e4de;border-radius:16px;padding:16px;margin:0 0 12px;cursor:pointer;font:inherit;color:#151515}
-.plano-op[aria-checked="true"]{border:2px solid #151515;padding:15px}
+.plano-op{display:block;width:100%;text-align:left;border-radius:20px;padding:17px;margin:0 0 12px;cursor:pointer;font:inherit;color:#151515;transition:box-shadow .2s ease,transform .2s ease}
+.plano-op[aria-checked="true"]{border:1px solid #151515;box-shadow:inset 0 0 0 1px #151515,0 10px 30px rgba(0,0,0,.10)}
 .plano-op b{font-size:18px;display:block}
 .plano-op .v{font-size:22px;font-weight:700;margin:4px 0 0}.plano-op .v small{font-size:14px;font-weight:500;color:#555}
 .plano-op .d{font-size:13px;color:#666;margin-top:4px}
@@ -54,7 +82,7 @@ input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0 8px 0 
 .aviso b{display:block;margin-bottom:4px}.aviso p{margin:0;font-size:14px;color:#5b4a22}
 .check{display:flex;align-items:center;font-weight:500;font-size:14px}
 .msg{color:#b3261e;font-size:14px;min-height:1.2em;margin:6px 0 8px}
-.nav{display:grid;grid-template-columns:auto 1fr;gap:10px;position:sticky;bottom:0;background:linear-gradient(180deg,rgba(250,250,248,0),#fafaf8 30%);padding:14px 0 calc(10px + env(safe-area-inset-bottom))}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:10px;position:sticky;bottom:0;background:linear-gradient(180deg,rgba(240,239,235,0),rgba(240,239,235,.92) 34%);margin:0 -20px;padding:14px 20px calc(10px + env(safe-area-inset-bottom))}
 .nav .botao{border:0;cursor:pointer;font:600 16px "Hanken Grotesk",system-ui,sans-serif;min-height:52px}
 .nav .botao:disabled{opacity:.5}
 .voltar{border:1px solid #d9d6cf;background:#fff;border-radius:14px;padding:0 18px;font:600 15px "Hanken Grotesk",system-ui,sans-serif;color:#151515;cursor:pointer}

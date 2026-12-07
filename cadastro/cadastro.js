@@ -1,5 +1,5 @@
 /* AEGO Barber · quiz de cadastro da barbearia (/cadastro/)
-   Uma pergunta por tela, barra de progresso. Preços vêm de /precos.js (tabela única).
+   Uma pergunta por tela, indicador de passos no topo (vidro). Preços vêm de /precos.js (tabela única).
    Ao enviar, a loja nasce "em análise" no servidor; o dono aprova no /dono/. */
 (function () {
   'use strict';
@@ -218,9 +218,12 @@
     passos.forEach(function (p, k) { p.classList.toggle('ativo', k === i); });
     var nome = passos[i].dataset.passo, fim = nome === 'pronto';
     var pct = fim ? 100 : Math.round((i / reais) * 100);
-    $('barra').style.width = Math.max(4, pct) + '%'; $('progresso').setAttribute('aria-valuenow', String(pct));
-    $('passoN').textContent = fim ? 'Concluído' : 'Passo ' + (i + 1) + ' de ' + reais;
+    $('progresso').setAttribute('aria-valuenow', String(pct));
+    $('progresso').setAttribute('aria-valuetext', fim ? 'Concluído' : 'Passo ' + (i + 1) + ' de ' + reais);
+    [].forEach.call($('pontos').children, function (d, k) { d.className = fim || k < i ? 'feito' : k === i ? 'atual' : ''; });
+    $('passoN').textContent = fim ? '✓' : (i + 1) + '/' + reais;
     $('voltar').hidden = i === 0 || fim;
+    $('voltarTopo').classList.toggle('oculta', i === 0 || fim);
     $('nav').classList.toggle('so', i === 0);
     $('nav').classList.toggle('hidden', fim);
     $('seguir').textContent = nome === 'pagamento' ? 'Enviar cadastro' : 'Continuar';
@@ -233,7 +236,9 @@
   /* limpa a mensagem de erro quando a pessoa mexe em qualquer campo */
   $('quiz').addEventListener('input', function () { erro(''); });
   $('quiz').addEventListener('change', function () { erro(''); });
+  for (var pi = 0; pi < reais; pi++) $('pontos').appendChild(el('i'));
   $('voltar').addEventListener('click', function () { if (atual > 0) ir(atual - 1); });
+  $('voltarTopo').addEventListener('click', function () { if (atual > 0 && passos[atual].dataset.passo !== 'pronto') ir(atual - 1); });
   var ocupado = false;
   $('quiz').addEventListener('submit', function (e) {
     e.preventDefault();

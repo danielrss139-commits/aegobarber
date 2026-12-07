@@ -65,6 +65,10 @@
       if (l.situacaoEfetiva === 'ativa') { mensal += p.porMes; ativas++; entradas += p.entrada; }
       else if (l.situacaoEfetiva === 'teste') { potencial += p.porMes; testes++; }
     });
+    var ct = $('contagem'); ct.textContent = '';
+    [[ativas, 'ativas'], [pend.length, 'em análise'], [todas.length, 'total']].forEach(function (x) {
+      var d = el('div'); d.appendChild(el('b', '', String(x[0]))); d.appendChild(el('span', '', x[1])); ct.appendChild(d);
+    });
     var res = $('resumo'); res.textContent = '';
     [[brl(mensal), 'receita mensal estimada (ativas)'], [brl(potencial), 'a mais se os testes virarem clientes'],
       [ativas + ' / ' + lojas.length, 'lojas ativas / total'], [brl(entradas), 'entradas do plano Próprio (ativas)']].forEach(function (x) {

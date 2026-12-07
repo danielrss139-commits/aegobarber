@@ -7,17 +7,23 @@
 <title>AEGO · Painel do dono</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/legal.css">
+<meta name="theme-color" content="#0c0c0d">
 <link rel="stylesheet" href="dono.css">
 <script src="/precos.js" defer></script>
 <script src="dono.js" defer></script>
 </head>
-<body>
+<body class="dono">
+<div class="fundo" aria-hidden="true"><span class="marca-agua"></span></div>
+<header class="cab">
+  <a class="marca" href="/" aria-label="AEGO Barber, início"><img src="/demo/img/aego-escudo.png" alt="" width="26" height="26"><span>AEGO</span></a>
+  <span class="cab-tag">Painel do dono</span>
+</header>
 <main>
-  <div class="topo"><img src="/demo/img/aego-escudo.png" alt=""><a href="/">AEGO Barber</a></div>
-
   <section id="login" class="hidden">
-    <h1>Painel do dono</h1>
-    <form id="fLogin" class="cartao" novalidate>
+    <form id="fLogin" class="cartao vidro entrada" novalidate>
+      <img class="login-logo" src="/demo/img/aego-escudo.png" alt="" width="52" height="52">
+      <h1>Bem-vindo de volta</h1>
+      <p class="sub">Entre para ver as lojas e os cadastros.</p>
       <label>E-mail<input id="lEmail" type="email" autocomplete="username" required maxlength="120"></label>
       <label>Senha<input id="lSenha" type="password" autocomplete="current-password" required maxlength="128"></label>
       <p id="lMsg" class="msg" role="alert"></p>
@@ -27,6 +33,7 @@
 
   <section id="app" class="hidden">
     <div class="linha"><h1>Lojas</h1><button class="link" id="sair" type="button">Sair</button></div>
+    <div class="contagem vidro" id="contagem" aria-label="Resumo das lojas"></div>
     <div id="pendentes"></div>
     <div class="resumo" id="resumo"></div>
     <button class="botao bloco" id="abrirNova" type="button">+ Nova loja</button>

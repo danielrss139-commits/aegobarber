@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cadastrar minha barbearia · AEGO Barber</title>
 <meta name="description" content="Cadastre sua barbearia na AEGO Barber: agenda online e painel só seu.">
-<meta name="theme-color" content="#fafaf8">
+<meta name="theme-color" content="#f4f3ef">
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/legal.css">
 <link rel="stylesheet" href="cadastro.css">
@@ -13,10 +13,17 @@
 <script src="cadastro.js" defer></script>
 </head>
 <body>
+<div class="fundo" aria-hidden="true"></div>
+<header class="cab vidro">
+  <div class="cab-in">
+    <button class="seta" id="voltarTopo" type="button" aria-label="Voltar ao passo anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <a class="marca" href="/" aria-label="AEGO Barber, início"><img src="/demo/img/aego-escudo.png" alt="" width="26" height="26"><span>AEGO</span></a>
+    <div class="indicador" id="progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do cadastro">
+      <span class="pontos" id="pontos" aria-hidden="true"></span><span class="frac" id="passoN"></span>
+    </div>
+  </div>
+</header>
 <main class="quiz">
-  <div class="topo"><img src="/demo/img/aego-escudo.png" alt=""><a href="/">AEGO Barber</a></div>
-  <div class="progresso" id="progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do cadastro"><span id="barra"></span></div>
-  <p class="passo-n" id="passoN"></p>
 
   <form id="quiz" novalidate autocomplete="on">
     <!-- campo armadilha para robôs: pessoas não veem -->

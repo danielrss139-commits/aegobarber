@@ -1,28 +1,92 @@
+/* AEGO · painel do dono: fundo escuro em degradê + vidro fosco (blur só no login, no topo e no resumo) */
 .hidden{display:none!important}
-.cartao{background:#fff;border:1px solid #e6e4de;border-radius:16px;padding:16px;margin:14px 0}
-.cartao h2{margin-top:0}
-label{display:block;font-size:13px;font-weight:600;color:#444;margin:0 0 12px}
-input,select{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #d9d6cf;border-radius:12px;font:16px "Hanken Grotesk",system-ui,sans-serif;background:#fff;color:#151515}
+html,body.dono{background:#0c0c0d;color:#f2f1ee}
+body.dono p,body.dono li{color:#c9c7c1}
+body.dono a{color:#f2f1ee}
+.fundo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:
+  radial-gradient(45% 28% at 92% 30%,rgba(255,255,255,.22),rgba(255,255,255,0) 72%),
+  radial-gradient(40% 26% at 5% 70%,rgba(255,255,255,.13),rgba(255,255,255,0) 72%),
+  radial-gradient(60% 30% at 30% 0%,rgba(255,255,255,.08),rgba(255,255,255,0) 70%),
+  radial-gradient(70% 40% at 70% 105%,rgba(160,156,146,.16),rgba(160,156,146,0) 70%),
+  linear-gradient(160deg,#1c1c1f 0%,#0e0e10 55%,#060607 100%)}
+body.dono main{position:relative;z-index:1}
+/* granulado leve (imagem estática, sem custo de animação) */
+.fundo::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* marca-d'água grande da logo */
+.marca-agua{position:absolute;width:150vw;max-width:900px;aspect-ratio:1;right:-45vw;top:18vh;background:url(/demo/img/aego-escudo.png) center/contain no-repeat;filter:invert(1);opacity:.06;transform:rotate(-8deg)}
+@media (min-width:700px){.marca-agua{right:-200px}}
+
+/* vidro */
+.vidro{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 20px 50px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vidro,.cab{background:#1b1b1d!important}}
+
+/* topo */
+.cab{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) max(20px,calc(50% - 320px)) 10px;
+  background:rgba(12,12,13,.55);border-bottom:1px solid rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.marca{display:flex;align-items:center;gap:8px;text-decoration:none}
+.marca img{width:26px;height:26px;filter:invert(1);display:block}
+.marca span{font-size:12px;font-weight:500;letter-spacing:.32em;color:#e8e6e1}
+.cab-tag{font-size:12px;color:#8f8d87}
+body.dono main{padding-top:18px}
+
+/* login */
+#login{min-height:calc(100vh - 140px);min-height:calc(100svh - 140px);display:flex;align-items:center}
+#fLogin{width:100%;max-width:400px;margin:0 auto;border-radius:24px;padding:28px 22px 22px}
+.login-logo{display:block;width:52px;height:52px;filter:invert(1);margin:0 0 14px}
+#fLogin h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em;color:#fff}
+#fLogin .sub{margin:0 0 20px;font-size:14px;color:#a9a7a1}
+.entrada{animation:sobe .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.entrada,.cartao.loja{animation:none!important}}
+
+/* formulários */
+.cartao{border-radius:20px;padding:16px;margin:14px 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.cartao h2{margin-top:0;color:#fff}
+body.dono label{display:block;font-size:13px;font-weight:600;color:#bdbab3;margin:0 0 12px}
+body.dono input,body.dono select{display:block;width:100%;margin-top:6px;padding:13px 12px;border:1px solid rgba(255,255,255,.16);border-radius:12px;font:16px "Hanken Grotesk",system-ui,sans-serif;background:rgba(0,0,0,.28);color:#f5f4f1}
+body.dono input:focus,body.dono select:focus{outline:2px solid rgba(255,255,255,.85);outline-offset:1px;border-color:transparent}
+body.dono select option{background:#1b1b1d;color:#f5f4f1}
+body.dono input[type=file]{padding:10px}
+body.dono input:-webkit-autofill{-webkit-text-fill-color:#f5f4f1;-webkit-box-shadow:0 0 0 40px #232325 inset;caret-color:#fff}
 .dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bloco{display:block;width:100%;text-align:center;border:0;cursor:pointer;font:600 15px "Hanken Grotesk",system-ui,sans-serif}
-.link{background:none;border:0;color:#555;text-decoration:underline;cursor:pointer;font:14px "Hanken Grotesk",system-ui,sans-serif;padding:10px}
-.msg{color:#b3261e;font-size:14px;min-height:1em;margin:4px 0 10px}
+body.dono .botao{background:#f5f4f1;color:#0c0c0d;border-radius:14px;padding:14px 18px;min-height:50px}
+body.dono .botao:disabled{opacity:.55}
+.link{background:none;border:0;color:#a9a7a1;text-decoration:underline;cursor:pointer;font:14px "Hanken Grotesk",system-ui,sans-serif;padding:10px}
+.msg{color:#ff8a80;font-size:14px;min-height:1em;margin:4px 0 10px}
+body.dono .mini{color:#8f8d87}
+
+/* painel */
 .linha{display:flex;align-items:center;justify-content:space-between}
+.linha h1{margin:0;font-size:28px;color:#fff;letter-spacing:-.01em}
+.contagem{display:grid;grid-template-columns:repeat(3,1fr);border-radius:20px;margin:14px 0 6px;padding:14px 4px}
+.contagem div{text-align:center;position:relative}
+.contagem div+div::before{content:"";position:absolute;left:0;top:15%;bottom:15%;width:1px;background:rgba(255,255,255,.12)}
+.contagem b{display:block;font-size:26px;font-weight:600;color:#fff;line-height:1.15;font-variant-numeric:tabular-nums}
+.contagem span{font-size:12px;color:#a9a7a1}
 .resumo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
-.resumo div{background:#fff;border:1px solid #e6e4de;border-radius:14px;padding:12px}
-.resumo b{display:block;font-size:20px}.resumo span{font-size:12px;color:#666}
-.loja h3{margin:0 0 4px;font-size:17px}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#efeee9;margin-right:6px}
-.tag.ativa{background:#e3f3e6;color:#1d6b2c}.tag.teste{background:#fff3d6;color:#7a5600}.tag.pausada{background:#fde4e1;color:#a32116}
-.dados{font-size:13px;color:#555;margin:8px 0;line-height:1.7}
-.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.acoes button,.acoes a,.acoes select{flex:1 1 auto;border:1px solid #d9d6cf;background:#fafaf8;border-radius:12px;padding:10px;font:600 13px "Hanken Grotesk",system-ui,sans-serif;color:#151515;text-decoration:none;text-align:center;cursor:pointer}
-.destaque{border-color:#151515}
-.senha{font:600 18px ui-monospace,Menlo,monospace;background:#f3f2ee;padding:10px;border-radius:10px;word-break:break-all;margin:6px 0}
-.pend-titulo{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:18px}
-.pend-titulo span{background:#151515;color:#fff;border-radius:999px;font-size:12px;padding:2px 9px}
-.cartao.pendente{border:2px solid #e0b64a;background:#fffdf6}
-.tag.analise{background:#fff3d6;color:#7a5600}
-.pend-svc{margin:6px 0 0;padding-left:18px;font-size:13px;color:#444}.pend-svc li{margin:2px 0}
-.acoes .aprovar{background:#151515;color:#fff;border-color:#151515}
-.acoes .recusar{color:#a32116}
+.resumo div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:12px}
+.resumo b{display:block;font-size:19px;color:#fff}.resumo span{font-size:12px;color:#a9a7a1}
+.cartao.loja{animation:sobe .45s cubic-bezier(.2,.7,.2,1) both}
+.loja h3{margin:0 0 6px;font-size:17px;color:#fff}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.10);color:#dedcd6;margin:0 6px 4px 0}
+.tag.ativa{background:rgba(94,200,120,.16);color:#8fe0a4}.tag.teste,.tag.analise{background:rgba(240,190,80,.16);color:#f2cf7e}.tag.pausada{background:rgba(255,110,95,.16);color:#ffa094}
+.dados{font-size:13px;color:#bdbab3;margin:8px 0;line-height:1.7;word-break:break-word}
+.dados b{color:#e8e6e1;font-weight:600}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acoes button,.acoes a,.acoes select{flex:1 1 auto;width:auto;margin:0;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:12px;padding:10px;font:600 13px "Hanken Grotesk",system-ui,sans-serif;color:#f2f1ee;text-decoration:none;text-align:center;cursor:pointer}
+.acoes button:disabled{opacity:.5}
+.destaque{border-color:rgba(255,255,255,.55)}
+.senha{font:600 18px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.35);color:#fff;padding:10px;border-radius:10px;word-break:break-all;margin:6px 0}
+.pend-titulo{display:flex;align-items:center;gap:8px;margin:18px 0 4px;font-size:18px;color:#fff}
+.pend-titulo span{background:#f2cf7e;color:#1a1406;border-radius:999px;font-size:12px;padding:2px 9px}
+.cartao.pendente{border:1px solid rgba(242,207,126,.55);background:rgba(242,207,126,.07)}
+.pend-svc{margin:6px 0 0;padding-left:18px;font-size:13px}.pend-svc li{margin:2px 0;color:#bdbab3}
+body.dono .acoes select{font:600 13px "Hanken Grotesk",system-ui,sans-serif;padding:10px;margin:0;width:auto;flex:1 1 100%}
+.acoes .aprovar{background:#f5f4f1;color:#0c0c0d;border-color:#f5f4f1}
+.acoes .recusar{color:#ffa094}
+#abrirNova{margin:6px 0 4px}
