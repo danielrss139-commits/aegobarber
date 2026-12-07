@@ -1,5 +1,5 @@
 /* AEGO Barber · quiz de cadastro da barbearia (/cadastro/)
-   Uma pergunta por tela, indicador de passos no topo (vidro). Preços vêm de /precos.js (tabela única).
+   Uma pergunta por tela, anel de progresso no topo (vidro escuro). Preços vêm de /precos.js (tabela única).
    Ao enviar, a loja nasce "em análise" no servidor; o dono aprova no /dono/. */
 (function () {
   'use strict';
@@ -21,7 +21,8 @@
   var passos = [].slice.call(document.querySelectorAll('.passo'));
   var atual = 0;
 
-  /* ---------- 1. plano ---------- */
+  /* ---------- 1. plano (mesma vitrine da página /planos: vidro, selo, preço grande) ---------- */
+  var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var boxPer = $('periodos'), boxPl = $('planos');
   T.ordem.forEach(function (k) {
     var b = el('button', '', T.periodos[k].nome); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.per = k;
@@ -29,11 +30,58 @@
     b.addEventListener('click', function () { estado.periodo = k; renderPlanos(); });
     boxPer.appendChild(b);
   });
-  var DESC = { basico: 'Agenda online e painel. Você mesmo cadastra tudo.', proprio: 'Tudo do Básico + a AEGO monta com a cara da sua barbearia.' };
-  Object.keys(T.planos).forEach(function (id) {
-    var b = el('button', 'plano-op'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.plano = id;
-    b.addEventListener('click', function () { estado.plano = id; renderPlanos(); erro(''); });
+  var SVG = 'http://www.w3.org/2000/svg';
+  var ICONE = { basico: 'M2.5 8.6V3.2c0-.4.3-.7.7-.7h5.4l5 5-6.1 6.1-5-5z', proprio: 'M8 1.8l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.2l-3.7 2.1.8-4.2L2 6.2l4.2-.5z' };
+  var INFO = {
+    basico: { selo: 'Mais em conta', tag: 'Ideal para quem está começando', desc: 'Agenda online e painel. Você mesmo cadastra tudo.',
+      itens: ['Página de agendamento da sua barbearia (link para mandar aos clientes)', 'Clientes marcam 24h pelo celular, sem criar conta',
+        'Painel do barbeiro: agenda do dia, atendimentos e caixa', 'Seus serviços, preços, horários e barbeiros',
+        'Venda de produtos (pomadas etc.) com controle de estoque', 'Instala como app no celular', 'Suporte pelo WhatsApp'] },
+    proprio: { selo: 'Recomendado', tag: 'Mais completo: a AEGO monta para você', desc: 'Tudo do Básico, e a AEGO monta com a cara da sua barbearia.',
+      itens: ['Tudo do plano Básico', 'Montagem feita pela AEGO com a cara da sua barbearia: logo, cores, fotos e textos',
+        'Cadastro inicial de serviços, preços, horários, barbeiros e produtos feito por nós',
+        'Ajuda para colocar o link no Instagram e no WhatsApp da barbearia', 'Suporte prioritário pelo WhatsApp'] }
+  };
+  function num(v) { return Number(v).toFixed(2).replace('.', ','); }
+  function animarPreco(alvo, de, para) {
+    if (calmo || de === para || !isFinite(de)) { alvo.textContent = num(para); return; }
+    alvo.classList.remove('troca'); void alvo.offsetWidth; alvo.classList.add('troca');
+    var t0 = performance.now(), dur = 420;
+    (function passo(t) {
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      alvo.textContent = num(k < 1 ? de + (para - de) * e : para);
+      if (k < 1) requestAnimationFrame(passo);
+    })(t0);
+  }
+  var cartao = {};
+  Object.keys(T.planos).forEach(function (id, n) {
+    var pl = T.planos[id], I = INFO[id] || { itens: [] };
+    // o cartão inteiro é o botão de escolha; "Escolher plano" é só a pílula visual dentro dele
+    var b = el('button', 'plano-op cartao-pl' + (id === 'proprio' ? ' forte' : '')); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.plano = id;
+    b.style.setProperty('--k', String(id === 'proprio' ? 0 : n + 1));
+    var topo = el('span', 'topo-c'); topo.appendChild(el('b', 'nome', pl.nome));
+    if (I.selo) {
+      var s = el('span', 'selo-pl'), ic = document.createElementNS(SVG, 'svg'), pa = document.createElementNS(SVG, 'path');
+      ic.setAttribute('viewBox', '0 0 16 16'); ic.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', ICONE[id]);
+      if (id === 'proprio') pa.setAttribute('fill', 'currentColor'); else { pa.setAttribute('fill', 'none'); pa.setAttribute('stroke', 'currentColor'); pa.setAttribute('stroke-width', '1.4'); pa.setAttribute('stroke-linejoin', 'round'); }
+      ic.appendChild(pa); s.appendChild(ic); s.appendChild(document.createTextNode(I.selo)); topo.appendChild(s);
+    }
+    b.appendChild(topo);
+    var v = el('span', 'preco-pl v'); v.appendChild(el('span', 'rs', 'R$'));
+    var nv = el('span', 'num'); v.appendChild(nv); var suf = el('span', 'suf'); v.appendChild(suf); b.appendChild(v);
+    if (pl.entrada) b.appendChild(el('span', 'entrada-pl d', '+ ' + brl(pl.entrada).replace(/,00$/, '') + ' de entrada (uma vez)'));
+    var ex = el('span', 'extra-pl'); b.appendChild(ex);
+    b.appendChild(el('span', 'desc-pl d', I.desc || ''));
+    b.appendChild(el('span', 'linha-pl'));
+    var ul = el('span', 'lista-pl'); I.itens.forEach(function (t) { ul.appendChild(el('span', 'li', t)); }); b.appendChild(ul);
+    var pil = el('span', 'pilula'); b.appendChild(pil);
+    if (I.tag) b.appendChild(el('span', 'tag-pl', I.tag));
+    b.addEventListener('click', function () {
+      estado.plano = id; renderPlanos(); erro('');
+      if (boxPl.scrollWidth > boxPl.clientWidth + 4) boxPl.scrollTo({ left: b.offsetLeft - (boxPl.clientWidth - b.offsetWidth) / 2, behavior: calmo ? 'auto' : 'smooth' });
+    });
     boxPl.appendChild(b);
+    cartao[id] = { b: b, num: nv, suf: suf, ex: ex, pil: pil, ultimo: NaN };
   });
   function textoPreco(id, per) {
     var pl = T.planos[id], P = T.periodos[per];
@@ -41,18 +89,24 @@
   }
   function renderPlanos() {
     boxPer.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.per === estado.periodo)); });
-    boxPl.querySelectorAll('.plano-op').forEach(function (b) {
-      var id = b.dataset.plano, pl = T.planos[id], P = T.periodos[estado.periodo];
-      b.setAttribute('aria-checked', String(id === estado.plano));
-      b.textContent = '';
-      var t = el('b', '', pl.nome); if (id === 'proprio') t.appendChild(el('span', 'selo', 'Mais completo')); b.appendChild(t);
-      var v = el('div', 'v', brl(pl.valores[estado.periodo]) + ' '); v.appendChild(el('small', '', P.sufixo)); b.appendChild(v);
-      if (pl.entrada) b.appendChild(el('div', 'd', '+ ' + brl(pl.entrada) + ' de entrada (uma vez)'));
-      if (estado.periodo !== 'mensal') b.appendChild(el('div', 'd', '≈ ' + brl(pl.valores[estado.periodo] * P.porMes) + ' por mês'));
-      b.appendChild(el('div', 'd', DESC[id] || ''));
+    boxPer.style.setProperty('--i', String(T.ordem.indexOf(estado.periodo)));
+    var P = T.periodos[estado.periodo];
+    Object.keys(cartao).forEach(function (id) {
+      var c = cartao[id], val = T.planos[id].valores[estado.periodo], sel = id === estado.plano;
+      c.b.setAttribute('aria-checked', String(sel));
+      animarPreco(c.num, c.ultimo, val); c.ultimo = val; c.suf.textContent = P.sufixo;
+      c.ex.textContent = '';
+      if (P.selo) c.ex.appendChild(el('span', 'gratis', P.selo));
+      if (estado.periodo !== 'mensal') c.ex.appendChild(el('span', 'equiv', '≈ ' + brl(val * P.porMes) + ' por mês'));
+      c.pil.textContent = sel ? '✓ Plano escolhido' : 'Escolher plano';
     });
   }
   renderPlanos();
+  /* no celular os cartões deslizam de lado: começa no plano já escolhido ou no plano em destaque */
+  function centrarPlano() {
+    var alvo = cartao[estado.plano || 'proprio']; if (!alvo || boxPl.scrollWidth <= boxPl.clientWidth + 4) return;
+    boxPl.scrollLeft = alvo.b.offsetLeft - (boxPl.clientWidth - alvo.b.offsetWidth) / 2;
+  }
 
   /* ---------- 2. nome e link ---------- */
   var slugT = null, slugSeq = 0;
@@ -220,8 +274,8 @@
     var pct = fim ? 100 : Math.round((i / reais) * 100);
     $('progresso').setAttribute('aria-valuenow', String(pct));
     $('progresso').setAttribute('aria-valuetext', fim ? 'Concluído' : 'Passo ' + (i + 1) + ' de ' + reais);
-    [].forEach.call($('pontos').children, function (d, k) { d.className = fim || k < i ? 'feito' : k === i ? 'atual' : ''; });
-    $('passoN').textContent = fim ? '✓' : (i + 1) + '/' + reais;
+    $('anel').style.strokeDashoffset = String(100 - (fim ? 100 : Math.round(((i + 1) / reais) * 100)));
+    $('passoN').textContent = fim ? 'Pronto' : (i + 1) + ' de ' + reais;
     $('voltar').hidden = i === 0 || fim;
     $('voltarTopo').classList.toggle('oculta', i === 0 || fim);
     $('nav').classList.toggle('so', i === 0);
@@ -229,6 +283,7 @@
     $('seguir').textContent = nome === 'pagamento' ? 'Enviar cadastro' : 'Continuar';
     if (nome === 'pagamento') resumo();
     window.scrollTo(0, 0);
+    if (nome === 'plano') centrarPlano();
     try { history.replaceState(null, '', '#' + nome); } catch (e) {}
     var f = passos[i].querySelector('input:not([type=checkbox]):not([type=file]),select');
     if (f && i > 0 && !fim && window.matchMedia('(min-width: 700px)').matches) f.focus();
@@ -236,7 +291,6 @@
   /* limpa a mensagem de erro quando a pessoa mexe em qualquer campo */
   $('quiz').addEventListener('input', function () { erro(''); });
   $('quiz').addEventListener('change', function () { erro(''); });
-  for (var pi = 0; pi < reais; pi++) $('pontos').appendChild(el('i'));
   $('voltar').addEventListener('click', function () { if (atual > 0) ir(atual - 1); });
   $('voltarTopo').addEventListener('click', function () { if (atual > 0 && passos[atual].dataset.passo !== 'pronto') ir(atual - 1); });
   var ocupado = false;

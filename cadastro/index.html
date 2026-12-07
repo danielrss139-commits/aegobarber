@@ -5,21 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cadastrar minha barbearia · AEGO Barber</title>
 <meta name="description" content="Cadastre sua barbearia na AEGO Barber: agenda online e painel só seu.">
-<meta name="theme-color" content="#f4f3ef">
+<meta name="theme-color" content="#040506">
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/planos.css">
 <link rel="stylesheet" href="cadastro.css">
 <script src="/precos.js" defer></script>
 <script src="cadastro.js" defer></script>
 </head>
 <body>
-<div class="fundo" aria-hidden="true"></div>
+<div class="ceu" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span><span class="luz l3"></span></div>
 <header class="cab vidro">
   <div class="cab-in">
     <button class="seta" id="voltarTopo" type="button" aria-label="Voltar ao passo anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <a class="marca" href="/" aria-label="AEGO Barber, início"><img src="/demo/img/aego-escudo.png" alt="" width="26" height="26"><span>AEGO</span></a>
     <div class="indicador" id="progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do cadastro">
-      <span class="pontos" id="pontos" aria-hidden="true"></span><span class="frac" id="passoN"></span>
+      <svg class="anel" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><circle class="anel-fundo" cx="11" cy="11" r="10"/><circle class="anel-cheio" id="anel" cx="11" cy="11" r="10" pathLength="100"/></svg><span class="frac" id="passoN"></span>
     </div>
   </div>
 </header>
@@ -32,8 +33,11 @@
     <section class="passo" data-passo="plano">
       <h1>Qual plano você quer?</h1>
       <p class="ajuda">Você pode trocar depois.</p>
-      <div class="periodos" id="periodos" role="radiogroup" aria-label="Como prefere pagar"></div>
-      <div id="planos" role="radiogroup" aria-label="Plano"></div>
+      <div class="seg" id="periodos" role="radiogroup" aria-label="Como prefere pagar"><span class="trilho" aria-hidden="true"></span></div>
+      <div class="palco">
+        <p class="palavra fraca" aria-hidden="true">Planos</p>
+        <div class="cartoes" id="planos" role="radiogroup" aria-label="Plano"></div>
+      </div>
     </section>
 
     <section class="passo" data-passo="nome">

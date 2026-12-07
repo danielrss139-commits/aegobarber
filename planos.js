@@ -4,8 +4,21 @@
   'use strict';
   var T = window.AEGO_PRECOS; if (!T) return;
   var per = 'mensal';
-  function brl(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
+  var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function num(v) { return Number(v).toFixed(2).replace('.', ','); }
+  function brl(v) { return 'R$ ' + num(v); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  /* número do preço: conta do valor antigo até o novo (só opacidade/transform no CSS) */
+  function animarPreco(alvo, de, para) {
+    if (calmo || de === para || !isFinite(de)) { alvo.textContent = num(para); return; }
+    alvo.classList.remove('troca'); void alvo.offsetWidth; alvo.classList.add('troca');
+    var t0 = performance.now(), dur = 420;
+    (function passo(t) {
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      alvo.textContent = num(k < 1 ? de + (para - de) * e : para);
+      if (k < 1) requestAnimationFrame(passo);
+    })(t0);
+  }
   var box = document.getElementById('periodos');
   T.ordem.forEach(function (k) {
     var b = el('button', '', T.periodos[k].nome); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.per = k;
@@ -13,22 +26,29 @@
     b.addEventListener('click', function () { per = k; render(); });
     box.appendChild(b);
   });
+  var ultimo = {};
   function render() {
     box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.per === per)); });
+    box.style.setProperty('--i', String(T.ordem.indexOf(per)));
     var P = T.periodos[per];
     document.getElementById('perInfo').textContent = per === 'anual' ? 'Pagamento anual: o mais econômico.' : 'Cobrança ' + P.nome.toLowerCase() + '.';
     Object.keys(T.planos).forEach(function (id) {
       var pl = T.planos[id], v = pl.valores[per];
       var alvo = document.querySelector('[data-preco="' + id + '"]');
-      alvo.textContent = (pl.entrada ? '+ ' : '') + brl(v) + ' ';
-      alvo.appendChild(el('small', '', P.sufixo));
+      animarPreco(alvo.querySelector('.num'), ultimo[id], v); ultimo[id] = v;
+      alvo.querySelector('.suf').textContent = P.sufixo;
       var ex = document.querySelector('[data-extra="' + id + '"]'); ex.textContent = '';
       if (P.selo) ex.appendChild(el('span', 'gratis', P.selo));
-      if (per !== 'mensal') ex.appendChild(el('div', 'equiv', '≈ ' + brl(v * P.porMes) + ' por mês'));
+      if (per !== 'mensal') ex.appendChild(el('span', 'equiv', '≈ ' + brl(v * P.porMes) + ' por mês'));
       var a = document.querySelector('a[data-plano="' + id + '"]');
       // abre o cadastro (quiz) com o plano e o período já escolhidos
       a.href = '/cadastro/?plano=' + encodeURIComponent(id) + '&periodo=' + encodeURIComponent(per);
     });
   }
   render();
+  /* no celular os cartões deslizam de lado: começa no plano em destaque */
+  var trilho = document.getElementById('cartoes'), forte = document.getElementById('proprio');
+  if (trilho && forte && trilho.scrollWidth > trilho.clientWidth + 4) {
+    trilho.scrollLeft = forte.offsetLeft - (trilho.clientWidth - forte.offsetWidth) / 2;
+  }
 })();
