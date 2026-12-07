@@ -182,13 +182,17 @@ function _cmpAg(a,b){return a.data===b.data?(_min(a.inicio)-_min(b.inicio))||((a
     function normCfg(d) {
       if (!d) return JSON.parse(JSON.stringify(CONFIG_PADRAO));
       var h = {}; for (var i = 0; i < 7; i++) { var f = d.horarios && d.horarios[String(i)]; h[i] = f && f.length === 2 ? [f[0], f[1]] : null; }
-      return { horarios: h, almoco: d.almoco && d.almoco.length === 2 ? [d.almoco[0], d.almoco[1]] : null,
+      var o = { horarios: h, almoco: d.almoco && d.almoco.length === 2 ? [d.almoco[0], d.almoco[1]] : null,
         folgas: (d.folgas || []).slice(), intervalo: d.intervalo || 15 };
+      if (Array.isArray(d.equipe)) o.equipe = d.equipe.slice(0, 12);
+      return o;
     }
     function paraCfg(cfg) {
       var h = {}; for (var i = 0; i < 7; i++) { var f = cfg.horarios[i] || cfg.horarios[String(i)]; h[String(i)] = f ? [Number(f[0]), Number(f[1])] : null; }
-      return { horarios: h, almoco: cfg.almoco ? [Number(cfg.almoco[0]), Number(cfg.almoco[1])] : null,
+      var o = { horarios: h, almoco: cfg.almoco ? [Number(cfg.almoco[0]), Number(cfg.almoco[1])] : null,
         folgas: (cfg.folgas || []).slice(0, 400), intervalo: Number(cfg.intervalo) || 30 };
+      if (Array.isArray(cfg.equipe)) o.equipe = cfg.equipe.slice(0, 12).map(function (b) { return { id: String(b.id), nome: String(b.nome).slice(0, 30), foto: b.foto || '' }; });
+      return o;
     }
     function faixasDeSlots(minutos) {   // [540,555,570,630] -> [[540,585],[630,645]]
       minutos.sort(function (a, b) { return a - b; });

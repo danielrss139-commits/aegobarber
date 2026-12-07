@@ -380,28 +380,47 @@
     pop(b);
     var primeira = $('sB').classList.contains('is-locked');
     $('sB').classList.remove('is-locked');
-    if (st.barbeiro) $('s4').classList.remove('is-locked');
+    if (barbeiroOk()) $('s4').classList.remove('is-locked');
     atualizarBarra();
-    if (primeira) setTimeout(function () { rolarPara('sB'); }, 160);
+    if (primeira) setTimeout(function () { rolarPara(escolhaBarbeiro() ? 'sB' : 's4'); }, 160);
   });
 
-  /* ---------- barbeiro (equipe) ---------- */
-  var EQUIPE = (Array.isArray(LJ.equipe) && LJ.equipe.length ? LJ.equipe : [
-    { id: 'b1', nome: 'Léo', funcao: 'Degradê', foto: 'img/equipe/b1.webp' },
-    { id: 'b2', nome: 'Caio', funcao: 'Barba', foto: 'img/equipe/b2.webp' },
-    { id: 'b3', nome: 'Davi', funcao: 'Tesoura', foto: 'img/equipe/b3.webp' }
-  ]).slice(0, 4);
+  /* ---------- barbeiro (equipe) ----------
+     A equipe vem do painel (config.equipe). 2+ barbeiros: o cliente escolhe.
+     1 barbeiro: já vem escolhido e a etapa some. Nenhum: agenda sem barbeiro. */
+  var EQUIPE = [], equipeFeita = false;
+  function escolhaBarbeiro() { return EQUIPE.length > 1; }
+  function barbeiroOk() { return !escolhaBarbeiro() || !!st.barbeiro; }
+  function fotoBarbeiro(b) {
+    return b.foto ? '<img src="' + esc(b.foto) + '" alt="" width="240" height="240" loading="lazy" decoding="async">'
+      : '<span class="eq-ini" aria-hidden="true">' + esc(JC.iniciais(b.nome)) + '</span>';
+  }
   function renderEquipe() {
     $('barbeiros').innerHTML = EQUIPE.map(function (b, i) {
       var on = st.barbeiro && st.barbeiro.id === b.id;
       return '<button type="button" class="eq opt' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + !!on + '" data-b="' + esc(b.id) + '" style="--i:' + i + '">' +
-        '<span class="eq-foto"><img src="' + esc(b.foto) + '" alt="" width="240" height="240" loading="lazy" decoding="async">' +
-        '</span><span class="eq-nome">' + esc(b.nome) + '</span></button>';
+        '<span class="eq-foto">' + fotoBarbeiro(b) + '</span><span class="eq-nome">' + esc(b.nome) + '</span></button>';
     }).join('');
   }
-  renderEquipe();
+  function aplicarEquipe(cfg) {
+    var nova = JC.equipeDe(cfg);
+    if (equipeFeita && JSON.stringify(nova) === JSON.stringify(EQUIPE)) return;
+    equipeFeita = true; EQUIPE = nova;
+    if (escolhaBarbeiro()) {
+      // barbeiro escolhido saiu da equipe: limpa a escolha
+      if (st.barbeiro && !EQUIPE.some(function (b) { return b.id === st.barbeiro.id; })) st.barbeiro = null;
+      $('sB').classList.remove('hidden');
+      renderEquipe();
+    } else {
+      st.barbeiro = EQUIPE[0] || null;   // único barbeiro (ou nenhum): sem etapa de escolha
+      $('sB').classList.add('hidden');
+      $('barbeiros').innerHTML = '';
+      if (st.inicio != null) $('s4').classList.remove('is-locked');
+    }
+    atualizarBarra();
+  }
   $('barbeiros').addEventListener('click', function (e) {
-    var b = e.target.closest('.eq'); if (!b || st.feito) return;
+    var b = e.target.closest('.eq'); if (!b || st.feito || !escolhaBarbeiro()) return;
     st.barbeiro = EQUIPE.filter(function (x) { return x.id === b.dataset.b; })[0] || null;
     $('barbeiros').querySelectorAll('.eq').forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on); });
     pop(b);
@@ -452,7 +471,7 @@
     $('s1').classList.toggle('is-done', !!st.servico);
     $('s2').classList.toggle('is-done', !!st.data);
     $('s3').classList.toggle('is-done', st.inicio != null);
-    $('sB').classList.toggle('is-done', !!st.barbeiro);
+    $('sB').classList.toggle('is-done', barbeiroOk());
     $('s4').classList.toggle('is-done', nomeOk() && telOk());
     if (!st.servico) { bar.classList.remove('is-on'); return; }
     bar.classList.add('is-on');
@@ -461,7 +480,7 @@
     if (st.data) p.push(cap(diaLongo(st.data)));
     $('sum2').textContent = st.inicio != null ? p.join(' ') + ' às ' + U.hhmm(st.inicio)
       : p.concat(st.data ? 'escolha o horário' : 'escolha o dia').join(' · ');
-    var pronto = st.data && st.inicio != null && st.barbeiro && nomeOk() && telOk();
+    var pronto = st.data && st.inicio != null && barbeiroOk() && nomeOk() && telOk();
     $('continuar').classList.toggle('is-ready', !!pronto);
     $('continuar').setAttribute('aria-disabled', pronto ? 'false' : 'true');
     $('continuar').style.opacity = pronto ? '' : '.5';
@@ -475,7 +494,7 @@
     if (st.enviando) return;
     if (!st.data) { toast('Escolha o dia.'); rolarPara('s2'); return; }
     if (st.inicio == null) { toast('Escolha um horário.'); rolarPara('s3'); return; }
-    if (!st.barbeiro) { toast('Escolha o barbeiro.'); rolarPara('sB'); return; }
+    if (!barbeiroOk()) { toast('Escolha o barbeiro.'); rolarPara('sB'); return; }
     if (!nomeOk()) {
       $('f-nome').classList.add('is-error'); $('f-nome').querySelector('.field-hint').classList.remove('hidden');
       rolarPara('s4'); $('nome').focus({ preventScroll: true }); return;
@@ -492,7 +511,7 @@
   function kv(k, v, num) { return '<div class="kv-row"><span class="kv-k">' + esc(k) + '</span><span class="kv-v' + (num ? ' num' : '') + '">' + esc(v) + '</span></div>'; }
   function resumoKV() {
     return kv('Serviço', st.servico.nome) +
-      kv('Barbeiro', st.barbeiro ? st.barbeiro.nome : '—') +
+      (st.barbeiro ? kv('Barbeiro', st.barbeiro.nome) : '') +
       kv('Dia', cap(diaLongo(st.data))) +
       kv('Horário', U.hhmm(st.inicio) + ' – ' + U.hhmm(st.inicio + Number(st.servico.duracao)), true) +
       kv('Nome', nomeLimpo()) +
@@ -606,7 +625,7 @@
   }
 
   function reiniciar() {
-    st.feito = false; st.servico = null; st.sel = []; st.ultimo = null; st.data = null; st.inicio = null; st.livres = []; st.barbeiro = null; renderEquipe();
+    st.feito = false; st.servico = null; st.sel = []; st.ultimo = null; st.data = null; st.inicio = null; st.livres = []; st.barbeiro = null; equipeFeita = false; aplicarEquipe(st.cfg);
     $('nome').value = ''; $('zap').value = '';
     msgHorario('');
     ['s2', 's3', 'sB', 's4'].forEach(function (id) { $(id).classList.add('is-locked'); });
@@ -640,7 +659,7 @@
   function pronto() { return st.servicos.length > 0 && st.cfg && st.cfg.existe !== false; }
   function aplicarCatalogo(lista, cfg) {
     var antes = pronto();
-    st.cfg = cfg; if (cfg && cfg.existe !== false) { renderTrust(cfg); renderRodape(cfg); }
+    st.cfg = cfg; aplicarEquipe(cfg); if (cfg && cfg.existe !== false) { renderTrust(cfg); renderRodape(cfg); }
     if (JSON.stringify(lista) !== JSON.stringify(st.servicos)) {   // catálogo mudou no painel
       st.servicos = lista;
       st.sel = (st.sel || []).filter(function (id) { return lista.some(function (s) { return s.id === id; }); }); st.servico = combinar();
@@ -667,7 +686,7 @@
         });
       }
       st.servicos = r[0].filter(function (s) { return s.ativo !== false; });
-      st.cfg = r[1];
+      st.cfg = r[1]; aplicarEquipe(st.cfg);
       if (st.cfg && st.cfg.existe !== false) { renderTrust(st.cfg); renderRodape(st.cfg); }
       if (!pronto()) { emBreve(); return; }
       renderServicos(); renderDias();

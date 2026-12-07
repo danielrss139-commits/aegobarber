@@ -589,7 +589,7 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
     Promise.all([DB.servicos(), DB.config()]).then(function (r) {
       if (!st.autorizado) return;
       st.servicos = r[0]; st.cfg = r[1];
-      renderSvcEd(st.servicos); renderHr(st.cfg); renderNotif();
+      renderSvcEd(st.servicos); renderEq(st.cfg); renderHr(st.cfg); renderNotif();
     }).catch(falhaLeitura);
   }
   function svcLinha(s) {
@@ -620,6 +620,93 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
     if (!out.length) return toast('Deixe pelo menos um serviço.');
     var bt = $('svcSalvar'); if (bt.disabled) return; bt.disabled = true;
     DB.salvarServicos(out).then(function () { toast('Serviços salvos'); }, function (err) { toast(JC.msgErro(err)); })
+      .then(function () { bt.disabled = false; });
+  });
+
+  /* ---------- barbeiros (equipe) ----------
+     Salvos em config.equipe. 1 barbeiro (ou nenhum): o cliente agenda sem escolher. Foto opcional. */
+  var ICO_X = '<svg viewBox="0 0 18 18"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>';
+  function eqLinha(b) {
+    var foto = b.foto || '';
+    return '<div class="eq-ed" data-id="' + esc(b.id) + '">' +
+      '<button class="eq-av" type="button" data-foto aria-label="Trocar foto de ' + esc(b.nome || 'barbeiro') + '">' +
+        (foto ? '<img src="' + esc(foto) + '" alt="">' : '<span>' + esc(JC.iniciais(b.nome)) + '</span>') +
+        '<i class="eq-cam" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M3 6.5h2.6L7 4.5h4l1.4 2H15v7.5H3z"/><circle cx="9" cy="10" r="2.4"/></svg></i></button>' +
+      '<label class="lbl-nome"><span class="field-label">Nome</span><input class="input" data-k="nome" value="' + esc(b.nome || '') + '" placeholder="Nome do barbeiro" maxlength="30"></label>' +
+      '<div class="eq-acoes">' + (foto ? '<button class="btn btn-text btn-sm" type="button" data-semfoto>Tirar foto</button>' : '') +
+      '<button class="ibtn" data-rm type="button" aria-label="Remover ' + esc(b.nome || 'barbeiro') + '">' + ICO_X + '</button></div>' +
+      '<input type="hidden" data-k="foto" value="' + esc(foto) + '"></div>';
+  }
+  function eqDica() {
+    var n = $('eqEd').querySelectorAll('.eq-ed').length;
+    $('eqDica').textContent = n > 1 ? 'O cliente escolhe com quem quer cortar.'
+      : n === 1 ? 'Com um barbeiro só, o cliente agenda direto, sem precisar escolher.'
+      : 'Sem barbeiros na lista, o cliente agenda direto, sem escolher.';
+  }
+  function renderEq(cfg) { $('eqEd').innerHTML = JC.equipeDe(cfg).map(eqLinha).join(''); eqDica(); }
+  function lerEq() {
+    var out = [];
+    $('eqEd').querySelectorAll('.eq-ed').forEach(function (el) {
+      out.push({ id: el.dataset.id, nome: el.querySelector('[data-k="nome"]').value.trim().replace(/\s+/g, ' '), foto: el.querySelector('[data-k="foto"]').value });
+    });
+    return out;
+  }
+  function trocarLinha(el, b) { var t = document.createElement('div'); t.innerHTML = eqLinha(b); el.replaceWith(t.firstChild); }
+  // foto: recorta no centro, 320x320, webp (jpeg se o aparelho não tiver webp) e bem leve
+  function fotoQuadrada(arq) {
+    return new Promise(function (ok, falha) {
+      var url = URL.createObjectURL(arq), img = new Image();
+      img.onload = function () {
+        var lado = Math.min(img.naturalWidth, img.naturalHeight), T = 320, c = document.createElement('canvas');
+        c.width = T; c.height = T;
+        c.getContext('2d').drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, T, T);
+        URL.revokeObjectURL(url);
+        var d = c.toDataURL('image/webp', .8);
+        if (d.indexOf('data:image/webp') !== 0) d = c.toDataURL('image/jpeg', .82);
+        d.length < 190000 ? ok(d) : falha(new Error('grande'));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); falha(new Error('img')); };
+      img.src = url;
+    });
+  }
+  var eqAlvo = null;
+  $('eqEd').addEventListener('click', function (e) {
+    var el = e.target.closest('.eq-ed'); if (!el) return;
+    if (e.target.closest('[data-rm]')) {
+      var nm = el.querySelector('[data-k="nome"]').value.trim();
+      if (nm && !confirm('Remover ' + nm + ' da equipe?')) return;
+      el.remove(); eqDica(); return;
+    }
+    if (e.target.closest('[data-semfoto]')) { var b0 = lerEq().filter(function (b) { return b.id === el.dataset.id; })[0]; b0.foto = ''; trocarLinha(el, b0); return; }
+    if (e.target.closest('[data-foto]')) { eqAlvo = el; $('eqArq').value = ''; $('eqArq').click(); }
+  });
+  $('eqEd').addEventListener('input', function (e) {
+    var el = e.target.closest('.eq-ed'); if (!el || e.target.dataset.k !== 'nome') return;
+    var sp = el.querySelector('.eq-av span'); if (sp) sp.textContent = JC.iniciais(e.target.value);
+    el.querySelector('.lbl-nome').classList.remove('is-error');
+  });
+  $('eqArq').addEventListener('change', function () {
+    var arq = this.files && this.files[0], el = eqAlvo; eqAlvo = null;
+    if (!arq || !el || !document.body.contains(el)) return;
+    if (!/^image\//.test(arq.type)) return toast('Escolha uma imagem.');
+    fotoQuadrada(arq).then(function (d) {
+      var b = lerEq().filter(function (x) { return x.id === el.dataset.id; })[0]; b.foto = d; trocarLinha(el, b);
+    }, function () { toast('Não deu para usar essa foto. Tente outra.'); });
+  });
+  $('eqAdd').addEventListener('click', function () {
+    if ($('eqEd').querySelectorAll('.eq-ed').length >= 12) return toast('Máximo de 12 barbeiros.');
+    $('eqEd').insertAdjacentHTML('beforeend', eqLinha({ id: 'b-' + U.uid(), nome: '', foto: '' }));
+    $('eqEd').lastElementChild.querySelector('input').focus(); eqDica();
+  });
+  $('eqSalvar').addEventListener('click', function () {
+    var lista = lerEq(), ok = true;
+    $('eqEd').querySelectorAll('.eq-ed').forEach(function (el, i) {
+      var n = lista[i].nome; if (n.length < 2 || n.length > 30) { ok = false; el.querySelector('.lbl-nome').classList.add('is-error'); }
+    });
+    if (!ok) return toast('Coloque o nome de cada barbeiro (2 a 30 letras).');
+    var bt = $('eqSalvar'); if (bt.disabled || !st.cfg) return; bt.disabled = true;
+    var cfg = JSON.parse(JSON.stringify(st.cfg)); delete cfg.existe; cfg.equipe = lista;
+    DB.salvarConfig(cfg).then(function () { st.cfg.equipe = lista; toast('Barbeiros salvos'); }, function (err) { toast(JC.msgErro(err)); })
       .then(function () { bt.disabled = false; });
   });
 

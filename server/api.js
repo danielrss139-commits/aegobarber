@@ -67,8 +67,31 @@ function limparConfig(c) {
   for (let i = 0; i < 7; i++) { const f = c.horarios && (c.horarios[i] || c.horarios[String(i)]); h[i] = f && faixaOk(f) ? [+f[0], +f[1]] : null; }
   const folgas = (Array.isArray(c.folgas) ? c.folgas : []).filter(dataOk).slice(0, 400);
   const iv = parseInt(c.intervalo, 10);
-  return { horarios: h, almoco: c.almoco && faixaOk(c.almoco) ? [+c.almoco[0], +c.almoco[1]] : null, folgas,
+  const out = { horarios: h, almoco: c.almoco && faixaOk(c.almoco) ? [+c.almoco[0], +c.almoco[1]] : null, folgas,
     intervalo: iv >= 5 && iv <= 240 ? iv : 15 };
+  if (c.equipe != null) out.equipe = limparEquipe(c.equipe);
+  return out;
+}
+/* equipe (barbeiros) editada no painel: até 12, nome obrigatório, foto opcional (imagem pequena ou arquivo img/) */
+function fotoEquipeOk(f) {
+  return typeof f === 'string' && ((f.length < 200000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(f)) ||
+    (/^img\/[\w\-./]+\.(webp|png|jpe?g)$/.test(f) && f.indexOf('..') < 0));
+}
+function limparEquipe(l) {
+  if (!Array.isArray(l) || l.length > 12) throw new ApiInvalido('equipe');
+  const ids = {};
+  return l.map((b, i) => {
+    const nome = txt(b && b.nome, 30);
+    if (!nome) throw new ApiInvalido('equipe');
+    let id = /^[\w-]{1,40}$/.test(b.id || '') ? b.id : 'b' + (i + 1) + hex(aleatorio(2));
+    if (ids[id]) id = 'b' + (i + 1) + hex(aleatorio(2));
+    ids[id] = 1;
+    return { id, nome, foto: fotoEquipeOk(b.foto) ? b.foto : '' };
+  });
+}
+function equipeDaLoja(loja, cfg) {
+  if (cfg && Array.isArray(cfg.equipe)) return cfg.equipe;
+  return parse(loja.dados, {}).equipe || [];
 }
 class ApiInvalido extends ErroApi { constructor(m) { super('invalido', 400, m); } }
 
@@ -159,7 +182,9 @@ async function criarAgendamento(env, loja, x, opts) {
     const fut = await db.prepare(`SELECT COUNT(*) AS n FROM agendamentos WHERE loja_id = ? AND telefone = ? AND data >= ? AND status = 'marcado'`).bind(loja.id, tel, h).first();
     if (fut && fut.n >= 3) throw new ErroApi('limite', 429);
   }
-  const barbeiro = (dados.equipe || []).find((b) => b.id === x.barbeiroId) || null;
+  const equipe = equipeDaLoja(loja, cfg);
+  // 1 barbeiro só: o agendamento já vai no nome dele; 2+: o que o cliente escolheu (opcional)
+  const barbeiro = equipe.length === 1 ? equipe[0] : (equipe.find((b) => b.id === x.barbeiroId) || null);
   const id = idNovo(), agora = Date.now();
   // grava só se não houver outro horário ocupando a faixa (um comando só = sem corrida)
   const r = await db.prepare(
@@ -355,7 +380,7 @@ function resumoLoja(l, extra) {
   } : null;
   return Object.assign({ emAnalise: !!l.em_analise, analise, id: l.id, slug: l.slug, nome: l.nome, plano: l.plano, periodo: periodoOk(l.periodo), situacao: l.situacao, situacaoEfetiva: situacaoEfetiva(l),
     testeAte: l.teste_ate, criadaEm: l.criada_em, whatsapp: d.whatsapp || '', endereco: d.endereco || '', bairroCidade: d.bairroCidade || '',
-    instagram: d.instagram || '', equipe: (d.equipe || []).map((b) => b.nome), temLogo: !!l.logo }, extra || {});
+    instagram: d.instagram || '', equipe: equipeDaLoja(l, cfg).map((b) => b.nome), temLogo: !!l.logo }, extra || {});
 }
 function dadosLoja(c, antigo) {
   const d = Object.assign({}, antigo || {});

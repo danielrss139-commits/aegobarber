@@ -83,8 +83,8 @@
       plano: L.plano === 'proprio' ? 'proprio' : 'basico', periodo: /^(semanal|quinzenal|mensal|anual)$/.test(L.periodo || '') ? L.periodo : 'mensal',
       situacao: L.situacao === 'pausada' ? 'pausada' : (L.situacao === 'ativa' ? 'ativa' : 'teste'), testeAte: txt(L.testeAte, 10),
       suporteZap: /^\d{12,13}$/.test(L.suporteZap || '') ? L.suporteZap : '5571983901535',
-      equipe: (Array.isArray(L.equipe) ? L.equipe : []).filter(function (b) { return b && b.nome; }).slice(0, 4).map(function (b, i) {
-        return { id: /^[\w-]{1,20}$/.test(b.id || '') ? b.id : 'b' + (i + 1), nome: txt(b.nome, 30), funcao: txt(b.funcao, 30), foto: caminhoOk(b.foto) ? b.foto : 'img/equipe/b1.webp' };
+      equipe: (Array.isArray(L.equipe) ? L.equipe : []).filter(function (b) { return b && b.nome; }).slice(0, 12).map(function (b, i) {
+        return { id: /^[\w-]{1,20}$/.test(b.id || '') ? b.id : 'b' + (i + 1), nome: txt(b.nome, 30), funcao: txt(b.funcao, 30), foto: caminhoOk(b.foto) ? b.foto : '' };
       })
     };
   }
@@ -342,7 +342,36 @@
   d.addEventListener('pointerup', soltarP, { passive: true });
   d.addEventListener('pointercancel', soltarP, { passive: true });
 
-  w.JC = { loja: loja, configOk: configOk, esc: esc, msgErro: msgErro, semRede: semRede, pendente: pendente, emulador: usarEmu,
+  /* ---------- equipe (barbeiros) ----------
+     Fica em config.equipe (o barbeiro edita no painel). Sem config.equipe: usa a equipe do loja.config.js
+     e, só na demonstração, 3 barbeiros de exemplo. Lista vazia = barbearia sem escolha de barbeiro. */
+  var EQUIPE_DEMO = [
+    { id: 'b1', nome: 'Léo', foto: 'img/equipe/b1.webp' },
+    { id: 'b2', nome: 'Caio', foto: 'img/equipe/b2.webp' },
+    { id: 'b3', nome: 'Davi', foto: 'img/equipe/b3.webp' }
+  ];
+  function fotoEquipeOk(f) {
+    return typeof f === 'string' && (caminhoOk(f) || (f.length < 200000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(f)));
+  }
+  function limparEquipe(l) {
+    var ids = {};
+    return (Array.isArray(l) ? l : []).filter(function (b) { return b && String(b.nome || '').trim(); }).slice(0, 12).map(function (b, i) {
+      var id = /^[\w-]{1,40}$/.test(b.id || '') && !ids[b.id] ? b.id : 'b' + (i + 1) + '-' + Math.random().toString(36).slice(2, 6);
+      ids[id] = 1;
+      return { id: id, nome: txt(b.nome, 30), foto: fotoEquipeOk(b.foto) ? b.foto : '' };
+    });
+  }
+  function equipeDe(cfg) {
+    if (cfg && Array.isArray(cfg.equipe)) return limparEquipe(cfg.equipe);
+    if (loja.equipe && loja.equipe.length) return limparEquipe(loja.equipe);
+    return loja.demo ? EQUIPE_DEMO.slice() : [];
+  }
+  function iniciais(nome) {
+    var p = String(nome || '').trim().split(/\s+/);
+    return ((p[0] || '').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase() || '?';
+  }
+
+  w.JC = { equipeDe: equipeDe, limparEquipe: limparEquipe, iniciais: iniciais, loja: loja, configOk: configOk, esc: esc, msgErro: msgErro, semRede: semRede, pendente: pendente, emulador: usarEmu,
     reduz: reduz, lite: lite, marca: marca, monograma: monograma, icone: icone, extraServico: extraServico,
     aplicarHead: aplicarHead, iconeDe: iconeDe, preencher: preencher, abertura: abertura, contar: contar, anel: anel, slug: slug };
 })(window);
