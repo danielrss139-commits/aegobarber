@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AEGO Barber · Agendamento online para barbearias</title>
 <meta name="description" content="Seus clientes marcam o horário pelo celular. Você acompanha tudo num painel só seu.">
-<meta name="theme-color" content="#f3f5f9">
+<meta name="theme-color" content="#040506">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/demo/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/demo/icons/apple-touch-icon.png">
@@ -14,41 +14,77 @@
 <meta property="og:image" content="https://aegobarber.pages.dev/demo/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/demo/img/capa.webp" as="image">
-<link rel="stylesheet" href="/inicio.css">
+<link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/planos.css">
 <script src="/vitrine.js" defer></script>
+<style>
+/* mesmo visual da página de planos */
+html{color-scheme:dark}
+html,body{background:#040506;color:#eef2f8}
+main{position:relative;z-index:1;max-width:760px;padding-top:calc(14px + env(safe-area-inset-top))}
+.nav-pl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 auto;max-width:360px;padding:6px 6px 6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  animation:subir .7s cubic-bezier(.2,.7,.2,1) both}
+.nav-pl .m{display:flex;align-items:center;gap:8px;color:#eef2f8;text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.28em}
+.nav-pl .m img{width:22px;height:22px;filter:invert(1);display:block}
+.nav-pl .d{color:#eef2f8;text-decoration:none;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08)}
+.topo-i{text-align:center;margin:30px auto 0;max-width:460px;animation:subir .8s .1s cubic-bezier(.2,.7,.2,1) both}
+.topo-i .marca-i{font-size:11px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#b9d0ff}
+.topo-i h1{font-size:clamp(30px,8.6vw,42px);line-height:1.08;letter-spacing:-.035em;font-weight:700;margin:12px 0 12px;color:#fff}
+.topo-i h1 em{font-style:normal;background:linear-gradient(180deg,#fff,#b9d0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.topo-i p{font-size:15px;line-height:1.55;color:rgba(222,230,242,.66);margin:0}
+.palco{margin-top:30px}
+.cartao-pl .pilula + .pilula{margin-top:10px}
+.pilula.vazada{background:rgba(255,255,255,.06);color:#eef2f8;border:1px solid rgba(255,255,255,.16);box-shadow:none}
+.rodape-pl{text-align:center;font-size:12.5px;line-height:1.6;color:rgba(214,222,236,.58);margin:4px auto 0;max-width:460px;overflow-wrap:anywhere}
+.rodape-pl a{color:rgba(236,242,250,.8)}
+</style>
 </head>
 <body>
 <div class="ceu" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span><span class="luz l3"></span></div>
 <main>
-  <nav class="nav vidro"><a class="m" href="/"><img src="/demo/img/aego-escudo.png" alt="" width="22" height="22">AEGO</a><a class="d" href="/planos.html">Ver planos</a></nav>
+<nav class="nav-pl"><a class="m" href="/"><img src="/demo/img/aego-escudo.png" alt="" width="22" height="22">AEGO</a><a class="d" href="/planos.html">Ver planos</a></nav>
 
-  <div class="capa vidro">
-    <img src="/demo/img/capa.webp" alt="Barbeiro fazendo acabamento em um corte" width="1122" height="1402" fetchpriority="high" decoding="async">
-  </div>
+<div class="topo-i">
+  <div class="marca-i">AEGO Barber</div>
+  <h1>Sua barbearia com <em>agendamento online</em></h1>
+  <p>Seus clientes marcam o horário pelo celular, sem precisar de mensagem. Você acompanha tudo num painel só seu.</p>
+</div>
 
-  <div class="intro">
-    <div class="marca">AEGO Barber</div>
-    <h1>Sua barbearia com <em>agendamento online</em></h1>
-    <p class="lede">Seus clientes marcam o horário pelo celular, sem precisar de mensagem. Você acompanha tudo num painel só seu.</p>
-  </div>
+<div class="palco">
+  <h2 class="palavra" data-anim>AEGO</h2>
+  <div class="cartoes" id="cartoes">
+    <section class="cartao-pl" style="--k:1">
+      <div class="topo-c"><h2 class="nome">Painel do barbeiro</h2></div>
+      <p class="desc-pl">Tudo da barbearia num lugar só, no celular ou no computador.</p>
+      <div class="linha-pl"></div>
+      <ul class="lista-pl">
+        <li>Agenda do dia e atendimentos</li>
+        <li>Caixa e produtos com estoque</li>
+        <li>Serviços, preços, horários e barbeiros</li>
+        <li>Sua marca: logo, cores e fotos</li>
+      </ul>
+      <a class="pilula" href="/demo/painel.html">Ver o painel</a>
+    </section>
 
-  <div class="palco">
-    <h2 class="palavra" data-anim>Agenda</h2>
-    <div class="cards">
-      <div class="card vidro" style="--k:0"><span class="n">1</span><div><b>Agenda 24h</b><p>O cliente escolhe serviço, dia e horário</p></div></div>
-      <div class="card vidro" style="--k:1"><span class="n">2</span><div><b>Painel do barbeiro</b><p>Agenda, atendimentos e caixa</p></div></div>
-      <div class="card vidro" style="--k:2"><span class="n">3</span><div><b>Sua marca</b><p>Logo, cores, serviços e preços da sua loja</p></div></div>
-    </div>
+    <section class="cartao-pl forte" style="--k:0">
+      <div class="topo-c"><h2 class="nome">Como funciona</h2>
+        <span class="selo-pl"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.2l-3.7 2.1.8-4.2L2 6.2l4.2-.5z" fill="currentColor"/></svg>Agenda 24h</span></div>
+      <p class="desc-pl">O cliente abre o link da sua barbearia e marca sozinho.</p>
+      <div class="linha-pl"></div>
+      <ul class="lista-pl">
+        <li>Escolhe o serviço, o dia e o horário</li>
+        <li>Sem criar conta e sem mandar mensagem</li>
+        <li>Você vê o horário marcado na hora, no painel</li>
+        <li>Instala como app no celular</li>
+      </ul>
+      <a class="pilula" href="/demo/">Ver a demonstração</a>
+      <a class="pilula vazada" href="/cadastro/">Quero na minha barbearia</a>
+    </section>
   </div>
+</div>
 
-  <div class="acoes">
-    <a class="pilula p" href="/demo/">Ver a demonstração</a>
-    <a class="pilula s vidro" href="/demo/painel.html">Ver o painel do barbeiro</a>
-    <a class="pilula az" href="/planos.html" id="verPlanos">Ver planos</a>
-  </div>
-  <small class="nota">Demonstração: os agendamentos ficam só no seu aparelho.</small>
-  <p class="links"><a href="/cadastro/">Quero na minha barbearia</a> · <a href="/ajuda.html">Ajuda</a> · <a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a></p>
+<p class="rodape-pl">Demonstração: os agendamentos ficam só no seu aparelho.<br><a href="/planos.html">Planos</a> · <a href="/ajuda.html">Ajuda</a> · <a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a></p>
 </main>
 </body>
 </html>
