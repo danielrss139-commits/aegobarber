@@ -1239,3 +1239,22 @@ html[data-theme="dark"] .eq-ini { color: #f2f2f2; background: linear-gradient(14
 .eq-unico-op small { display: block; font-size: 13px; opacity: .65; margin-top: 2px; line-height: 1.4; }
 html[data-theme="dark"] .eq-unico-op input { accent-color: #f2f2f2; }
 .eq.eq-unico { cursor: default; }
+
+/* ===== v37: painel minimalista, cinza claro com toque azul, sem reflexo passando ===== */
+body.pg-painel .lg::before, body.pg-painel .pro .lg::before { display: none !important; animation: none !important; }
+body.pg-painel .fundo::after { display: none !important; animation: none !important; }
+html:not([data-theme="dark"]) body.pg-painel { background: #eef1f5 !important; }
+html:not([data-theme="dark"]) body.pg-painel .fundo-luz { background: radial-gradient(closest-side, rgba(150,180,230,.30), rgba(150,180,230,.08) 55%, transparent 72%) !important; }
+html:not([data-theme="dark"]) body.pg-painel .fundo-luz2 { background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(200,214,236,.22) 55%, transparent 72%) !important; }
+html:not([data-theme="dark"]) body.pg-painel .lg {
+  background: linear-gradient(160deg, rgba(255,255,255,.86), rgba(246,248,252,.66)) !important;
+  border-color: rgba(255,255,255,.9) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 10px 26px -16px rgba(40,60,100,.22) !important; }
+html[data-theme="dark"] body.pg-painel .fundo-luz { background: radial-gradient(closest-side, rgba(110,150,220,.22), rgba(110,150,220,.06) 55%, transparent 72%) !important; }
+html body.pg-painel { --warm: #7c9fd6; --warm2: #4f76b8; }
+body.pg-painel .gb-p { background: linear-gradient(180deg, #a9c2ea, #7c9fd6); }
+body.pg-painel .tag-novo { background: rgba(91,130,196,.16); }
+body.pg-painel .ag.is-prox { box-shadow: inset 3px 0 0 #5b82c4, 0 6px 18px -10px rgba(91,130,196,.45); border-color: rgba(91,130,196,.4) !important; background-image: linear-gradient(90deg, rgba(91,130,196,.10), transparent 60%); }
+body.pg-painel .mini.is-prox { background: linear-gradient(90deg, rgba(91,130,196,.12), transparent 70%); box-shadow: inset 3px 0 0 #5b82c4; }
+body.pg-painel .spark-a { fill: rgba(91,130,196,.16); }
+body.pg-painel .av { background: linear-gradient(145deg, #fff, #dde5f1); box-shadow: 0 4px 10px -6px rgba(30,45,80,.3); }
