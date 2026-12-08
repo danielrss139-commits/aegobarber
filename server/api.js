@@ -7,6 +7,7 @@
      POST /api/l/<slug>/agendar                                           público, com limites
      POST /api/painel/<funcao>  { args: [...] }   sessão de loja; a loja vem SEMPRE da sessão
      POST /api/dono/<funcao>    { ... }           sessão do dono (Daniel)
+     POST /api/painel/cobranca                     mensalidade por Pix (responde mesmo com a loja bloqueada)
      /api/cliente/...                                contas de cliente (server/clientes.js)
    Toda consulta a dados filtra por loja_id. Nenhum segredo vai para o navegador. */
 import {
@@ -16,6 +17,7 @@ import {
 } from './util.js';
 
 import { rotaCliente, clienteDaSessao } from './clientes.js';
+import { cobrancaLigada, cobravel, garantirFaturas, lojaBloqueada, cobrancaDoPainel, deFatura } from './cobranca.js';
 import '../precos.js';   // tabela única de preços (window/globalThis.AEGO_PRECOS)
 export const PRECOS = globalThis.AEGO_PRECOS;
 const PERIODOS = ['semanal', 'quinzenal', 'mensal', 'anual'];
@@ -208,7 +210,8 @@ async function criarAgendamento(env, loja, x, opts) {
 async function sessaoDe(env, request) {
   const tk = lerCookie(request, COOKIE);
   if (!tk || !/^[0-9a-f]{64}$/.test(tk)) return null;
-  const s = await env.DB.prepare('SELECT * FROM sessoes WHERE token_hash = ?').bind(await sha256(tk)).first();
+  // só sessões de barbeiro/dono (a de cliente tem cookie e papel próprios e nunca vale aqui)
+  const s = await env.DB.prepare(`SELECT * FROM sessoes WHERE token_hash = ? AND papel IN ('dono','loja')`).bind(await sha256(tk)).first();
   if (!s || s.expira < Date.now()) return null;
   return s;
 }
@@ -411,8 +414,17 @@ const DONO = {
       `SELECT l.*, (SELECT COUNT(*) FROM agendamentos a WHERE a.loja_id = l.id AND a.data >= ?) AS ag30,
               (SELECT email FROM usuarios u WHERE u.loja_id = l.id LIMIT 1) AS email
        FROM lojas l ORDER BY l.criada_em DESC`).bind(addDias(hoje(), -30)).all();
-    return { lojas: r.results.map((l) => resumoLoja(l, { agendamentos30d: l.ag30, email: l.email })), precos: PRECOS, hoje: hoje() };
+    const ligada = cobrancaLigada(env), porLoja = {};
+    if (ligada) {
+      for (const l of r.results) if (cobravel(l)) await garantirFaturas(env, l, PRECOS);
+      const fs = await env.DB.prepare('SELECT * FROM faturas ORDER BY vencimento DESC').all();
+      fs.results.forEach((f) => { const a = porLoja[f.loja_id] || (porLoja[f.loja_id] = []); if (a.length < 12) a.push(deFatura(f)); });
+    }
+    return { lojas: r.results.map((l) => resumoLoja(l, { agendamentos30d: l.ag30, email: l.email,
+      cobranca: ligada ? { cobrada: cobravel(l), faturas: porLoja[l.id] || [] } : null })), cobrancaLigada: ligada, precos: PRECOS, hoje: hoje() };
   },
+  async confirmarPagamento(env, c) { return marcarFatura(env, c, true); },
+  async desfazerPagamento(env, c) { return marcarFatura(env, c, false); },
   async criarLoja(env, c) {
     const nome = txt(c.nome, 60), slug = String(c.slug || '').trim().toLowerCase(), email = String(c.email || '').trim().toLowerCase();
     if (nome.length < 2) throw new ApiInvalido('nome');
@@ -469,6 +481,7 @@ const DONO = {
       env.DB.prepare('DELETE FROM lancamentos WHERE loja_id = ?').bind(l.id),
       env.DB.prepare('DELETE FROM produtos WHERE loja_id = ?').bind(l.id),
       env.DB.prepare('DELETE FROM clientes WHERE loja_id = ?').bind(l.id),
+      env.DB.prepare('DELETE FROM faturas WHERE loja_id = ?').bind(l.id),
       env.DB.prepare('DELETE FROM lojas WHERE id = ? AND em_analise = 1').bind(l.id)
     ]);
     return null;
@@ -501,6 +514,17 @@ const DONO = {
     return null;
   }
 };
+
+// dono confirma (ou desfaz) o pagamento de uma fatura; a loja desbloqueia na hora
+async function marcarFatura(env, c, paga) {
+  if (!cobrancaLigada(env)) throw new ErroApi('cobranca-desligada', 409);
+  const f = await env.DB.prepare('SELECT * FROM faturas WHERE id = ?').bind(String(c.id || '')).first();
+  if (!f) throw new ErroApi('nao-encontrado', 404);
+  if (paga) await env.DB.prepare(`UPDATE faturas SET status = 'paga', pago_em = ? WHERE id = ?`).bind(Date.now(), f.id).run();
+  else await env.DB.prepare(`UPDATE faturas SET status = CASE WHEN vencimento < ? THEN 'vencida' ELSE 'aberta' END, pago_em = NULL WHERE id = ?`).bind(hoje(), f.id).run();
+  await tocar(env.DB, f.loja_id);
+  return deFatura(await env.DB.prepare('SELECT * FROM faturas WHERE id = ?').bind(f.id).first());
+}
 
 /* ===================== cadastro público (/cadastro/) =====================
    A barbearia preenche o quiz; a loja nasce com em_analise = 1 (link e painel ainda não funcionam).
@@ -633,7 +657,7 @@ export async function onRequest(ctx) {
     const partes = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
     const metodo = request.method;
     // o retorno do "Entrar com Apple" é um POST vindo de appleid.apple.com (protegido pelo state de uso único + id_token assinado)
-    const retornoApple = partes[0] === 'cliente' && partes[1] === 'apple' && partes[2] === 'retorno';
+    const retornoApple = partes[0] === 'cliente' && (partes[1] === 'apple' || partes[1] === 'google') && partes[2] === 'retorno';
     if (metodo === 'POST' && !retornoApple && !mesmaOrigem(request)) return erro('origem', 403);
 
     /* ----- contas de cliente ----- */
@@ -674,9 +698,11 @@ export async function onRequest(ctx) {
       const loja = await lojaPorSlug(env.DB, partes[1]);
       if (!loja) return erro('loja-nao-encontrada', 404);
       const fn = partes[2];
-      if (fn === 'versao' && metodo === 'GET') return json({ ok: true, v: loja.versao, situacao: situacaoEfetiva(loja) });
+      const bloqueada = await lojaBloqueada(env, loja, PRECOS);
+      if (fn === 'versao' && metodo === 'GET') return json({ ok: true, v: loja.versao, situacao: bloqueada ? 'bloqueada' : situacaoEfetiva(loja) });
       const sitPub = situacaoEfetiva(loja);
       if (sitPub === 'pausada' || sitPub === 'analise') return erro(sitPub, 423);
+      if (bloqueada) return erro('bloqueada', 423);   // mensalidade vencida há mais de 3 dias
       if (metodo === 'GET') {
         if (fn === 'servicos') return json({ ok: true, r: parse(loja.servicos, []) });
         if (fn === 'config') { const c = parse(loja.config, null); return json({ ok: true, r: c ? Object.assign(c, { existe: true }) : Object.assign(JSON.parse(JSON.stringify(CONFIG_PADRAO)), { existe: false }) }); }
@@ -707,11 +733,14 @@ export async function onRequest(ctx) {
       const loja = await env.DB.prepare('SELECT * FROM lojas WHERE id = ?').bind(s.loja_id).first();
       // a loja vem da sessão; o cabeçalho só confere que o painel aberto é o da mesma loja
       if (!loja || loja.slug !== request.headers.get('X-Loja')) return erro('permission-denied', 403);
-      const fn = PAINEL[partes[1]];
-      if (!fn || !Object.prototype.hasOwnProperty.call(PAINEL, partes[1])) return erro('rota', 404);
       const corpo = await lerJSON(request);
       const sitPainel = situacaoEfetiva(loja);
       if (sitPainel === 'pausada' || sitPainel === 'analise') return erro(sitPainel, 423);
+      // mensalidade: sempre responde (com a loja bloqueada, o painel mostra só a tela de pagamento)
+      if (partes[1] === 'cobranca') return json({ ok: true, r: await cobrancaDoPainel(env, loja, PRECOS) });
+      const fn = Object.prototype.hasOwnProperty.call(PAINEL, partes[1]) ? PAINEL[partes[1]] : null;
+      if (!fn) return erro('rota', 404);
+      if (await lojaBloqueada(env, loja, PRECOS)) return erro('bloqueada', 423);
       return json({ ok: true, r: await fn(env, loja, Array.isArray(corpo.args) ? corpo.args : []) });
     }
 

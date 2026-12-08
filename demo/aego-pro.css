@@ -1312,3 +1312,14 @@ html:not([data-theme="dark"]) body.pg-painel .gc {
 html:not([data-theme="dark"]) body.pg-painel .login-status, html:not([data-theme="dark"]) body.pg-painel #demoDica { background: rgba(225,235,250,.85) !important; color: #2c3e5c !important; }
 /* v39b: fundo no html, body transparente para as luzes azuis aparecerem atrás do vidro */
 html:not([data-theme="dark"]) body.pg-cliente, html:not([data-theme="dark"]) body.pg-painel { background: transparent !important; }
+
+/* ===== v40: mesma linguagem em todas as telas (vidro claro, uma fonte só, sem enfeites) ===== */
+.pg-cliente .hero-nome, .pg-cliente .hero-lede, .pg-cliente .step-title, .pg-cliente .row-title, .pg-cliente .foot-nome,
+.pg-cliente .bar-sum-1, .pg-cliente .capa-frase, .pg-cliente .eyebrow, .pg-cliente h1, .pg-cliente h2, .pg-cliente h3 {
+  font-family: "Hanken Grotesk", system-ui, sans-serif !important; font-style: normal !important; }
+.pg-cliente .hero-nome { font-weight: 700; letter-spacing: -.03em; }
+.pg-cliente .step-title, .pg-cliente .foot-nome { font-weight: 600; letter-spacing: -.02em; }
+.pg-cliente .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #5b7fbf; }
+.pg-cliente .vt-big { display: none !important; }
+/* botões do topo rolam com a página (não ficam por cima do conteúdo) */
+.pg-cliente .ax-pill, .pg-cliente .cc-pill { position: absolute !important; }

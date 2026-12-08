@@ -5,11 +5,12 @@
      logo-loja.png   -> logo enviado no cadastro
    e tirando dos HTML os scripts da demonstração/Firebase (a loja usa db-api.js).
    Loja pausada (ou teste vencido): o cliente vê "temporariamente indisponível"; o painel abre e mostra o aviso do plano. */
-import { lojaPorSlug, situacaoEfetiva } from './api.js';
+import { lojaPorSlug, situacaoEfetiva, PRECOS } from './api.js';
+import { lojaBloqueada } from './cobranca.js';
 import { CABECALHOS_SEG, CSP_APP, esc } from './util.js';
 
 const SUPORTE_ZAP = '5571983901535';
-const HTML = { '': '/demo/', 'index.html': '/demo/', 'agendar.html': '/demo/agendar', 'painel.html': '/demo/painel' };
+const HTML = { '': '/demo/', 'index.html': '/demo/', 'agendar.html': '/demo/agendar', 'painel.html': '/demo/painel', 'conta.html': '/demo/conta' };
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 
 function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
@@ -62,6 +63,16 @@ function indisponivel(l) {
      <p class="mini">Agenda por AEGO Barber</p>`, 503);
 }
 
+// mensalidade vencida há mais de 3 dias: mensagem neutra para o cliente (sem falar de cobrança)
+function agendaIndisponivel(l) {
+  const d = parse(l.dados, {});
+  return paginaSimples(l.nome + ' · agenda indisponível',
+    `<h1>${esc(l.nome)}</h1><p><b>Agenda indisponível no momento.</b></p>
+     <p>Para marcar seu horário, fale direto com a barbearia.</p>
+     ${d.whatsapp ? `<p><a class="botao" href="https://wa.me/${esc(d.whatsapp)}" rel="noopener noreferrer" target="_blank">Falar no WhatsApp</a></p>` : ''}
+     <p class="mini">Agenda por AEGO Barber</p>`, 503);
+}
+
 function emAnalise(l, painel) {
   return paginaSimples(l.nome + ' · em análise',
     `<h1>Loja em análise</h1><p>Recebemos o cadastro da <b>${esc(l.nome)}</b>. A equipe AEGO está conferindo os dados.</p>
@@ -96,6 +107,7 @@ export async function onRequest(ctx) {
   if (Object.prototype.hasOwnProperty.call(HTML, arquivo)) {
     if (sit === 'analise') return emAnalise(loja, arquivo === 'painel.html');
     if (sit === 'pausada' && arquivo !== 'painel.html') return indisponivel(loja);
+    if (arquivo !== 'painel.html' && await lojaBloqueada(env, loja, PRECOS)) return agendaIndisponivel(loja);
     const r = await env.ASSETS.fetch(new Request(new URL(HTML[arquivo], url)));
     if (!r.ok) return r;
     const tirar = { 'firebase-config.js': 1, 'db-firebase.js': 1, 'db-demo.js': 1 };

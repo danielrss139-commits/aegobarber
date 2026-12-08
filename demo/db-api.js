@@ -189,7 +189,15 @@
       agendamentos: function () { return pedir('GET', '/api/cliente/agendamentos').then(function (j) { return j.r; }); },
       cancelar: function (id) { return pedir('POST', '/api/cliente/agendamentos/' + encodeURIComponent(id) + '/cancelar', {}).then(function (j) { emitir(); return j.r; }); },
       // Entrar com Apple: só quando o servidor tem APPLE_CLIENT_ID e APPLE_REDIRECT_URI (config().apple)
-      apple: function () { location.href = '/api/cliente/apple/iniciar?slug=' + encodeURIComponent(SLUG); return new Promise(function () {}); }
+      apple: function () { location.href = '/api/cliente/apple/iniciar?slug=' + encodeURIComponent(SLUG); return new Promise(function () {}); },
+      // Continuar com Google: redireciona (OpenID Connect) — ou, com GOOGLE_GIS=1, recebe o id_token do botão do Google
+      google: function () { location.href = '/api/cliente/google/iniciar?slug=' + encodeURIComponent(SLUG); return new Promise(function () {}); },
+      googleCredencial: function (cred) { return pedir('POST', '/api/cliente/google', { credential: String(cred || '') }).then(function (j) { return j.r; }); },
+      /* área do cliente */
+      perfil: function (x) { return pedir('POST', '/api/cliente/perfil', { nome: x.nome, telefone: x.telefone || '', email: x.email, senhaAtual: x.senhaAtual || '' }).then(function (j) { return j.r; }); },
+      senha: function (atual, nova) { return pedir('POST', '/api/cliente/senha', { atual: atual || '', nova: nova }).then(function (j) { return j.r; }); },
+      foto: function (dataUrl) { return pedir('POST', '/api/cliente/foto', { foto: dataUrl || '' }).then(function (j) { return j.r; }); },
+      excluir: function (senha) { return pedir('POST', '/api/cliente/excluir', { confirmar: true, senha: senha || '' }).then(function () { return null; }); }
     }
   };
   root.DB = DB;

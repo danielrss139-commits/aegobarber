@@ -230,7 +230,18 @@ var FOTOS_DEMO = {
   /* ---------- conta do cliente (demonstração: tudo no localStorage, nada sai do aparelho) ---------- */
   var CANCELA_ATE_MIN = 120;
   function clienteAtual() { var id = ler('cliente_sessao', null); return id ? ler('clientes', []).filter(function (c) { return c.id === id; })[0] || null : null; }
-  function pubCli(c) { return c ? { id: c.id, nome: c.nome, email: c.email || '', telefone: c.telefone || '', apple: !!c.apple } : null; }
+  function pubCli(c) { return c ? { id: c.id, nome: c.nome, email: c.email || '', telefone: c.telefone || '', apple: !!c.apple, google: !!c.google, temSenha: !!c.senhaHash, foto: c.foto || '' } : null; }
+  function gravarCli(c) { var l = ler('clientes', []).map(function (y) { return y.id === c.id ? c : y; }); localStorage.setItem(P + 'clientes', JSON.stringify(l)); }
+  function conferirSenhaDemo(c, senha) {
+    if (!c.senhaHash) return Promise.resolve();
+    return hashDemo(String(senha || ''), c.senhaHash.split('$')[1]).then(function (h) { if (h !== c.senhaHash) throw erro('senha-atual', 'senha'); });
+  }
+  function social(campo, nome, email) {   // demonstração: simula o retorno do Google/Apple (conta por loja, ligada pelo e-mail)
+    var l = ler('clientes', []), c = l.filter(function (y) { return y[campo] === 'demo-' + campo; })[0] || l.filter(function (y) { return y.email === email; })[0];
+    if (c) { c[campo] = 'demo-' + campo; gravarCli(c); return entrarComo(c); }
+    c = { id: 'c' + U.uid(), nome: nome, email: email, telefone: '', senhaHash: null, criadoEm: Date.now() }; c[campo] = 'demo-' + campo;
+    l.push(c); localStorage.setItem(P + 'clientes', JSON.stringify(l)); return entrarComo(c);
+  }
   function hashDemo(senha, sal) {
     if (!(root.crypto && crypto.subtle)) return Promise.resolve('txt$' + sal + '$' + senha.length);
     var enc = new TextEncoder();
@@ -241,13 +252,13 @@ var FOTOS_DEMO = {
   function minutosAte(data, inicio) { var d = U.parseISO(data); d.setMinutes(Number(inicio)); return Math.round((d.getTime() - Date.now()) / 60000); }
   function paraCliente(a) {
     var falta = minutosAte(a.data, a.inicio);
-    return { id: a.id, servicoNome: a.servicoNome, preco: a.preco, duracao: a.duracao, data: a.data, inicio: a.inicio, fim: a.fim, status: a.status,
+    return { id: a.id, servicoId: a.servicoId || null, servicoNome: a.servicoNome, preco: a.preco, duracao: a.duracao, data: a.data, inicio: a.inicio, fim: a.fim, status: a.status,
       barbeiroNome: a.barbeiroNome || null, futuro: a.status === 'marcado' && falta + Number(a.duracao || 0) > 0, podeCancelar: a.status === 'marcado' && falta >= CANCELA_ATE_MIN };
   }
   function entrarComo(c) { localStorage.setItem(P + 'cliente_sessao', JSON.stringify(c.id)); return ok(pubCli(c)); }
   DB.cliente = {
     demo: true,
-    config: function () { return ok({ apple: false, appleDemo: true }); },
+    config: function () { return ok({ apple: false, appleDemo: true, google: false, googleDemo: true }); },
     eu: function () { return ok(pubCli(clienteAtual())); },
     cadastrar: function (x) {
       x = x || {};
@@ -289,11 +300,47 @@ var FOTOS_DEMO = {
       if (minutosAte(a.data, a.inicio) < CANCELA_ATE_MIN) return Promise.reject(erro('prazo', 'Cancelamento só até 2h antes. Fale com a barbearia.'));
       return DB.atualizarAgendamento(id, { status: 'cancelado' }).then(paraCliente);
     },
-    // demonstração: simula o "Entrar com Apple" (na loja de verdade vai para appleid.apple.com)
-    apple: function () {
-      var l = ler('clientes', []), c = l.filter(function (y) { return y.apple === 'demo-apple'; })[0];
-      if (!c) { c = { id: 'c' + U.uid(), nome: 'Cliente Apple', email: 'cliente@privaterelay.appleid.com', telefone: '', senhaHash: null, apple: 'demo-apple', criadoEm: Date.now() }; l.push(c); localStorage.setItem(P + 'clientes', JSON.stringify(l)); }
-      return entrarComo(c);
+    // demonstração: simula o "Continuar com Apple/Google" (na loja de verdade vai para appleid.apple.com / accounts.google.com)
+    apple: function () { return social('apple', 'Cliente Apple', 'cliente@privaterelay.appleid.com'); },
+    google: function () { return social('google', 'Cliente Google', 'cliente.google@gmail.com'); },
+    /* ---------- área do cliente: perfil, senha, foto e exclusão (mesmas regras do servidor) ---------- */
+    perfil: function (x) {
+      var c = clienteAtual(); if (!c) return Promise.reject(erro('permission-denied', 'login'));
+      x = x || {};
+      var nome = String(x.nome || '').replace(/[<>\u0000-\u001f]/g, ' ').trim().replace(/\s+/g, ' ').slice(0, 60), tel = U.soDigitos(x.telefone).slice(0, 20), email = String(x.email || '').trim().toLowerCase();
+      if (nome.length < 2) return Promise.reject(erro('invalido', 'nome'));
+      if (tel && (tel.length < 10 || tel.length > 13)) return Promise.reject(erro('invalido', 'telefone'));
+      if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email) || email.length > 120) return Promise.reject(erro('invalido', 'email'));
+      var mudou = email !== (c.email || '');
+      return (mudou ? conferirSenhaDemo(c, x.senhaAtual) : Promise.resolve()).then(function () {
+        if (mudou && ler('clientes', []).some(function (y) { return y.email === email && y.id !== c.id; })) throw erro('email-em-uso', 'email');
+        c.nome = nome; c.telefone = tel; c.email = email; gravarCli(c); return ok(pubCli(c));
+      });
+    },
+    senha: function (atual, nova) {
+      var c = clienteAtual(); if (!c) return Promise.reject(erro('permission-denied', 'login'));
+      return conferirSenhaDemo(c, atual).then(function () {
+        var s = String(nova || '');
+        if (!(s.length >= 8 && s.length <= 128 && /[A-Za-z]/.test(s) && /\d/.test(s))) throw erro('senha-fraca', 'senha');
+        return hashDemo(s, U.uid()).then(function (h) { c.senhaHash = h; gravarCli(c); return pubCli(c); });
+      });
+    },
+    foto: function (dataUrl) {
+      var c = clienteAtual(); if (!c) return Promise.reject(erro('permission-denied', 'login'));
+      var m = /^data:image\/(jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(dataUrl || ''));
+      if (dataUrl && !m) return Promise.reject(erro('foto-invalida', 'foto'));
+      if (m && Math.floor(m[2].length * 3 / 4) > 150 * 1024) return Promise.reject(erro('foto-grande', 'foto'));
+      c.foto = dataUrl || ''; gravarCli(c); return ok(pubCli(c));
+    },
+    excluir: function (senha) {
+      var c = clienteAtual(); if (!c) return Promise.reject(erro('permission-denied', 'login'));
+      return conferirSenhaDemo(c, senha).then(function () {
+        var ags = ler('agendamentos', []); ags.forEach(function (a) { if (a.clienteId === c.id) delete a.clienteId; });
+        localStorage.setItem(P + 'agendamentos', JSON.stringify(ags));
+        localStorage.setItem(P + 'clientes', JSON.stringify(ler('clientes', []).filter(function (y) { return y.id !== c.id; })));
+        localStorage.removeItem(P + 'cliente_sessao');
+        return ok(null);
+      });
     }
   };
   DB.demo = { email: EMAIL, senha: SENHA };

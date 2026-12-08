@@ -19,13 +19,14 @@
   function api(caminho, corpo) {
     var op = { method: corpo === undefined ? 'GET' : 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } };
     if (corpo !== undefined) { op.headers['Content-Type'] = 'application/json'; op.body = JSON.stringify(corpo); }
-    return fetch(caminho, op).then(function (r) { return r.json().catch(function () { return { ok: false, erro: 'rede' }; }); })
+    return fetch(caminho, op).then(function (r) { return r.json().catch(function () { return { ok: false, erro: r.status === 404 ? 'sem-api' : 'rede' }; }); })
       .then(function (j) { if (!j.ok) { var e = new Error(j.erro); e.code = j.erro; e.msg = j.msg; throw e; } return j; });
   }
   var MSG = {
     'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/too-many-requests': 'Muitas tentativas. Espere 15 minutos.',
     'slug-em-uso': 'Esse endereço (slug) já está em uso.', 'email-em-uso': 'Esse e-mail já tem acesso a outra loja.',
-    'permission-denied': 'Sua sessão expirou. Entre de novo.', rede: 'Sem conexão. Tente de novo.', 'sem-banco': 'Banco de dados ainda não configurado.'
+    'permission-denied': 'Sua sessão expirou. Entre de novo.', rede: 'Sem conexão. Tente de novo.', 'sem-banco': 'Banco de dados ainda não configurado.',
+    'sem-api': 'A API não respondeu. Localmente, abra com "wrangler pages dev" (um servidor estático não tem /api).'
   };
   function msg(e) { return MSG[e && e.code] || (e && e.code === 'invalido' ? 'Confira os campos: ' + (e.msg || 'dado inválido') + '.' : 'Não foi possível concluir. Tente de novo.'); }
 
@@ -51,8 +52,9 @@
   }
   var TODAS = [], FILTRO = 'todas', ABERTOS = {}, PRIMEIRA = true;
   var FILTROS = [['todas', 'Todas'], ['ativa', 'Ativas'], ['teste', 'Em teste'], ['pausada', 'Pausadas']];
+  var COBRANCA = false;
   function render(r) {
-    TODAS = r.lojas || [];
+    TODAS = r.lojas || []; COBRANCA = !!r.cobrancaLigada;
     var pend = TODAS.filter(function (l) { return l.emAnalise; });
     var lojas = TODAS.filter(function (l) { return !l.emAnalise; });
     // aguardando aprovação (só aparece quando tem)
@@ -83,6 +85,12 @@
     [['+ ' + brl(potencial) + '/mês', 'a mais se os testes virarem clientes'], [brl(entradas), 'entradas do Próprio (ativas)']].forEach(function (x) {
       var d = el('p'); d.appendChild(el('b', '', x[0])); d.appendChild(document.createTextNode(' ' + x[1])); sec.appendChild(d);
     });
+    if (r.cobrancaLigada) {
+      var venc = 0, aReceber = 0;
+      lojas.forEach(function (l) { (l.cobranca && l.cobranca.faturas || []).forEach(function (f) { if (f.status === 'vencida') venc++; if (f.status !== 'paga') aReceber += f.valor; }); });
+      var pf = el('p'); pf.appendChild(el('b', '', brl(aReceber))); pf.appendChild(document.createTextNode(' em mensalidades abertas' + (venc ? ' · ' + venc + ' vencida' + (venc > 1 ? 's' : '') : '')));
+      sec.appendChild(pf);
+    }
     res.appendChild(sec);
     // filtros
     var cont = { todas: lojas.length, ativa: 0, teste: 0, pausada: 0 };
@@ -92,7 +100,7 @@
       var b = el('button', 'chip', f[1]); b.type = 'button'; b.setAttribute('data-filtro', f[0]);
       b.appendChild(el('span', 'chip-n', String(cont[f[0]])));
       b.setAttribute('aria-pressed', String(FILTRO === f[0]));
-      b.addEventListener('click', function () { FILTRO = f[0]; render({ lojas: TODAS }); });
+      b.addEventListener('click', function () { FILTRO = f[0]; render({ lojas: TODAS, cobrancaLigada: COBRANCA }); });
       fb.appendChild(b);
     });
     desenharLista();
@@ -201,7 +209,11 @@
     var m = el('div', 'principais');
     function bloco(rot, val, sub, suf) { var d = el('div', 'pr'); d.appendChild(el('span', 'pr-rot', rot)); var b = el('b', '', val); if (suf) b.appendChild(el('small', '', suf)); d.appendChild(b); if (sub) d.appendChild(el('span', 'pr-sub', sub)); m.appendChild(d); }
     bloco('Valor', brl(p.valor), l.periodo !== 'mensal' ? '≈ ' + brl(p.porMes) + '/mês' : '', per.sufixo);
+    var fs = l.cobranca && l.cobranca.faturas || [];
+    var aberta = fs.filter(function (f) { return f.status !== 'paga'; }).sort(function (a, b) { return a.vencimento < b.vencimento ? -1 : 1; })[0];
     if (l.situacao === 'teste') bloco('Teste até', dataBR(l.testeAte));
+    else if (aberta) bloco('Vencimento', dataBR(aberta.vencimento), aberta.bloqueando ? 'vencida · agenda em pausa' : aberta.status === 'vencida' ? 'vencida' : 'em aberto');
+    else if (fs.length) bloco('Vencimento', 'em dia', 'mensalidade paga');
     else bloco('Vencimento', '—', 'sem data');
     bloco('Agendamentos', String(l.agendamentos30d || 0), 'últimos 30 dias');
     c.appendChild(m);
@@ -217,6 +229,7 @@
     corpo.appendChild(el('p', 'grupo-tit', 'Informações'));
     corpo.appendChild(lista([['Link', copiavel(location.origin + '/b/' + l.slug + '/', 'link da loja')], ['Login do painel', l.email || '—'],
       ['WhatsApp', linkZap(l.whatsapp)], ['Cobrança', p.texto], ['Por mês', '≈ ' + brl(p.porMes)], ['Criada em', dataBR(new Date(l.criadaEm).toISOString())]]));
+    if (l.cobranca && l.cobranca.cobrada) corpo.appendChild(mensalidades(l));
     corpo.appendChild(el('p', 'grupo-tit', 'Gerenciar'));
     var ger = el('div', 'ger');
     var outro = l.plano === 'proprio' ? 'basico' : 'proprio';
@@ -239,6 +252,36 @@
     det.appendChild(corpo);
     c.appendChild(det);
     return c;
+  }
+  // mensalidades (Pix): lista com status e Confirmar pagamento / Desfazer
+  var STF = { aberta: 'Em aberto', vencida: 'Vencida', paga: 'Paga' };
+  function mensalidades(l) {
+    var box = el('div');
+    box.appendChild(el('p', 'grupo-tit', 'Mensalidades (Pix)'));
+    var fs = l.cobranca.faturas || [], lst = el('div', 'fat');
+    if (!fs.length) lst.appendChild(el('p', 'fat-vazio', 'Nenhuma mensalidade ainda.'));
+    fs.forEach(function (f) {
+      var r = el('div', 'fat-l'); r.setAttribute('data-fatura', f.id);
+      var t = el('div', 'fat-txt'), rot = el('span', 'fat-rot');
+      rot.appendChild(el('span', '', brl(f.valor) + ' · vence ' + dataBR(f.vencimento)));
+      rot.appendChild(el('span', 'tag ' + f.status, STF[f.status] || f.status));
+      t.appendChild(rot);
+      t.appendChild(el('span', 'fat-sub', f.status === 'paga' && f.pagoEm ? 'confirmada em ' + new Date(f.pagoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Bahia' }) + ' · ' + f.txid
+        : (f.bloqueando ? 'agenda em pausa até confirmar · ' : '') + 'txid ' + f.txid));
+      r.appendChild(t);
+      var ac = el('div', 'fat-acoes');
+      if (f.status === 'paga') ac.appendChild(botao('Desfazer', function () {
+        if (!confirm('Desfazer a confirmação desta mensalidade de ' + l.nome + '?')) return;
+        return api('/api/dono/desfazerPagamento', { id: f.id }).then(carregar);
+      }, 'desfazer-pagamento'));
+      else { var cb = botao('Confirmar pagamento', function () {
+        if (!confirm('Confirmar o pagamento de ' + brl(f.valor) + ' da ' + l.nome + '? Confira o Pix no seu banco (txid ' + f.txid + ').')) return;
+        return api('/api/dono/confirmarPagamento', { id: f.id }).then(carregar);
+      }, 'confirmar-pagamento'); cb.classList.add('ac'); ac.appendChild(cb); }
+      r.appendChild(ac); lst.appendChild(r);
+    });
+    box.appendChild(lst);
+    return box;
   }
   function botao(txt, fn, acao) {
     var b = el('button', 'btn-mini', txt); b.type = 'button'; b.setAttribute('data-acao', acao);

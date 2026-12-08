@@ -8,3 +8,9 @@ binding = "DB"
 database_name = "aegobarber-db"
 database_id = "aceb52f5-5672-4088-834f-4c18b3823a37"
 migrations_dir = "migrations"
+
+# Mensalidade por Pix (não são segredos). Sem PIX_CHAVE, toda a cobrança some e nada bloqueia.
+[vars]
+PIX_CHAVE = "danielrss139@gmail.com"
+PIX_NOME = "DANIEL RICKY S SOARES"
+PIX_CIDADE = "SALVADOR"
