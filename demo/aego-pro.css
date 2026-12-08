@@ -1323,3 +1323,7 @@ html:not([data-theme="dark"]) body.pg-cliente, html:not([data-theme="dark"]) bod
 .pg-cliente .vt-big { display: none !important; }
 /* botões do topo rolam com a página (não ficam por cima do conteúdo) */
 .pg-cliente .ax-pill, .pg-cliente .cc-pill { position: absolute !important; }
+/* v41: chip/opção selecionado no tema claro volta a ser escuro com texto branco (antes ficava branco no branco) */
+html:not([data-theme="dark"]) body.pg-painel .chip.is-on, html:not([data-theme="dark"]) body.pg-painel .opt.is-on,
+html:not([data-theme="dark"]) .pg-cliente .chip.is-on, html:not([data-theme="dark"]) .pg-cliente .opt.is-on {
+  background: #111827 !important; border-color: #111827 !important; color: #fff !important; }
