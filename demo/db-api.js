@@ -177,6 +177,11 @@
     removerProduto: function (id) { return painel('removerProduto', id); },
     venderProduto: function (id, qtd, forma) { return painel('venderProduto', id, qtd, forma); },
 
+    /* ---------- avaliações reais (só cliente com conta e atendido) ---------- */
+    avaliacoes: function () { return pub('avaliacoes'); },
+    avaliar: function (estrelas, texto) { return pedir('POST', '/api/l/' + encodeURIComponent(SLUG) + '/avaliar', { estrelas: estrelas, texto: texto || '' }).then(function (j) { return j.r; }); },
+    avaliacoesPainel: function () { return leitura('avaliacoes'); },
+    ocultarAvaliacao: function (id, oculta) { return painel('ocultarAvaliacao', id, !!oculta); },
     /* ---------- conta do cliente (cookie próprio, separado do login do painel) ---------- */
     cliente: {
       config: function () { return pedir('GET', '/api/cliente/config').then(function (j) { return j.r; }); },

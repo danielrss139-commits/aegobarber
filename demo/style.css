@@ -677,13 +677,14 @@ html.lite .rgx .vl { filter: none; }
 .av-star { background: none; border: 0; padding: 2px; font-size: 30px; line-height: 1; color: var(--muted); cursor: pointer; }
 .av-star.on { color: var(--ac); }
 .av-txt { resize: vertical; min-height: 76px; font: inherit; }
+.av-aviso, .av-vazio { margin: 0 0 12px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.av-lista:empty { margin: 0; }
 
 /* ---------- capa (foto do topo) ---------- */
 @font-face { font-family: "Playfair"; src: url("fonts/playfair.ttf") format("truetype"); font-weight: 400 900; font-display: swap; }
 .capa { position: relative; width: calc(100% + 32px); margin: -14px -16px 6px; aspect-ratio: 4 / 4.6; overflow: hidden; border-radius: 0 0 28px 28px; }
 .capa-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
 .capa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.087) 0%, rgba(0, 0, 0, 0.0) 28%, rgba(0, 0, 0, 0.0) 55%, rgba(11,11,11,.92) 100%); }
-.capa-logo { position: absolute; z-index: 1; top: 22px; left: 50%; transform: translateX(-50%); width: 54px; height: auto; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.1)); }
 .capa-frase { position: absolute; z-index: 1; left: 22px; bottom: 20px; margin: 0; text-align: left; color: #111; font-size: 30px; line-height: 1.08; font-weight: 600; letter-spacing: -.02em; }
 /* ---------- foto final (abre com a rolagem) ---------- */
 .final { position: relative; margin: 26px -16px 0; overflow: hidden; border-radius: 28px 28px 0 0; background: #fbfbfb; --p: 0; }
@@ -751,7 +752,6 @@ html, body, .fundo { background: #e2e7e9 !important; }
 .capa { border-radius: 0 !important; overflow: hidden; aspect-ratio: 4 / 5.2 !important; margin-bottom: -70px !important; --s: 0; }
 .capa-img { transform: translateY(calc(var(--s) * 30%)) scale(calc(1.06 + var(--s) * .12)); filter: blur(calc(var(--s) * 6px)); transform-origin: center top; will-change: transform; }
 .capa::after { background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 22%, rgba(226,231,233,0) 48%, rgba(226,231,233,.55) 70%, rgba(226,231,233,.92) 86%, #e2e7e9 100%) !important; }
-.capa-logo { transform: translate(-50%, calc(var(--s) * 60px)); opacity: calc(1 - var(--s) * 1.4); }
 .capa-frase { bottom: 96px !important; color: #151515 !important; text-shadow: none !important; transform: translateY(calc(var(--s) * -30px)); opacity: calc(1 - var(--s) * 1.2); }
 .hero-nome { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .capa { --s: 0 !important; } }
@@ -814,7 +814,6 @@ body::after { background:
 /* capa sem travar (2026-11-07): nada se move na rolagem; zoom suave só ao abrir */
 @keyframes capaEntra { from { transform: scale(1.14); opacity: 0; } to { transform: scale(1.02); opacity: 1; } }
 .capa-img { transform: scale(1.02) !important; filter: none !important; will-change: auto !important; animation: capaEntra 2.2s cubic-bezier(.2,.7,.2,1) both; }
-.capa-logo { transform: translateX(-50%) !important; transition: opacity .2s linear; }
 .capa-frase { transform: none !important; transition: opacity .2s linear; }
 @media (prefers-reduced-motion: reduce) { .capa-img { animation: none; } }
 

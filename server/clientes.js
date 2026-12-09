@@ -399,6 +399,7 @@ export async function rotaCliente(env, request, url, partes, achaLoja, situacaoE
     // os agendamentos continuam na agenda da barbearia (são dela), só deixam de apontar para a conta
     await db.batch([
       db.prepare('UPDATE agendamentos SET cliente_id = NULL WHERE loja_id = ? AND cliente_id = ?').bind(loja.id, cli.id),
+      db.prepare('DELETE FROM avaliacoes WHERE loja_id = ? AND cliente_id = ?').bind(loja.id, cli.id),
       db.prepare(`DELETE FROM sessoes WHERE papel = 'cliente' AND loja_id = ? AND email = ?`).bind(loja.id, 'cli:' + cli.id),
       db.prepare('DELETE FROM clientes WHERE loja_id = ? AND id = ?').bind(loja.id, cli.id)
     ]);

@@ -20,7 +20,6 @@ window.LOJA = {
   endereco: 'Rua das Navalhas, 100 · Centro',
   bairroCidade: 'Centro · Sua cidade',
   mapa: '',
-  avaliacao: { nota: '4,9', total: '128', fonte: 'Google' },
   servicos: [
     { nome: 'Corte',          preco: 40, minutos: 40, icone: 'tesoura', foto: 'img/svc/corte.webp',     descricao: 'Corte social na tesoura e no pente' },
     { nome: 'Barba',          preco: 30, minutos: 30, icone: 'barba', foto: 'img/svc/barba.webp',       descricao: 'Toalha quente, navalha e contorno alinhado' },

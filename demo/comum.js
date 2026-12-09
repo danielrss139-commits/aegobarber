@@ -58,7 +58,6 @@
     var passo = parseInt(L.intervaloMinutos, 10);
     if (!(passo >= 15 && passo <= 240 && passo % 15 === 0)) passo = 15;   // regras: horários em blocos de 15 min
     var ant = parseInt(L.diasAntecedencia, 10); if (!(ant >= 1 && ant <= 60)) ant = 60;
-    var av = L.avaliacao || {};
     var galeria = (Array.isArray(L.galeria) ? L.galeria : []).filter(function (g) { return g && caminhoOk(g.foto); })
       .map(function (g) { return { foto: g.foto, legenda: txt(g.legenda, 40) }; });
     var mono = txt(L.monograma, 2).toUpperCase();
@@ -75,7 +74,7 @@
       whatsapp: zap.length >= 12 && zap.length <= 13 ? zap : '', ddd: zap.length >= 12 ? zap.slice(2, 4) : '',
       instagram: insta, email: /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(L.email || '') ? L.email : '',
       endereco: txt(L.endereco, 120), bairroCidade: txt(L.bairroCidade, 60), mapa: mapa,
-      avaliacao: av.nota ? { nota: txt(av.nota, 5), total: txt(av.total, 8), fonte: txt(av.fonte, 20) || 'Google' } : null,
+      avaliacao: null,   // preenchida pelas avaliações reais (avaliacoes.js), nunca pelo config
       servicos: servicos, config: { horarios: horarios, almoco: (al != null && af != null && af > al) ? [al, af] : null, folgas: [], intervalo: passo },
       diasAntecedencia: ant, galeria: galeria, demo: L.demo === true,
       // loja cadastrada (servidor AEGO): dados pela API (db-api.js)

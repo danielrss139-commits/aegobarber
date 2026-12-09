@@ -54,6 +54,7 @@
     if (msg) mostrarMsg(msg);
     setTimeout(function () { var f = folha.querySelector('[data-foco]'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }, 40);
   }
+  w.AEGO_CONTA = { abrir: abrir };
   function fechar() {
     st.aberta = false; fundo.hidden = true; d.documentElement.classList.remove('cc-aberto');
     if (st.ultimoFoco && st.ultimoFoco.focus) try { st.ultimoFoco.focus({ preventScroll: true }); } catch (e) {}
@@ -160,6 +161,7 @@
   }
   function depoisDeEntrar(cli) {
     st.cli = cli; lembrar(); atualizarPill(); preencher(true);
+    try { w.dispatchEvent(new Event('aego:conta')); } catch (e) {}
     w.location.href = 'conta.html';
   }
 

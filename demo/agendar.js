@@ -9,6 +9,7 @@
 
   var U = DB.util, esc = JC.esc;
   var LJ = JC.loja;
+  var trustCfg = null;
   var ZAP = LJ.whatsapp, MAPS = LJ.mapa, INSTA = LJ.instagram ? 'https://www.instagram.com/' + LJ.instagram : '';
   var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var lite = html.classList.contains('lite');   // aparelho fraco (boot.js): sem entradas animadas
@@ -37,8 +38,10 @@
     });
   }
   function renderTrust(cfg) {
+    if (cfg) trustCfg = cfg;
     var li = [];
-    if (LJ.avaliacao) li.push('<li>' + ICO_EST + '<span><b>' + esc(LJ.avaliacao.nota) + '</b> no ' + esc(LJ.avaliacao.fonte) + (LJ.avaliacao.total ? ' · ' + esc(LJ.avaliacao.total) + ' avaliações' : '') + '</span></li>');
+    var av = LJ.avaliacao;   // só avaliações reais (avaliacoes.js); sem nenhuma, não mostra estrela
+    if (av && av.total >= 1) li.push('<li>' + ICO_EST + '<span><b>' + esc(String(av.media.toFixed(1)).replace('.', ',')) + '</b> · ' + esc(av.total) + (av.total === 1 ? ' avaliação' : ' avaliações') + '</span></li>');
     if (LJ.bairroCidade) li.push('<li>' + ICO_PIN + '<span>' + esc(LJ.bairroCidade) + '</span></li>');
     resumoHorario(cfg || LJ.config).slice(0, li.length >= 2 ? 1 : 2).forEach(function (h) { li.push('<li>' + ICO_REL + '<span>' + esc(h) + '</span></li>'); });
     $('trust').innerHTML = li.join('');
@@ -56,6 +59,7 @@
     $('rodape').innerHTML = '<div class="foot-txt">' + linhas.join('') + '</div>' + (bt ? '<div class="foot-bt">' + bt + '</div>' : '');
   }
   renderTrust(); renderRodape();
+  window.AEGO_AV_RESUMO = function (r) { LJ.avaliacao = r && r.total >= 1 ? { media: Number(r.media) || 0, total: r.total | 0 } : null; renderTrust(trustCfg || undefined); };
   // foto final: entra uma vez quando aparece (sem recalcular a cada quadro de rolagem)
   (function () {
     var f = document.getElementById('final'); if (!f) return;

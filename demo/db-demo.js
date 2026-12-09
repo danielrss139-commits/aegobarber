@@ -337,11 +337,45 @@ var FOTOS_DEMO = {
       return conferirSenhaDemo(c, senha).then(function () {
         var ags = ler('agendamentos', []); ags.forEach(function (a) { if (a.clienteId === c.id) delete a.clienteId; });
         localStorage.setItem(P + 'agendamentos', JSON.stringify(ags));
+        localStorage.setItem(P + 'avaliacoes', JSON.stringify(avs().filter(function (a) { return a.clienteId !== c.id; })));
         localStorage.setItem(P + 'clientes', JSON.stringify(ler('clientes', []).filter(function (y) { return y.id !== c.id; })));
         localStorage.removeItem(P + 'cliente_sessao');
         return ok(null);
       });
     }
+  };
+  /* ---------- avaliações (demonstração: exemplos só desta loja de demonstração; mesmas regras do servidor) ---------- */
+  var AV_EXEMPLO = [
+    { id: 'avx1', clienteId: 'x1', nome: 'Rafael M.', estrelas: 5, texto: 'Corte impecável e atendimento pontual. Já marquei o próximo.', criadoEm: Date.now() - 6 * 864e5, oculta: false },
+    { id: 'avx2', clienteId: 'x2', nome: 'Lucas A.', estrelas: 5, texto: 'Melhor degradê que já fiz. Ambiente top.', criadoEm: Date.now() - 15 * 864e5, oculta: false },
+    { id: 'avx3', clienteId: 'x3', nome: 'Thiago S.', estrelas: 4, texto: 'Muito bom, e agendar pelo celular facilitou demais.', criadoEm: Date.now() - 27 * 864e5, oculta: false }
+  ];
+  function avs() { var l = ler('avaliacoes', null); if (!l) { l = AV_EXEMPLO; localStorage.setItem(P + 'avaliacoes', JSON.stringify(l)); } return l; }
+  function nomeCurto(n) { var p = String(n || '').trim().split(/\s+/).filter(Boolean); return !p.length ? 'Cliente' : p.length > 1 ? p[0].slice(0, 20) + ' ' + p[p.length - 1].charAt(0).toUpperCase() + '.' : p[0].slice(0, 20); }
+  function deAv(a, painel) { var o = { id: a.id, nome: a.nome, estrelas: a.estrelas, texto: a.texto, data: U.iso(new Date(a.criadoEm)) }; if (painel) o.oculta = !!a.oculta; return o; }
+  function atendido(c) { return ler('agendamentos', []).some(function (a) { return a.clienteId === c.id && ocupa(a.status) && minutosAte(a.data, a.inicio) <= 0; }); }
+  function resumoAv() { var v = avs().filter(function (a) { return !a.oculta; }); var m = v.length ? v.reduce(function (s, a) { return s + a.estrelas; }, 0) / v.length : 0; return { total: v.length, media: Math.round(m * 10) / 10 }; }
+  DB.avaliacoes = function () {
+    var c = clienteAtual(), l = avs().filter(function (a) { return !a.oculta; }).sort(function (a, b) { return b.criadoEm - a.criadoEm; });
+    var m = c ? avs().filter(function (a) { return a.clienteId === c.id; })[0] : null;
+    return ok(Object.assign({ lista: l.slice(0, 30).map(function (a) { return deAv(a); }), logado: !!c, podeAvaliar: !!c && atendido(c), minha: m ? deAv(m) : null }, resumoAv()));
+  };
+  DB.avaliar = function (estrelas, texto) {
+    var c = clienteAtual(); if (!c) return Promise.reject(erro('login', 'Entre na sua conta para avaliar.'));
+    var e = parseInt(estrelas, 10); if (!(e >= 1 && e <= 5)) return Promise.reject(erro('invalido', 'Escolha de 1 a 5 estrelas.'));
+    if (!atendido(c)) return Promise.reject(erro('sem-atendimento', 'Só quem já foi atendido aqui pode avaliar.'));
+    var t = String(texto || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+    var l = avs(), m = l.filter(function (a) { return a.clienteId === c.id; })[0];
+    if (m) { m.nome = nomeCurto(c.nome); m.estrelas = e; m.texto = t; m.criadoEm = Date.now(); }
+    else { m = { id: 'av' + U.uid(), clienteId: c.id, nome: nomeCurto(c.nome), estrelas: e, texto: t, criadoEm: Date.now(), oculta: false }; l.push(m); }
+    gravar('avaliacoes', l);
+    return ok(Object.assign({ minha: deAv(m), oculta: !!m.oculta }, resumoAv()));
+  };
+  DB.avaliacoesPainel = function () { return ok(avs().slice().sort(function (a, b) { return b.criadoEm - a.criadoEm; }).map(function (a) { return deAv(a, true); })); };
+  DB.ocultarAvaliacao = function (id, oculta) {
+    var l = avs(), a = l.filter(function (x) { return x.id === id; })[0];
+    if (!a) return Promise.reject(erro('nao-encontrado', 'avaliação'));
+    a.oculta = !!oculta; gravar('avaliacoes', l); return ok({ id: id, oculta: !!oculta });
   };
   DB.demo = { email: EMAIL, senha: SENHA };
   root.DB = DB;

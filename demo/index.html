@@ -49,7 +49,6 @@
   <header class="hero">
     <div class="capa rise" style="--i:0">
       <img class="capa-img" src="img/capa.webp" alt="Barbeiro realizando acabamento em um corte" width="1536" height="1919" fetchpriority="high" decoding="async" loading="eager">
-      <img class="capa-logo" src="img/aego-logo.png" alt="AEGO">
       <p class="capa-frase" aria-live="polite">Cada corte<br>conta uma história.</p>
     </div>
     <h1 class="hero-nome rise" style="--i:1" data-loja="nome"></h1>
@@ -126,14 +125,16 @@
   <section class="step gl av-sec" id="avaliacoes" aria-labelledby="tav">
     <div class="step-head"><h2 class="step-title" id="tav">Avaliações</h2><span class="step-note" id="av-media"></span></div>
     <ul class="av-lista" id="av-lista"></ul>
+    <p class="av-vazio hidden" id="av-vazio">Ainda sem avaliações. Depois do seu horário, conte como foi.</p>
     <form class="av-form" id="av-form" novalidate>
       <span class="field-label">Deixe sua avaliação</span>
       <div class="av-estrelas" id="av-estrelas" role="radiogroup" aria-label="Nota de 1 a 5"></div>
-      <input class="input" id="av-nome" type="text" placeholder="Seu nome" maxlength="40" autocomplete="name">
-      <textarea class="input av-txt" id="av-txt" placeholder="Como foi o seu atendimento?" maxlength="280" rows="3"></textarea>
+      <textarea class="input av-txt" id="av-txt" placeholder="Como foi o seu atendimento?" maxlength="500" rows="3"></textarea>
       <p class="msg hidden" id="av-msg" role="status"></p>
-      <button class="btn opt" type="submit">Enviar avaliação</button>
+      <button class="btn opt" type="submit" id="av-enviar">Enviar avaliação</button>
     </form>
+    <p class="av-aviso hidden" id="av-aviso"></p>
+    <button class="btn opt hidden" type="button" id="av-entrar">Entrar na sua conta</button>
   </section>
 
   <footer class="foot gl" id="rodape"></footer>

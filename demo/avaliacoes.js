@@ -1,26 +1,38 @@
-/* Avaliações da barbearia (página do cliente). Na demo ficam só neste aparelho. */
+/* Avaliações reais da barbearia (página do cliente).
+   Só quem tem conta nesta loja e já foi atendido aqui pode avaliar; uma avaliação por cliente (editar substitui).
+   O nome publicado é "Primeiro S." e vem da conta, não de um campo livre. Todo texto entra escapado. */
 (function () {
-  var CH = 'aego_avaliacoes_' + location.pathname.split('/')[1];
-  var BASE = [
-    { n: 'Rafael M.', e: 5, t: 'Corte impecável e atendimento pontual. Já marquei o próximo.', d: '2026-10-28' },
-    { n: 'Lucas A.', e: 5, t: 'Melhor degradê que já fiz. Ambiente top.', d: '2026-10-19' },
-    { n: 'Thiago S.', e: 4, t: 'Muito bom, e agendar pelo celular facilitou demais.', d: '2026-10-07' }
-  ];
-  var nota = 0;
+  var nota = 0, estado = null;
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function ler() { try { return JSON.parse(localStorage.getItem(CH)) || []; } catch (e) { return []; } }
   function est(n) { var s = ''; for (var i = 1; i <= 5; i++) s += i <= n ? '★' : '☆'; return s; }
-  function data(d) { var p = d.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
-  function render() {
-    var todas = ler().concat(BASE);
-    var media = todas.reduce(function (a, b) { return a + b.e; }, 0) / todas.length;
-    $('av-media').textContent = '★ ' + media.toFixed(1).replace('.', ',') + ' · ' + todas.length + ' avaliações';
-    $('av-lista').innerHTML = todas.slice(0, 6).map(function (a) {
-      return '<li class="av-item"><div class="av-top"><b>' + esc(a.n) + '</b><span class="av-e" aria-label="' + a.e + ' de 5">' + est(a.e) + '</span></div>' +
-        (a.t ? '<p>' + esc(a.t) + '</p>' : '') + '<span class="av-d">' + data(a.d) + '</span></li>';
+  function data(d) { var p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+  function mostra(el, sim) { if (el) el.classList.toggle('hidden', !sim); }
+  function render(r) {
+    estado = r;
+    var n = r.total || 0;
+    $('av-media').textContent = n ? '★ ' + Number(r.media).toFixed(1).replace('.', ',') + ' · ' + n + (n === 1 ? ' avaliação' : ' avaliações') : '';
+    $('av-lista').innerHTML = (r.lista || []).slice(0, 6).map(function (a) {
+      return '<li class="av-item"><div class="av-top"><b>' + esc(a.nome) + '</b><span class="av-e" aria-label="' + a.estrelas + ' de 5">' + est(a.estrelas) + '</span></div>' +
+        (a.texto ? '<p>' + esc(a.texto) + '</p>' : '') + '<span class="av-d">' + data(a.data) + '</span></li>';
     }).join('');
+    mostra($('av-vazio'), !n);
+    // formulário: só para quem pode avaliar
+    var aviso = $('av-aviso'), entrar = $('av-entrar');
+    mostra($('av-form'), !!r.podeAvaliar);
+    mostra(entrar, !r.logado);
+    if (!r.logado) { aviso.textContent = 'Entre na sua conta para avaliar.'; mostra(aviso, true); }
+    else if (!r.podeAvaliar) { aviso.textContent = 'Depois do seu primeiro horário aqui, você pode deixar sua avaliação.'; mostra(aviso, true); }
+    else mostra(aviso, false);
+    if (r.podeAvaliar && r.minha) {
+      $('av-form').querySelector('.field-label').textContent = 'Sua avaliação (editar substitui)';
+      if (!nota) { nota = r.minha.estrelas; estrelas(); }
+      if (!$('av-txt').value) $('av-txt').value = r.minha.texto || '';
+      $('av-enviar').textContent = 'Atualizar avaliação';
+    }
+    if (window.AEGO_AV_RESUMO) window.AEGO_AV_RESUMO(r);
   }
+  function carregar() { return window.DB.avaliacoes().then(render, function () { if (!estado) $('avaliacoes').classList.add('hidden'); }); }
   function estrelas() {
     var box = $('av-estrelas'); box.innerHTML = '';
     for (var i = 1; i <= 5; i++) (function (i) {
@@ -32,18 +44,27 @@
     })(i);
   }
   function msg(t) { var m = $('av-msg'); m.textContent = t; m.classList.remove('hidden'); }
+  var ERROS = { login: 'Entre na sua conta para avaliar.', 'sem-atendimento': 'Só quem já foi atendido aqui pode avaliar.', limite: 'Muitas tentativas. Espere um pouco e tente de novo.', rede: 'Sem conexão. Tente de novo.' };
   document.addEventListener('DOMContentLoaded', function () {
     if (!$('avaliacoes')) return;
-    estrelas(); render();
+    if (!window.DB || !window.DB.avaliacoes) { $('avaliacoes').classList.add('hidden'); return; }
+    mostra($('av-form'), false);
+    estrelas(); carregar();
+    $('av-entrar').addEventListener('click', function () { if (window.AEGO_CONTA) window.AEGO_CONTA.abrir('entrar'); });
+    window.addEventListener('aego:conta', carregar);
+    if (window.DB.aoMudar) window.DB.aoMudar(function () { carregar(); });
     $('av-form').addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var n = $('av-nome').value.trim(), t = $('av-txt').value.trim();
+      var t = $('av-txt').value.trim(), bt = $('av-enviar');
       if (!nota) return msg('Escolha de 1 a 5 estrelas.');
-      if (n.length < 2) return msg('Digite seu nome.');
-      var l = ler(); l.unshift({ n: n.slice(0, 40), e: nota, t: t.slice(0, 280), d: new Date().toISOString().slice(0, 10) });
-      try { localStorage.setItem(CH, JSON.stringify(l.slice(0, 20))); } catch (e) {}
-      nota = 0; $('av-nome').value = ''; $('av-txt').value = ''; estrelas(); render();
-      msg('Obrigado! Sua avaliação foi publicada.');
+      bt.disabled = true;
+      window.DB.avaliar(nota, t.slice(0, 500)).then(function (r) {
+        msg(r.oculta ? 'Avaliação atualizada.' : 'Obrigado! Sua avaliação foi publicada.');
+        return carregar();
+      }, function (e) {
+        msg(ERROS[e && e.code] || (e && e.message && e.message !== e.code ? e.message : 'Não foi possível enviar agora. Tente de novo.'));
+        if (e && (e.code === 'login' || e.code === 'sem-atendimento')) carregar();
+      }).then(function () { bt.disabled = false; });
     });
   });
 })();

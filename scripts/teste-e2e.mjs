@@ -218,6 +218,57 @@ secao('isolamento de contas de cliente');
   checa(sq.prepare('SELECT status FROM agendamentos WHERE id = ?').get(IDS.B.agCli).status === 'marcado', 'agendamento do cliente de B intacto');
 }
 
+/* ===================== 3b. avaliações reais ===================== */
+secao('avaliações: só cliente com conta e atendimento passado, isoladas por loja');
+{
+  const urlA = '/api/l/' + LOJAS.A.slug, urlB = '/api/l/' + LOJAS.B.slug, ontem = addDias(hoje(), -1);
+  const semConta = await visit.req('POST', urlA + '/avaliar', { estrelas: 5, texto: 'fake' });
+  checa(semConta.s === 401, 'avaliar sem conta: 401', semConta);
+  const cookieAemB = await cli.A.req('POST', urlB + '/avaliar', { estrelas: 1, texto: 'sabotagem' }, { 'X-Loja': LOJAS.B.slug });
+  checa(cookieAemB.s === 401, 'cookie de cliente de A avaliando B: 401', cookieAemB);
+  const semAtend = await cli.A.req('POST', urlA + '/avaliar', { estrelas: 5, texto: 'antes de ir' });
+  checa(semAtend.s === 403, 'sem atendimento passado (só um cancelado): 403', semAtend);
+  const futuroB = await cli.B.req('POST', urlB + '/avaliar', { estrelas: 5 });
+  checa(futuroB.s === 403, 'agendamento ainda no futuro não conta: 403', futuroB);
+  checa((await cli.A.req('GET', urlA + '/avaliacoes')).j.r.podeAvaliar === false, 'podeAvaliar falso antes do atendimento');
+  // A foi atendido ontem; B também
+  sq.prepare(`UPDATE agendamentos SET status = 'atendido', data = ? WHERE id = ?`).run(ontem, IDS.A.agCli);
+  sq.prepare(`UPDATE agendamentos SET data = ? WHERE id = ?`).run(ontem, IDS.B.agCli);
+  checa((await cli.A.req('GET', urlA + '/avaliacoes')).j.r.podeAvaliar === true, 'podeAvaliar verdadeiro depois do atendimento');
+  const ruim = await cli.A.req('POST', urlA + '/avaliar', { estrelas: 7 });
+  checa(ruim.s === 400, 'estrelas fora de 1-5: 400', ruim);
+  const av1 = await cli.A.req('POST', urlA + '/avaliar', { estrelas: 5, texto: 'Corte <b>top</b>' + 'x'.repeat(700) });
+  checa(av1.s === 200 && av1.j.r.minha.nome === 'Zé A.' && av1.j.r.minha.texto.length === 500 && !/[<>]/.test(av1.j.r.minha.texto), 'cliente de A avalia (nome curto, texto limpo e cortado)', av1);
+  const av2 = await cli.A.req('POST', urlA + '/avaliar', { estrelas: 4, texto: 'Mudei de ideia' });
+  checa(av2.s === 200 && av2.j.r.total === 1 && av2.j.r.media === 4, 'editar substitui (continua 1)', av2);
+  const avB = await cli.B.req('POST', urlB + '/avaliar', { estrelas: 2, texto: 'Avaliação de B' });
+  checa(avB.s === 200, 'cliente de B avalia B', avB);
+  const pubA = (await visit.req('GET', urlA + '/avaliacoes')).j.r, pubB = (await visit.req('GET', urlB + '/avaliacoes')).j.r;
+  checa(pubA.total === 1 && pubA.lista.length === 1 && pubA.lista[0].texto === 'Mudei de ideia' && pubA.minha === null && pubA.podeAvaliar === false, 'público de A: só a de A', pubA);
+  checa(pubB.total === 1 && pubB.lista.every((x) => x.texto === 'Avaliação de B'), 'avaliação de A não aparece em B', pubB);
+  checa(!('cliente_id' in pubA.lista[0]) && !('oculta' in pubA.lista[0]), 'público não expõe cliente_id nem oculta', pubA.lista[0]);
+  // painel
+  const pA = (await barb.A.painel('avaliacoes')).j.r, pB = (await barb.B.painel('avaliacoes')).j.r;
+  checa(pA.length === 1 && pA[0].texto === 'Mudei de ideia', 'painel A lista só as de A', pA);
+  const hackB = await barb.A.painel('ocultarAvaliacao', pB[0].id, true);
+  checa(hackB.s === 404, 'barbeiro A ocultando avaliação de B: 404', hackB);
+  checa((await visit.req('GET', urlB + '/avaliacoes')).j.r.total === 1, 'avaliação de B continua visível');
+  checa((await barb.A.painel('ocultarAvaliacao', pA[0].id, true)).s === 200, 'barbeiro A oculta a própria');
+  checa((await visit.req('GET', urlA + '/avaliacoes')).j.r.total === 0, 'oculta some do público');
+  await cli.A.req('POST', urlA + '/avaliar', { estrelas: 5, texto: 'Editando para reaparecer' });
+  checa((await visit.req('GET', urlA + '/avaliacoes')).j.r.total === 0 && (await cli.A.req('GET', urlA + '/avaliacoes')).j.r.minha.estrelas === 5, 'editar não desoculta');
+  checa((await barb.A.painel('ocultarAvaliacao', pA[0].id, false)).s === 200 && (await visit.req('GET', urlA + '/avaliacoes')).j.r.total === 1, 'mostrar de novo');
+  // excluir conta apaga as avaliações dela
+  const tmp = new Ator('cliTmp', '10.0.3.20', LOJAS.A.slug);
+  await tmp.req('POST', '/api/cliente/cadastro', { nome: 'Maria Souza Lima', email: 'maria@cliente.test', senha: 'senha1234' });
+  const ag = await tmp.req('POST', urlA + '/agendar', { nome: 'Maria', telefone: '71988887777', servicoId: 'corte', data: amanha, inicio: 1200 });
+  sq.prepare('UPDATE agendamentos SET data = ? WHERE id = ?').run(ontem, ag.j.r.id);
+  const avT = await tmp.req('POST', urlA + '/avaliar', { estrelas: 3 });
+  checa(avT.s === 200 && avT.j.r.minha.nome === 'Maria L.' && avT.j.r.total === 2, 'segunda cliente avalia (Maria L.)', avT);
+  const ex = await tmp.req('POST', '/api/cliente/excluir', { confirmar: true, senha: 'senha1234' });
+  checa(ex.s === 200 && (await visit.req('GET', urlA + '/avaliacoes')).j.r.total === 1, 'excluir a conta apaga a avaliação', ex);
+}
+
 /* ===================== 4. isolamento do painel ===================== */
 secao('isolamento do painel: barbeiro A tentando dados de B');
 {

@@ -17,6 +17,7 @@ import {
 } from './util.js';
 
 import { rotaCliente, clienteDaSessao } from './clientes.js';
+import { rotaAvaliacoes, PAINEL_AV } from './avaliacoes.js';
 import { cobrancaLigada, cobravel, garantirFaturas, lojaBloqueada, cobrancaDoPainel, deFatura } from './cobranca.js';
 import '../precos.js';   // tabela única de preços (window/globalThis.AEGO_PRECOS)
 export const PRECOS = globalThis.AEGO_PRECOS;
@@ -331,7 +332,8 @@ const PAINEL = {
     await env.DB.prepare('UPDATE produtos SET dados = ? WHERE loja_id = ? AND id = ?').bind(JSON.stringify(p), loja.id, String(id)).run();
     return addLanc(env, loja, 'cortes', { data: hoje(), hora: hhmm(minutoAgora()), categoria: 'produto', produtoId: String(id), qtd, forma: forma || '',
       descricao: p.nome + (qtd > 1 ? ' ×' + qtd : '') + ' · venda', valor: Math.round(p.preco * qtd * 100) / 100 }, true);
-  }
+  },
+  ...PAINEL_AV
 };
 async function atualizar(env, loja, id, patch) {
   const db = env.DB;
@@ -716,6 +718,7 @@ export async function onRequest(ctx) {
           return json({ ok: true, r: await faixasDoDia(env.DB, loja.id, d) });
         }
       }
+      if (fn === 'avaliacoes' || fn === 'avaliar') { const ra = await rotaAvaliacoes(env, request, loja, fn, metodo, lerJSON); if (ra) return ra; }
       if (fn === 'agendar' && metodo === 'POST') {
         const corpo = await lerJSON(request, 5000);
         const cliente = await clienteDaSessao(env, request, loja);   // cliente logado: o agendamento fica na conta dele

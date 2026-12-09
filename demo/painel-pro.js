@@ -284,6 +284,7 @@
   }
   var ROT = { fiel: 'Fiel', sumido: 'Sumido', novo: 'Novo', ativo: 'Ativo' };
   P.views.clientes = function () {
+    P.views.avaliacoes();
     DB.agendamentos().then(function (ags) {
       if (st.view !== 'clientes') return;
       var todos = clientes(ags), q = ($('cliBusca').value || '').toLowerCase().trim(), qd = U.soDigitos(q);
@@ -314,6 +315,29 @@
         }).join('');
     }).catch(P.falhaLeitura);
   };
+  /* avaliações: lista simples, o barbeiro oculta ou mostra (não apaga nem edita o texto do cliente) */
+  function estr(n) { var s = ''; for (var i = 1; i <= 5; i++) s += i <= n ? '★' : '☆'; return s; }
+  P.views.avaliacoes = function () {
+    if (!DB.avaliacoesPainel) return;
+    DB.avaliacoesPainel().then(function (l) {
+      if (st.view !== 'clientes') return;
+      var vis = l.filter(function (a) { return !a.oculta; });
+      var m = vis.length ? vis.reduce(function (s, a) { return s + a.estrelas; }, 0) / vis.length : 0;
+      $('avpResumo').textContent = vis.length ? '★ ' + m.toFixed(1).replace('.', ',') + ' · ' + vis.length + ' na página' : '';
+      if (!l.length) { $('avpLista').innerHTML = '<div class="empty"><strong>Nenhuma avaliação ainda</strong>Clientes com conta avaliam depois do horário.</div>'; return; }
+      $('avpLista').innerHTML = l.map(function (a) {
+        var d = String(a.data || '').split('-');
+        return '<div class="avp-i' + (a.oculta ? ' avp-off' : '') + '"><div class="avp-t"><b>' + esc(a.nome) + '</b> <span class="avp-e" aria-label="' + a.estrelas + ' de 5">' + estr(a.estrelas) + '</span>' +
+          '<small class="muted"> · ' + esc(d.length === 3 ? d[2] + '/' + d[1] : '') + (a.oculta ? ' · oculta' : '') + '</small>' + (a.texto ? '<p>' + esc(a.texto) + '</p>' : '') + '</div>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-av="' + esc(a.id) + '" data-oc="' + (a.oculta ? '0' : '1') + '">' + (a.oculta ? 'Mostrar' : 'Ocultar') + '</button></div>';
+      }).join('');
+    }).catch(P.falhaLeitura);
+  };
+  $('avpLista').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-av]'); if (!b) return;
+    b.disabled = true;
+    DB.ocultarAvaliacao(b.dataset.av, b.dataset.oc === '1').then(P.views.avaliacoes, function () { b.disabled = false; });
+  });
   function marcarFiltro() {
     $('cliFiltros').querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('is-on', c.dataset.f === filtroCli); });
     if (st.view === 'clientes') P.views.clientes();
