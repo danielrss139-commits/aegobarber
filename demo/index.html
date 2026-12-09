@@ -36,7 +36,6 @@
 <script src="agendar.js" defer></script>
 <script src="trilha.js" defer></script>
 <script src="avaliacoes.js" defer></script>
-<script src="saudacao.js" defer></script>
 <script src="produto3d.js" defer></script>
 <script src="loja-produtos.js" defer></script>
 <script src="push.js" defer></script>
@@ -48,14 +47,18 @@
 <div class="fundo" aria-hidden="true"><span class="fundo-luz"></span><span class="fundo-luz2"></span></div>
 
 <main id="fluxo" class="wrap">
-  <header class="hero">
-    <div class="capa rise" style="--i:0">
-      <img class="capa-img" src="img/capa.webp" alt="Barbeiro realizando acabamento em um corte" width="1536" height="1919" fetchpriority="high" decoding="async" loading="eager">
-      <p class="capa-frase" aria-live="polite">Cada corte<br>conta uma história.</p>
+  <header class="hero hz" id="topo">
+    <div class="hz-txt">
+      <p class="hz-eyebrow" data-loja="bairroCidade"></p>
+      <h1 class="hz-nome" data-loja="nome"></h1>
+      <p class="hz-slogan" data-loja="slogan"></p>
+      <div class="hz-bts">
+        <a class="hz-bt hz-bt1" href="#trilha" data-ir="trilha">Agendar horário</a>
+        <a class="hz-bt hz-bt2" href="#s1" data-ir="s1">Ver serviços</a>
+      </div>
+      <p class="hz-info hidden" id="trust"></p>
     </div>
-    <h1 class="hero-nome rise" style="--i:1" data-loja="nome"></h1>
-    <p class="hero-lede rise" style="--i:2" data-loja="slogan"></p>
-    <ul class="trust rise" style="--i:3" id="trust" aria-label="Sobre a barbearia"></ul>
+    <div class="hz-foto"><img class="hz-img" src="img/capa.webp" alt="" width="736" height="800" fetchpriority="high" decoding="async" loading="eager"></div>
   </header>
 
   <section class="works rise hidden" style="--i:4" id="works" aria-label="Trabalhos da casa">
@@ -139,7 +142,7 @@
     <button class="btn opt hidden" type="button" id="av-entrar">Entrar na sua conta</button>
   </section>
 
-  <footer class="foot gl" id="rodape"></footer>
+  <footer class="rp" id="rodape"></footer>
   <div class="bar-spacer bar-spacer-final"></div>
 </main>
 

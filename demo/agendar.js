@@ -37,27 +37,48 @@
       return cap(g.ini === g.fim ? D3[g.ini] : D3[g.ini] + ' a ' + D3[g.fim]) + ' · ' + U.horaCurta(g.f[0]) + ' às ' + U.horaCurta(g.f[1]);
     });
   }
+  function hm2(v) { if (typeof v === 'string') return v; v = v | 0; return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); }
+  // horário do rodapé: ['Seg–Sáb: 09:00–19:30', 'Dom: fechado' omitido]
+  function horasRodape(cfg) {
+    var D3 = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], grupos = [], ordem = [1, 2, 3, 4, 5, 6, 0];
+    if (!cfg || !cfg.horarios) return [];
+    ordem.forEach(function (k) {
+      var f = cfg.horarios[k]; if (!f) { grupos.push(null); return; }
+      var g = grupos[grupos.length - 1];
+      if (g && g.f[0] === f[0] && g.f[1] === f[1]) g.fim = k; else grupos.push({ ini: k, fim: k, f: f });
+    });
+    return grupos.filter(Boolean).map(function (g) {
+      return (g.ini === g.fim ? D3[g.ini] : D3[g.ini] + '–' + D3[g.fim]) + ': ' + hm2(g.f[0]) + '–' + hm2(g.f[1]);
+    });
+  }
+  // linha discreta do topo: nota real (≥1 avaliação) · endereço
   function renderTrust(cfg) {
     if (cfg) trustCfg = cfg;
     var li = [];
-    var av = LJ.avaliacao;   // só avaliações reais (avaliacoes.js); sem nenhuma, não mostra estrela
-    if (av && av.total >= 1) li.push('<li>' + ICO_EST + '<span><b>' + esc(String(av.media.toFixed(1)).replace('.', ',')) + '</b> · ' + esc(av.total) + (av.total === 1 ? ' avaliação' : ' avaliações') + '</span></li>');
-    if (LJ.bairroCidade) li.push('<li>' + ICO_PIN + '<span>' + esc(LJ.bairroCidade) + '</span></li>');
-    resumoHorario(cfg || LJ.config).slice(0, li.length >= 2 ? 1 : 2).forEach(function (h) { li.push('<li>' + ICO_REL + '<span>' + esc(h) + '</span></li>'); });
+    var av = LJ.avaliacao;   // só avaliações reais (avaliacoes.js); sem nenhuma, não mostra nota
+    if (av && av.total >= 1) li.push('<span>★ ' + esc(String(av.media.toFixed(1)).replace('.', ',')) + ' · ' + esc(av.total) + (av.total === 1 ? ' avaliação' : ' avaliações') + '</span>');
+    if (LJ.endereco) li.push('<span>' + esc(LJ.endereco) + '</span>');
     $('trust').innerHTML = li.join('');
     $('trust').classList.toggle('hidden', !li.length);
   }
   function renderRodape(cfg) {
-    var linhas = ['<span class="foot-nome">' + esc(LJ.nome) + '</span>'];
-    if (LJ.endereco) linhas.push('<span>' + esc(LJ.endereco) + '</span>');
-    resumoHorario(cfg || LJ.config).forEach(function (h) { linhas.push('<span>' + esc(h) + '</span>'); });
-    var bt = '';
-    if (ZAP) bt += '<a class="btn btn-ghost btn-sm" href="https://wa.me/' + esc(ZAP) + '" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wa" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.8 14.13c-.25.69-1.44 1.32-1.98 1.36-.53.05-1.03.24-3.47-.72-2.93-1.16-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.25.59.84 2.03.91 2.18.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.45.29.15.46.12.63-.07.17-.19.73-.85.92-1.15.19-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.12.07.69-.18 1.39Z"/></svg>WhatsApp</a>';
-    if (INSTA) bt += '<a class="btn btn-ghost btn-sm" href="' + esc(INSTA) + '" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#75dafe"/><stop offset=".35" stop-color="#1e7efa"/><stop offset=".6" stop-color="#D62976"/><stop offset=".85" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect class="ig" x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle class="ig" cx="12" cy="12" r="4.3"/><circle class="igd" cx="17.4" cy="6.6" r="1.3"/></svg>Instagram</a>';
-    if (MAPS) bt += '<a class="btn btn-ghost btn-sm" href="' + esc(MAPS) + '" target="_blank" rel="noopener noreferrer">Como chegar</a>';
-    if (LJ.email) linhas.push('<a href="mailto:' + esc(LJ.email) + '">' + esc(LJ.email) + '</a>');
-    $('rodape').innerHTML = '<div class="foot-txt">' + linhas.join('') + '</div>' + (bt ? '<div class="foot-bt">' + bt + '</div>' : '');
+    var col = [];
+    if (LJ.endereco) col.push('<div class="rp-bl"><h3>Endereço</h3><p>' + esc(LJ.endereco) + (LJ.bairroCidade ? '<br>' + esc(LJ.bairroCidade) : '') + '</p>' +
+      '<a href="https://www.google.com/maps/search/?api=1&amp;query=' + esc(encodeURIComponent(LJ.endereco + (LJ.bairroCidade ? ', ' + LJ.bairroCidade : ''))) + '" target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a></div>');
+    var hs = horasRodape(cfg || LJ.config || st.cfg);
+    if (hs.length) col.push('<div class="rp-bl"><h3>Horário de funcionamento</h3><p>' + hs.map(esc).join('<br>') + '</p></div>');
+    var ct = [];
+    if (ZAP) ct.push('<a href="https://wa.me/' + esc(ZAP) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>');
+    if (INSTA) ct.push('<a href="' + esc(INSTA) + '" target="_blank" rel="noopener noreferrer">Instagram @' + esc(LJ.instagram) + '</a>');
+    if (LJ.email) ct.push('<a href="mailto:' + esc(LJ.email) + '">' + esc(LJ.email) + '</a>');
+    if (ct.length) col.push('<div class="rp-bl"><h3>Contato</h3><p>' + ct.join('<br>') + '</p></div>');
+    $('rodape').innerHTML = '<div class="rp-in">' + (LJ.nome ? '<p class="rp-nome">' + esc(LJ.nome) + '</p>' : '') +
+      (col.length ? '<div class="rp-grid">' + col.join('') + '</div>' : '') + '<p class="rp-cred">Desenvolvido por AEGO</p></div>';
   }
+  // botões do topo: rolagem suave até o fluxo / serviços
+  document.querySelectorAll('.hz-bt[data-ir]').forEach(function (a) {
+    a.addEventListener('click', function (e) { var alvo = $(a.getAttribute('data-ir')); if (!alvo) return; e.preventDefault(); alvo.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' }); });
+  });
   renderTrust(); renderRodape();
   window.AEGO_AV_RESUMO = function (r) { LJ.avaliacao = r && r.total >= 1 ? { media: Number(r.media) || 0, total: r.total | 0 } : null; renderTrust(trustCfg || undefined); };
   // foto final: entra uma vez quando aparece (sem recalcular a cada quadro de rolagem)
