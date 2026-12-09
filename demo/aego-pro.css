@@ -1387,3 +1387,5 @@ html[data-theme="dark"] .rp-nome, html[data-theme="dark"] .rp-bl h3, html[data-t
 .hz-img { aspect-ratio: 736 / 630 !important; }
 @media (min-width: 560px) { .hz-foto { margin: 22px auto 0 !important; } }
 @media (min-width: 1024px) { .pg-cliente #fluxo > .hero.hz { background: none !important; } .pg-cliente .hz-foto { margin: 24px 44px 44px !important; max-width: none; } }
+/* v47: foto completa, sem corte */
+.hz-img { aspect-ratio: 736 / 920 !important; object-fit: contain !important; }
