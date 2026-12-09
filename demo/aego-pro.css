@@ -1380,3 +1380,10 @@ html:not([data-theme="dark"]) .pg-cliente .chip.is-on, html:not([data-theme="dar
 @media (min-width: 600px) { .rp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 html[data-theme="dark"] .pg-cliente .rp { border-top-color: rgba(255,255,255,.12); color: var(--muted); }
 html[data-theme="dark"] .rp-nome, html[data-theme="dark"] .rp-bl h3, html[data-theme="dark"] .rp-bl a { color: #e8ecf0; }
+/* v46: foto escura em cartão, sem fade, um botão só */
+.pg-cliente .hero.hz { background: none !important; }
+.hz-txt { padding-top: calc(70px + var(--safe-t)); }
+.hz-foto { margin: 22px var(--pad) 0 !important; max-width: 560px; border-radius: 18px; overflow: hidden; -webkit-mask-image: none !important; mask-image: none !important; }
+.hz-img { aspect-ratio: 736 / 630 !important; }
+@media (min-width: 560px) { .hz-foto { margin: 22px auto 0 !important; } }
+@media (min-width: 1024px) { .pg-cliente #fluxo > .hero.hz { background: none !important; } .pg-cliente .hz-foto { margin: 24px 44px 44px !important; max-width: none; } }
