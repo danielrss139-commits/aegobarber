@@ -756,21 +756,29 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
     DB.restaurarExemplo().then(function () { toast('Dados da demonstração restaurados'); renderTudo(true); });
   });
 
-  /* ---------- notificações ---------- */
+  /* ---------- notificações ----------
+     Com o painel aberto: aviso na tela + som (abaixo). Com o app fechado: Web Push (push.js + server/push.js),
+     ligado só quando o barbeiro toca em "Ativar notificações". */
   function suporte() { return 'Notification' in window; }
-  function renderNotif() {
-    var p = suporte() ? Notification.permission : 'indisponivel';
-    $('notifSt').textContent = p === 'granted' ? 'Ativadas. Você recebe um aviso a cada horário novo.'
-      : p === 'denied' ? 'Bloqueadas no navegador. Libere nas configurações do site.'
-      : p === 'indisponivel' ? 'Este navegador não mostra notificações. No iPhone, adicione o painel à Tela de Início primeiro.'
-      : 'Receba um aviso no celular quando um cliente marcar.';
-    $('notifBtn').classList.toggle('hidden', p === 'granted' || p === 'indisponivel');
+  var PUSH = window.AEGO_PUSH;
+  function renderNotif(aviso) {
+    var p = PUSH ? PUSH.estado() : (suporte() ? (Notification.permission === 'granted' ? 'ativo' : Notification.permission === 'denied' ? 'negado' : 'pendente') : 'indisponivel');
+    $('notifSt').textContent = aviso || (p === 'ativo' ? 'Ativadas. Você recebe um aviso a cada horário novo, mesmo com o app fechado.'
+      : p === 'negado' ? 'Bloqueadas no navegador. Libere nas configurações do site.'
+      : p === 'instalar' || p === 'indisponivel' ? 'Este navegador não mostra notificações. No iPhone, adicione o painel à Tela de Início primeiro (Compartilhar > Adicionar à Tela de Início).'
+      : 'Receba um aviso no celular quando um cliente marcar.');
+    $('notifBtn').classList.toggle('hidden', p === 'ativo' || p === 'indisponivel' || p === 'instalar');
   }
   $('notifBtn').addEventListener('click', function () {
     if (!suporte()) return renderNotif();
     prepararAudio();
-    Promise.resolve(Notification.requestPermission()).then(function () {
-      renderNotif(); if (Notification.permission === 'granted') toast('Notificações ativadas');
+    var bt = $('notifBtn'); if (bt.disabled) return; bt.disabled = true;
+    var pedido = PUSH ? PUSH.ativar('barbeiro') : Promise.resolve(Notification.requestPermission()).then(function (x) { return { ok: x === 'granted' }; });
+    pedido.then(function (r) {
+      bt.disabled = false;
+      if (r.ok) { renderNotif(); toast('Notificações ativadas'); }
+      else if (r.motivo === 'erro') renderNotif('Não deu para ativar agora. Tente de novo em instantes.');
+      else renderNotif();
     });
   });
   $('testeBtn').addEventListener('click', function () {
@@ -859,7 +867,7 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
       mostrarLogin();
       return;
     }
-    if (info.barbeiro === true) { liberar(); return; }
+    if (info.barbeiro === true) { liberar(); if (PUSH) PUSH.sincronizar('barbeiro'); return; }
     if (st.autorizado) limparTela();
     mostrarLogin();
     if (info.barbeiro === false) {   // logado, mas não é o barbeiro: fora

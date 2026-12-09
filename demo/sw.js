@@ -3,9 +3,9 @@
    SÓ guarda os arquivos do próprio site listados em SHELL. Nunca intercepta
    nem guarda Firestore, Auth, SDK do Firebase (gstatic) ou qualquer outro domínio.
    Ao mudar arquivos do site, aumente o número em CACHE para os celulares pegarem a versão nova. */
-var CACHE = 'bt-shell-v43';
+var CACHE = 'bt-shell-v44';
 var SHELL = [
-  './', 'index.html', 'agendar.html', 'painel.html', 'conta.html', 'conta.js', 'contas.js', 'contas.css', 'style.css', 'manifest.json', 'manifest-cliente.json', 'db-api.js', 'extras.js',
+  './', 'index.html', 'agendar.html', 'painel.html', 'conta.html', 'conta.js', 'contas.js', 'contas.css', 'style.css', 'manifest.json', 'manifest-cliente.json', 'db-api.js', 'extras.js', 'push.js', 'img/aego-escudo.png',
   'aego-pro.css', 'contas.css', 'contas.js', 'icones.js', 'produto3d.js', 'painel-pro.js', 'loja-produtos.js',
   'loja.config.js', 'boot.js', 'comum.js', 'db-firebase.js', 'db-demo.js', 'firebase-config.js', 'agendar.js', 'trilha.js', 'avaliacoes.js', 'saudacao.js', 'painel.js',
   'fonts/hanken-grotesk.woff2',
@@ -43,14 +43,27 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-// toque na notificação: foca o painel aberto ou abre um novo (só URLs do próprio site)
+// Web Push: o servidor manda { title, body, url, tag } cifrado (server/push.js)
+self.addEventListener('push', function (e) {
+  var m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (er) { m = { body: e.data ? e.data.text() : '' }; }
+  var titulo = String(m.title || 'AEGO Barber').slice(0, 80);
+  e.waitUntil(self.registration.showNotification(titulo, {
+    body: String(m.body || '').slice(0, 240), icon: 'icons/icon-192.png?v=44', badge: 'icons/icon-192.png?v=44',
+    tag: m.tag ? String(m.tag).slice(0, 64) : undefined, renotify: !!m.tag, data: { url: m.url || '' }
+  }));
+});
+
+// toque na notificação: foca a página certa (painel ou horário/conta) ou abre uma nova (só URLs do próprio site)
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var alvo = new URL((e.notification.data && e.notification.data.url) || 'painel.html', self.registration.scope);
-  if (alvo.origin !== self.location.origin) alvo = new URL('painel.html', self.registration.scope);
+  var alvo;
+  try { alvo = new URL((e.notification.data && e.notification.data.url) || 'painel.html', self.registration.scope); } catch (er) { alvo = null; }
+  if (!alvo || alvo.origin !== self.location.origin) alvo = new URL('./', self.registration.scope);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (lista) {
     for (var i = 0; i < lista.length; i++) {
-      if (lista[i].url.indexOf('painel.html') >= 0 && 'focus' in lista[i]) return lista[i].focus();
+      var u = new URL(lista[i].url);
+      if (u.origin === alvo.origin && u.pathname === alvo.pathname && 'focus' in lista[i]) return lista[i].focus();
     }
     return self.clients.openWindow ? self.clients.openWindow(alvo.href) : null;
   }));

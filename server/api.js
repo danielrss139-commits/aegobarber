@@ -8,7 +8,8 @@
      POST /api/painel/<funcao>  { args: [...] }   sessão de loja; a loja vem SEMPRE da sessão
      POST /api/dono/<funcao>    { ... }           sessão do dono (Daniel)
      POST /api/painel/cobranca                     mensalidade por Pix (responde mesmo com a loja bloqueada)
-     /api/cliente/...                                contas de cliente (server/clientes.js)
+     /api/cliente/...                                contas de cliente (server/clientes.js), inclusive /api/cliente/push
+     POST /api/painel/pushInscrever|pushRemover     notificações do barbeiro (Web Push, server/push.js)
    Toda consulta a dados filtra por loja_id. Nenhum segredo vai para o navegador. */
 import {
   json, erro, ErroApi, ipDe, lerCookie, cookieSessao, COOKIE, SESSAO_DIAS, hashSenha, iguais, sha256, aleatorio, hex,
@@ -19,6 +20,7 @@ import {
 import { rotaCliente, clienteDaSessao } from './clientes.js';
 import { rotaAvaliacoes, PAINEL_AV } from './avaliacoes.js';
 import { cobrancaLigada, cobravel, garantirFaturas, lojaBloqueada, cobrancaDoPainel, deFatura } from './cobranca.js';
+import { salvarInscricao, removerInscricao, avisarBarbeiro, pushLigado } from './push.js';
 import '../precos.js';   // tabela única de preços (window/globalThis.AEGO_PRECOS)
 export const PRECOS = globalThis.AEGO_PRECOS;
 const PERIODOS = ['semanal', 'quinzenal', 'mensal', 'anual'];
@@ -253,6 +255,13 @@ async function entrar(env, request, corpo) {
 
 /* ===================== painel da loja ===================== */
 const PAINEL = {
+  // Web Push do barbeiro: a loja vem da sessão (nunca do corpo)
+  async pushInscrever(env, loja, [sub]) {
+    if (!pushLigado(env)) throw new ErroApi('push-off', 404);
+    if (!(await salvarInscricao(env.DB, loja.id, { barbeiro: true }, sub))) throw new ApiInvalido('inscricao');
+    return true;
+  },
+  async pushRemover(env, loja, [endpoint]) { await removerInscricao(env.DB, loja.id, endpoint); return true; },
   async agendamentos(env, loja, [data]) {
     const q = data && dataOk(data)
       ? env.DB.prepare('SELECT * FROM agendamentos WHERE loja_id = ? AND data = ? ORDER BY data, inicio, criado_em').bind(loja.id, data)
@@ -351,10 +360,12 @@ async function atualizar(env, loja, id, patch) {
   if (patch.status != null) { if (!['marcado', 'atendido', 'faltou', 'cancelado'].includes(patch.status)) throw new ApiInvalido(); n.status = patch.status; }
   n.fim = n.inicio + n.duracao;
   if (n.fim > 1440) throw new ApiInvalido();
+  const remarcou = n.data !== v.data || n.inicio !== v.inicio;   // horário novo: o lembrete de 30 min vale de novo
   const r = await db.prepare(
-    `UPDATE agendamentos SET nome=?3, telefone=?4, servico_id=?5, servico_nome=?6, preco=?7, duracao=?8, data=?9, inicio=?10, fim=?11, status=?12, atualizado_em=?13
+    `UPDATE agendamentos SET nome=?3, telefone=?4, servico_id=?5, servico_nome=?6, preco=?7, duracao=?8, data=?9, inicio=?10, fim=?11, status=?12, atualizado_em=?13,
+       lembrete_enviado = CASE WHEN ?15 = 1 THEN NULL ELSE lembrete_enviado END
      WHERE loja_id=?1 AND id=?2 AND (?14 = 0 OR NOT EXISTS (SELECT 1 FROM agendamentos o WHERE o.loja_id=?1 AND o.id<>?2 AND o.data=?9 AND o.status NOT IN ('faltou','cancelado') AND o.inicio < ?11 AND o.fim > ?10))`)
-    .bind(loja.id, v.id, n.nome, n.telefone, n.servico_id, n.servico_nome, n.preco, n.duracao, n.data, n.inicio, n.fim, n.status, Date.now(), ocupa(n.status) ? 1 : 0).run();
+    .bind(loja.id, v.id, n.nome, n.telefone, n.servico_id, n.servico_nome, n.preco, n.duracao, n.data, n.inicio, n.fim, n.status, Date.now(), ocupa(n.status) ? 1 : 0, remarcou ? 1 : 0).run();
   if (!r.meta || r.meta.changes !== 1) throw new ErroApi('ocupado', 409);
   await tocar(db, loja.id);
   return deAg(n);
@@ -723,6 +734,9 @@ export async function onRequest(ctx) {
         const corpo = await lerJSON(request, 5000);
         const cliente = await clienteDaSessao(env, request, loja);   // cliente logado: o agendamento fica na conta dele
         const ag = await criarAgendamento(env, loja, corpo, { ip: ipDe(request), cliente });
+        // avisa o celular do barbeiro na hora (Web Push), sem atrasar a resposta
+        const aviso = avisarBarbeiro(env, loja, ag).catch((e) => console.warn('[push] barbeiro', e && e.message));
+        if (ctx.waitUntil) ctx.waitUntil(aviso); else await aviso;
         // devolve só o necessário para a tela de sucesso
         return json({ ok: true, r: ag });
       }

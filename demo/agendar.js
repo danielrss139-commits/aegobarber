@@ -625,6 +625,12 @@
     $('sucesso').classList.remove('suc-anim'); void $('sucesso').offsetWidth; $('sucesso').classList.add('suc-anim');
     window.scrollTo(0, 0);
     $('outro').addEventListener('click', reiniciar);
+    // lembrete 30 min antes (Web Push): só pede permissão no toque
+    if (window.AEGO_PUSH) {
+      var circs = $('sucesso').querySelector('.suc-circs');
+      window.AEGO_PUSH.botao($('sucesso').querySelector('.suc-acoes'), { papel: 'cliente', id: 'sucNotif', depoisDe: circs,
+        extra: { agendamentoId: ag.id, telefone: String(ag.telefone || ag.whatsapp || $('zap').value || '').replace(/\D/g, ''), hora: U.hhmm(ag.inicio) } });
+    }
     $('suc-ics').addEventListener('click', function () {
       var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AEGO//Barber//PT', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@aego', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
         'DTSTART:' + dt(ag.inicio), 'DTEND:' + dt(ag.fim), 'SUMMARY:' + titulo, 'LOCATION:' + local, 'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:' + titulo, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');

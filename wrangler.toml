@@ -14,3 +14,8 @@ migrations_dir = "migrations"
 PIX_CHAVE = "danielrss139@gmail.com"
 PIX_NOME = "DANIEL RICKY S SOARES"
 PIX_CIDADE = "SALVADOR"
+
+# Web Push (notificações). A chave pública vai para o navegador; a privada é segredo:
+#   npx wrangler pages secret put VAPID_PRIVATE_KEY --project-name aegobarber
+VAPID_PUBLIC = "BEfDBxXR1T6OcsYFuXABiauU8OjAFJKp5iowHIDnZhjMeYmX94tEYSig3YUwU8a9WdSYIXm79D_dQDFar9Y9K9o"
+VAPID_SUBJECT = "mailto:danielrss139@gmail.com"

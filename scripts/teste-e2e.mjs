@@ -39,6 +39,20 @@ globalThis.HTMLRewriter = class { on() { return this; } transform(r) { return r;
 const ASSETS = { fetch: async (req) => new Response('<!doctype html><title>app</title>' + new URL(req.url).pathname, { headers: { 'Content-Type': 'text/html' } }) };
 const PIX = { PIX_CHAVE: 'danielrss139@gmail.com', PIX_NOME: 'DANIEL RICKY S SOARES', PIX_CIDADE: 'SALVADOR' };
 const env = { DB, ASSETS, ...PIX };
+/* ---------- Web Push: chaves VAPID de teste e serviço de push falso (fcm.googleapis.com) ---------- */
+{ const par = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+  const j = await crypto.subtle.exportKey('jwk', par.privateKey), pub = new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey));
+  env.VAPID_PUBLIC = Buffer.from(pub).toString('base64url'); env.VAPID_PRIVATE_KEY = j.d; }
+const ENVIOS = [], RESPOSTA_PUSH = {};   // endpoint -> status forçado (ex.: 410)
+const fetchReal = globalThis.fetch;
+globalThis.fetch = async (url, op) => {
+  const u = String(url && url.url || url);
+  if (u.startsWith('https://fcm.googleapis.com/')) {
+    ENVIOS.push({ endpoint: u, corpo: new Uint8Array(op.body), headers: op.headers });
+    return new Response(null, { status: RESPOSTA_PUSH[u] || 201 });
+  }
+  return fetchReal(url, op);
+};
 
 const { onRequest } = await import(join(RAIZ, 'server/api.js'));
 const pagina = (await import(join(RAIZ, 'server/loja-pagina.js'))).onRequest;
@@ -216,6 +230,135 @@ secao('isolamento de contas de cliente');
   const canc = await a.req('POST', '/api/cliente/agendamentos/' + IDS.A.agCli + '/cancelar', {});
   checa(canc.s === 200 && canc.j.r.status === 'cancelado', 'cliente de A cancela o próprio', canc);
   checa(sq.prepare('SELECT status FROM agendamentos WHERE id = ?').get(IDS.B.agCli).status === 'marcado', 'agendamento do cliente de B intacto');
+}
+
+/* ===================== 3a. notificações (Web Push) ===================== */
+secao('notificações: inscrição só na própria loja/sessão, aviso ao barbeiro, lembrete de 30 min');
+{
+  const P = await import(join(RAIZ, 'server/push.js'));
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  async function hmac(k, d) { const c = await crypto.subtle.importKey('raw', k, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return new Uint8Array(await crypto.subtle.sign('HMAC', c, d)); }
+  async function hkdf(sl, ikm, info, n) { const prk = await hmac(sl, ikm); const i = new Uint8Array(info.length + 1); i.set(info); i[info.length] = 1; return (await hmac(prk, i)).slice(0, n); }
+  const junta = (...p) => { const r = new Uint8Array(p.reduce((t, x) => t + x.length, 0)); let o = 0; for (const x of p) { r.set(x, o); o += x.length; } return r; };
+  const SUBS = {};
+  async function novaSub(nome) {
+    const k = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    const pub = new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey)), auth = crypto.getRandomValues(new Uint8Array(16));
+    const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/' + nome, keys: { p256dh: P.b64u(pub), auth: P.b64u(auth) } };
+    SUBS[sub.endpoint] = { priv: k.privateKey, pub, auth };
+    return sub;
+  }
+  async function abrir(envio) {   // decifra como o navegador
+    const c = envio.corpo, sal = c.slice(0, 16), n = c[20], as = c.slice(21, 21 + n), cif = c.slice(21 + n), k = SUBS[envio.endpoint];
+    const ak = await crypto.subtle.importKey('raw', as, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: ak }, k.priv, 256));
+    const ikm = await hkdf(k.auth, ecdh, junta(enc.encode('WebPush: info\0'), k.pub, as), 32);
+    const cek = await hkdf(sal, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16), nonce = await hkdf(sal, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+    const claro = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: nonce }, await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['decrypt']), cif));
+    return JSON.parse(dec.decode(claro.slice(0, claro.lastIndexOf(2))));
+  }
+  const conta = (w, ...a) => sq.prepare('SELECT COUNT(*) n FROM push_inscricoes WHERE ' + w).get(...a).n;
+  const idLoja = (k) => sq.prepare('SELECT id FROM lojas WHERE slug = ?').get(LOJAS[k].slug).id;
+  const LA = idLoja('A'), LB = idLoja('B');
+
+  // barbeiro
+  const sBA = await novaSub('barbA'), sBB = await novaSub('barbB');
+  checa((await barb.A.painel('pushInscrever', sBA)).s === 200 && conta('loja_id = ? AND barbeiro = 1 AND endpoint = ?', LA, sBA.endpoint) === 1, 'barbeiro A inscreve o aparelho na loja A');
+  checa((await barb.B.painel('pushInscrever', sBB)).s === 200 && conta('loja_id = ? AND barbeiro = 1', LB) === 1, 'barbeiro B inscreve na loja B');
+  const cruz = await barb.A.req('POST', '/api/painel/pushInscrever', { args: [await novaSub('barbAemB')] }, { 'X-Loja': LOJAS.B.slug });
+  checa(cruz.s === 403 && conta('endpoint LIKE ?', '%barbAemB') === 0, 'barbeiro A não inscreve aparelho na loja B', cruz);
+  const semSessao = await new Ator('anon', '10.0.4.1', LOJAS.A.slug).painel('pushInscrever', await novaSub('anonBarb'));
+  checa(semSessao.s === 401 && conta('endpoint LIKE ?', '%anonBarb') === 0, 'sem login de barbeiro: 401', semSessao);
+  const cliComoBarb = new Ator('cb', '10.0.4.2', LOJAS.A.slug); cliComoBarb.jar.aego_s = cli.A.jar.aego_c;
+  checa((await cliComoBarb.painel('pushInscrever', await novaSub('cliBarb'))).s === 401, 'cookie de cliente não inscreve como barbeiro');
+  const mal = await barb.A.painel('pushInscrever', { endpoint: 'https://evil.example.com/x', keys: sBA.keys });
+  checa(mal.s === 400, 'endpoint fora dos serviços de push: 400', mal);
+  checa((await barb.A.painel('pushInscrever', sBA)).s === 200 && conta('endpoint = ?', sBA.endpoint) === 1, 'reinscrever o mesmo aparelho não duplica');
+
+  // cliente logado
+  const sCB = await novaSub('cliB'), sCA = await novaSub('cliA');
+  const cB = await cli.B.req('POST', '/api/cliente/push', { sub: sCB });
+  const idCliB = sq.prepare(`SELECT cliente_id FROM agendamentos WHERE id = ?`).get(IDS.B.agCli).cliente_id;
+  checa(cB.s === 200 && cB.j.r.conta === true && conta('loja_id = ? AND cliente_id = ? AND endpoint = ?', LB, idCliB, sCB.endpoint) === 1, 'cliente de B inscreve a conta dele em B', cB);
+  const cA = await cli.A.req('POST', '/api/cliente/push', { sub: sCA });
+  const idCliA = sq.prepare(`SELECT id FROM clientes WHERE loja_id = ? AND email = 'ze@cliente.test'`).get(LA).id;
+  checa(cA.s === 200 && conta('loja_id = ? AND cliente_id = ?', LA, idCliA) === 1, 'cliente de A inscreve a conta dele em A');
+  const aEmB = await cli.A.req('POST', '/api/cliente/push', { sub: await novaSub('cliAemB') }, { 'X-Loja': LOJAS.B.slug });
+  checa(aEmB.s === 403 && conta('endpoint LIKE ?', '%cliAemB') === 0, 'cookie de cliente de A não inscreve nada em B', aEmB);
+
+  // cliente sem conta: só o próprio horário (id + WhatsApp)
+  const anon = new Ator('anonCli', '10.0.4.3', LOJAS.A.slug);
+  let agAnon = null;
+  for (let t = 540; t <= 1140 && !agAnon; t += 30) {
+    const r = await anon.req('POST', '/api/l/' + LOJAS.A.slug + '/agendar', { nome: 'Lia Sem Conta', telefone: '71988887777', servicoId: 'corte', data: amanha, inicio: t });
+    if (r.s === 200) agAnon = r.j.r;
+  }
+  checa(!!agAnon, 'cliente sem conta agenda em A');
+  const envBarb = ENVIOS.filter((e) => e.endpoint === sBA.endpoint);
+  checa(envBarb.length === 1 && ENVIOS.every((e) => e.endpoint !== sBB.endpoint), 'novo horário em A avisa só o barbeiro de A', ENVIOS.map((e) => e.endpoint));
+  const msgB = await abrir(envBarb[0]);
+  checa(msgB.title === 'Novo horário' && msgB.body.includes('Lia Sem Conta') && msgB.url === '/b/' + LOJAS.A.slug + '/painel.html', 'aviso do barbeiro decifrado', msgB);
+  checa(/^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=/.test(envBarb[0].headers.Authorization) && envBarb[0].headers['Content-Encoding'] === 'aes128gcm', 'cabeçalhos VAPID + aes128gcm');
+  const nEnv = ENVIOS.length;
+  await barb.A.painel('criarAgendamento', { nome: 'Do Balcão', telefone: '', servicoId: 'barba', data: addDias(hoje(), 3), inicio: 600 });
+  checa(ENVIOS.length === nEnv, 'horário lançado pelo próprio barbeiro não gera aviso');
+  const sAnon = await novaSub('anon');
+  const errTel = await anon.req('POST', '/api/cliente/push', { sub: sAnon, agendamentoId: agAnon.id, telefone: '71900000000' });
+  checa(errTel.s === 403, 'sem conta: WhatsApp errado recusado', errTel);
+  const outraLoja = await anon.req('POST', '/api/cliente/push', { sub: sAnon, agendamentoId: agAnon.id, telefone: '71988887777' }, { 'X-Loja': LOJAS.B.slug });
+  checa(outraLoja.s === 403, 'sem conta: id de A usado em B recusado', outraLoja);
+  const deConta = await anon.req('POST', '/api/cliente/push', { sub: sAnon, agendamentoId: IDS.B.agCli, telefone: '71991234002' }, { 'X-Loja': LOJAS.B.slug });
+  checa(deConta.s === 403, 'sem conta: horário que é de uma conta recusado', deConta);
+  const okAnon = await anon.req('POST', '/api/cliente/push', { sub: sAnon, agendamentoId: agAnon.id, telefone: '(71) 98888-7777' });
+  checa(okAnon.s === 200 && okAnon.j.r.conta === false && conta('loja_id = ? AND agendamento_id = ? AND cliente_id IS NULL', LA, agAnon.id) === 1, 'sem conta: inscreve só aquele horário', okAnon);
+
+  // lembrete: só os horários certos
+  const agora = Date.now();
+  const alvo = (min) => { const m = Math.floor((agora - 180 * 60000) / 60000) + min; return { data: new Date(m * 60000).toISOString().slice(0, 10), inicio: ((m % 1440) + 1440) % 1440 }; };
+  const ins = (lojaId, id, quando, extra = {}) => sq.prepare(`INSERT INTO agendamentos (loja_id, id, nome, telefone, duracao, data, inicio, fim, status, criado_em, cliente_id, lembrete_enviado)
+    VALUES (?, ?, 'Teste', '71900000000', 30, ?, ?, ?, ?, ?, ?, ?)`).run(lojaId, id, quando.data, quando.inicio, quando.inicio + 30, extra.status || 'marcado', agora, extra.cli || null, extra.lembrado || null);
+  const t30 = alvo(30);
+  ins(LB, 'lm-cliB', t30, { cli: idCliB });                       // conta de B inscrita -> SIM
+  sq.prepare('UPDATE agendamentos SET data = ?, inicio = ?, fim = ? WHERE loja_id = ? AND id = ?').run(t30.data, t30.inicio, t30.inicio + 30, LA, agAnon.id);   // sem conta inscrito -> SIM
+  ins(LA, 'lm-cancel', t30, { cli: idCliA, status: 'cancelado' }); // cancelado -> não
+  ins(LA, 'lm-faltou', t30, { cli: idCliA, status: 'faltou' });    // faltou -> não
+  ins(LA, 'lm-cedo', alvo(50), { cli: idCliA });                   // 50 min -> não (ainda)
+  ins(LA, 'lm-tarde', alvo(15), { cli: idCliA });                  // 15 min -> não (passou a janela)
+  ins(LA, 'lm-semsub', t30, {});                                   // ninguém inscrito -> não
+  ins(LA, 'lm-ja', t30, { cli: idCliA, lembrado: agora - 60000 }); // já avisado -> não
+  ins(LB, 'lm-cruz', t30, { cli: idCliA });                        // id de cliente de A num horário de B -> não
+  ins(LA, 'lm-limite', alvo(25), { cli: idCliA });                 // borda: 25 min -> SIM
+  const pend = (await P.lembretesPendentes(DB, agora)).map((r) => r.id).sort();
+  const esperado = ['lm-cliB', 'lm-limite', agAnon.id].sort();
+  checa(JSON.stringify(pend) === JSON.stringify(esperado), 'consulta do lembrete pega só os horários certos', { pend, esperado });
+  RESPOSTA_PUSH[sAnon.endpoint] = 410;                             // aparelho que saiu: some da tabela
+  const n0 = ENVIOS.length;
+  const r1 = await P.enviarLembretes(env, agora);
+  const novos = ENVIOS.slice(n0);
+  checa(r1.pendentes === 3 && r1.enviados === 2 && novos.length === 3, 'cron envia 3 lembretes (1 recusado com 410)', { r1, n: novos.length });
+  const mB = await abrir(novos.find((e) => e.endpoint === sCB.endpoint));
+  const hh = String(Math.floor(t30.inicio / 60)).padStart(2, '0') + ':' + String(t30.inicio % 60).padStart(2, '0');
+  checa(mB.title === LOJAS.B.nome && mB.body === 'Seu horário na ' + LOJAS.B.nome + ' é às ' + hh && mB.url === '/b/' + LOJAS.B.slug + '/conta.html', 'texto do lembrete (cliente de B)', mB);
+  checa(novos.every((e) => e.endpoint !== sBA.endpoint && e.endpoint !== sBB.endpoint), 'lembrete não vai para aparelhos de barbeiro');
+  checa(conta('endpoint = ?', sAnon.endpoint) === 0, 'inscrição 410 apagada');
+  checa(sq.prepare(`SELECT COUNT(*) n FROM agendamentos WHERE lembrete_enviado IS NOT NULL AND id IN ('lm-cliB', 'lm-limite', ?)`).get(agAnon.id).n === 3, 'lembrete_enviado marcado');
+  checa((await P.enviarLembretes(env, agora + 5 * 60000)).pendentes === 0, 'próxima rodada (5 min depois) não repete');
+  await barb.B.painel('atualizarAgendamento', 'lm-cliB', { inicio: t30.inicio + 60 > 1435 ? t30.inicio - 60 : t30.inicio + 60 });
+  checa(sq.prepare(`SELECT lembrete_enviado FROM agendamentos WHERE loja_id = ? AND id = 'lm-cliB'`).get(LB).lembrete_enviado === null, 'remarcar zera o lembrete');
+  delete env.VAPID_PRIVATE_KEY;
+  checa((await P.enviarLembretes(env, agora)).pendentes === 0 && (await barb.A.painel('pushInscrever', sBA)).s === 404, 'sem chave VAPID: push desligado sem erro');
+  const cfgSem = await new Ator('c', '10.0.4.9').pag(LOJAS.A.slug, 'loja.config.js');
+  checa(/"vapid":""/.test(cfgSem.t), 'sem chave: loja.config.js sem vapid');
+  env.VAPID_PRIVATE_KEY = (await crypto.subtle.exportKey('jwk', (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign'])).privateKey)).d;
+  const cfgCom = await new Ator('c', '10.0.4.9').pag(LOJAS.A.slug, 'loja.config.js');
+  checa(cfgCom.t.includes('"vapid":"' + env.VAPID_PUBLIC + '"'), 'loja.config.js leva a chave pública VAPID');
+  const man = JSON.parse((await new Ator('c', '10.0.4.9').pag(LOJAS.A.slug, 'manifest.json')).t);
+  const manC = JSON.parse((await new Ator('c', '10.0.4.9').pag(LOJAS.A.slug, 'manifest-cliente.json')).t);
+  checa(man.name === LOJAS.A.nome + ' · Painel' && man.start_url === 'painel.html' && man.scope === './' && manC.name === LOJAS.A.nome && manC.start_url === './' &&
+    manC.icons.some((i) => i.purpose === 'maskable') && man.background_color === '#fafaf8', 'manifests da loja: nome, start_url/scope e ícones', [man, manC]);
+  // limpeza: horários artificiais não atrapalham o resto
+  sq.prepare(`DELETE FROM agendamentos WHERE id LIKE 'lm-%'`).run();
+  checa(conta('cliente_id = ?', idCliA) === 1, 'inscrição do cliente de A segue só na loja A');
 }
 
 /* ===================== 3b. avaliações reais ===================== */

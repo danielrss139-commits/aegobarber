@@ -1,7 +1,7 @@
 /* AEGO Barber · páginas de cada barbearia: /b/<slug>/...
    Usa os MESMOS arquivos do app (pasta /demo/), trocando só:
      loja.config.js  -> gerado a partir do cadastro da loja no banco
-     manifest*.json  -> nome da loja
+     manifest*.json  -> nome da loja (start_url/scope relativos: ficam dentro de /b/<slug>/)
      logo-loja.png   -> logo enviado no cadastro
    e tirando dos HTML os scripts da demonstração/Firebase (a loja usa db-api.js).
    Loja pausada (ou teste vencido): o cliente vê "temporariamente indisponível"; o painel abre e mostra o aviso do plano. */
@@ -17,7 +17,7 @@ function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + Stri
 function parse(s, d) { try { const v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } }
 function cab(extra) { return Object.assign({}, CABECALHOS_SEG, extra || {}); }
 
-function configJS(l) {
+function configJS(l, env) {
   const d = parse(l.dados, {}), cfg = parse(l.config, null), horario = {};
   DIAS.forEach((k, i) => { const f = cfg && cfg.horarios && cfg.horarios[i]; horario[k] = f ? [hm(f[0]), hm(f[1])] : null; });
   const LOJA = {
@@ -29,7 +29,8 @@ function configJS(l) {
     horario, almoco: cfg && cfg.almoco ? [hm(cfg.almoco[0]), hm(cfg.almoco[1])] : null,
     intervaloMinutos: cfg && cfg.intervalo ? Math.max(15, Math.round(cfg.intervalo / 15) * 15) : 15,
     diasAntecedencia: d.diasAntecedencia || 60, galeria: [], equipe: d.equipe || [],
-    demo: false, api: true, slug: l.slug, situacao: situacaoEfetiva(l), plano: l.plano, periodo: l.periodo || 'mensal', testeAte: l.teste_ate || '', suporteZap: SUPORTE_ZAP
+    demo: false, api: true, slug: l.slug, situacao: situacaoEfetiva(l), plano: l.plano, periodo: l.periodo || 'mensal', testeAte: l.teste_ate || '', suporteZap: SUPORTE_ZAP,
+    vapid: (env && env.VAPID_PUBLIC && env.VAPID_PRIVATE_KEY) ? String(env.VAPID_PUBLIC) : ''
   };
   return '/* gerado pelo servidor para ' + l.slug + ' */\nwindow.LOJA = ' + JSON.stringify(LOJA).replace(/</g, '\\u003c') + ';\n';
 }
@@ -41,9 +42,9 @@ function manifesto(l, painel) {
     lang: 'pt-BR', id: './' + (painel ? 'painel.html' : ''), start_url: painel ? 'painel.html' : './', scope: './', display: 'standalone', orientation: 'portrait',
     background_color: '#fafaf8', theme_color: '#fafaf8',
     icons: [
-      { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      { src: 'icons/icon-192.png?v=44', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: 'icons/icon-512.png?v=44', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: 'icons/icon-maskable-512.png?v=44', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
     ]
   });
 }
@@ -94,7 +95,7 @@ export async function onRequest(ctx) {
   if (!loja) return paginaSimples('Barbearia não encontrada', '<h1>Barbearia não encontrada</h1><p>Confira o endereço do link.</p><p><a class="botao" href="/">Conhecer a AEGO Barber</a></p>', 404);
   const sit = situacaoEfetiva(loja);
 
-  if (arquivo === 'loja.config.js') return new Response(configJS(loja), { headers: cab({ 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' }) });
+  if (arquivo === 'loja.config.js') return new Response(configJS(loja, env), { headers: cab({ 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' }) });
   if (arquivo === 'manifest.json' || arquivo === 'manifest-cliente.json')
     return new Response(manifesto(loja, arquivo === 'manifest.json'), { headers: cab({ 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-cache' }) });
   if (arquivo === 'logo-loja.png') {

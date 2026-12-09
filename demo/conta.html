@@ -8,9 +8,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f6fb">
 <title>Minha conta</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest-cliente.json">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=44">
 <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="contas.css">
 <script src="loja.config.js"></script>
@@ -20,6 +21,7 @@
 <script src="db-demo.js" defer></script>
 <script src="db-api.js" defer></script>
 <script src="conta.js" defer></script>
+<script src="push.js" defer></script>
 </head>
 <body class="cc-pg">
 <header class="ct-barra">
@@ -83,6 +85,10 @@
       <button class="cc-bt cc-bt-sec" type="submit" id="pSalvarSenha">Salvar senha</button>
     </form>
 
+    <div class="ct-card" id="ctNotifCard" hidden>
+      <h2 class="ct-card-t">Notificações</h2>
+      <p class="ct-mini">Um lembrete no celular 30 minutos antes de cada horário.</p>
+    </div>
     <div class="ct-card">
       <h2 class="ct-card-t">Conta</h2>
       <button type="button" class="cc-bt cc-bt-sec" id="ctSair">Sair da conta</button>

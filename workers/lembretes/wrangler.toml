@@ -1,0 +1,18 @@
+# Worker separado só para o cron dos lembretes (deploy: cd workers/lembretes && npx wrangler deploy)
+# Segredo: npx wrangler secret put VAPID_PRIVATE_KEY   (o mesmo valor do projeto Pages)
+name = "aegobarber-lembretes"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aegobarber-db"
+database_id = "aceb52f5-5672-4088-834f-4c18b3823a37"
+
+[vars]
+VAPID_PUBLIC = "BEfDBxXR1T6OcsYFuXABiauU8OjAFJKp5iowHIDnZhjMeYmX94tEYSig3YUwU8a9WdSYIXm79D_dQDFar9Y9K9o"
+VAPID_SUBJECT = "mailto:danielrss139@gmail.com"

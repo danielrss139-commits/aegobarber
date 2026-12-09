@@ -12,6 +12,9 @@
      GET  /api/cliente/foto                        a foto do próprio cliente (bytes)
      POST /api/cliente/foto       { foto: 'data:image/jpeg|webp;base64,...' | '' }   (até 150 KB; '' apaga)
      POST /api/cliente/excluir    { confirmar: true, senha? }
+     POST /api/cliente/push       { sub, agendamentoId?, telefone? }   Web Push: lembrete 30 min antes. Logado: vale para os horários
+                                   da conta NESTA loja. Sem conta: só para o horário informado (id + WhatsApp do próprio horário).
+     POST /api/cliente/push/remover { endpoint }
      POST /api/cliente/google     { credential }   id_token do Google Identity Services (só com GOOGLE_GIS=1; ver CSP)
      GET  /api/cliente/google/iniciar?slug=x       -> accounts.google.com (OpenID Connect, response_mode=form_post)
      POST /api/cliente/google/retorno              (form_post do Google; confere o id_token no tokeninfo do Google)
@@ -20,6 +23,7 @@
    Isolamento: toda consulta filtra por loja_id E pelo id do cliente da sessão; a sessão só vale na loja em que foi aberta.
    Sessão: igual à do barbeiro (token aleatório no cookie httpOnly, só o SHA-256 no banco, tabela sessoes),
    mas em outro cookie (aego_c) e com papel 'cliente', para não misturar com o login do painel. */
+import { salvarInscricao, pushLigado } from './push.js';
 import {
   json, erro, ErroApi, ipDe, lerCookie, hashSenha, iguais, sha256, aleatorio, hex, idNovo, txt, soDigitos, emailOk,
   contar, ver, zerar, agoraLocal, ITER, CABECALHOS_SEG
@@ -327,6 +331,30 @@ export async function rotaCliente(env, request, url, partes, achaLoja, situacaoE
     return json({ ok: true }, 200, { 'Set-Cookie': cookieCli('', 0, https(request)) });
   }
 
+  /* --- Web Push (lembrete do horário) --- */
+  if (acao === 'push' && metodo === 'POST') {
+    if (!pushLigado(env)) return erro('push-off', 404);
+    if (await contar(db, 'push:ip:' + ip, 3600) > 30) return erro('limite', 429);
+    const c = await corpoJSON(request, 4000);
+    if (partes[2] === 'remover' && !partes[3]) {
+      await db.prepare('DELETE FROM push_inscricoes WHERE loja_id = ? AND barbeiro = 0 AND endpoint = ?').bind(loja.id, String(c.endpoint || '').slice(0, 1000)).run();
+      return json({ ok: true });
+    }
+    if (partes[2]) return erro('rota', 404);
+    const logado = await clienteDaSessao(env, request, loja);
+    let dono;
+    if (logado) dono = { clienteId: logado.id };
+    else {
+      // sem conta: precisa do id do horário E do WhatsApp usado nele (só quem marcou sabe os dois)
+      const ag = await db.prepare(`SELECT id, telefone, cliente_id, status, data FROM agendamentos WHERE loja_id = ? AND id = ?`).bind(loja.id, String(c.agendamentoId || '').slice(0, 60)).first();
+      if (!ag || ag.cliente_id || ag.status !== 'marcado' || !ag.telefone || ag.telefone !== soDigitos(c.telefone) || ag.data < agoraLocal().toISOString().slice(0, 10))
+        return erro('permission-denied', 403);
+      dono = { agendamentoId: ag.id };
+    }
+    if (!(await salvarInscricao(db, loja.id, dono, c.sub))) return erro('invalido', 400, 'inscricao');
+    return json({ ok: true, r: { conta: !!logado } });
+  }
+
   /* ===== daqui para baixo: só o cliente logado NESTA loja, e só os dados dele ===== */
   const cli = await clienteDaSessao(env, request, loja);
   if (acao === 'eu' && metodo === 'GET') return json({ ok: true, r: publico(cli, loja) });
@@ -401,6 +429,7 @@ export async function rotaCliente(env, request, url, partes, achaLoja, situacaoE
       db.prepare('UPDATE agendamentos SET cliente_id = NULL WHERE loja_id = ? AND cliente_id = ?').bind(loja.id, cli.id),
       db.prepare('DELETE FROM avaliacoes WHERE loja_id = ? AND cliente_id = ?').bind(loja.id, cli.id),
       db.prepare(`DELETE FROM sessoes WHERE papel = 'cliente' AND loja_id = ? AND email = ?`).bind(loja.id, 'cli:' + cli.id),
+      db.prepare('DELETE FROM push_inscricoes WHERE loja_id = ? AND cliente_id = ?').bind(loja.id, cli.id),
       db.prepare('DELETE FROM clientes WHERE loja_id = ? AND id = ?').bind(loja.id, cli.id)
     ]);
     return json({ ok: true }, 200, { 'Set-Cookie': cookieCli('', 0, https(request)) });
