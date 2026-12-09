@@ -454,3 +454,39 @@ html:not([data-theme="dark"]) body.pg-painel .sheet, html:not([data-theme="dark"
 html[data-theme="dark"] body.pg-painel .cr .num, html[data-theme="dark"] body.pg-painel .cr-w .num, html[data-theme="dark"] body.pg-painel .cr b { color: var(--nv-tx) !important; }
 html[data-theme="dark"] body.pg-painel .cr span { color: var(--nv-tx2) !important; }
 html[data-theme="dark"] body.pg-painel .cr-w b, html[data-theme="dark"] body.pg-painel .cr-w .num { color: #ffab9f !important; }
+
+
+/* v48.2 — capa fotográfica integrada ao fundo da página pública.
+   Escopo exclusivo: fotografia/área hero do cliente. */
+html[data-theme="dark"] body.pg-cliente #fluxo > .hero.hz {
+  position: relative !important;
+  isolation: isolate;
+  min-height: min(880px, 100svh);
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  background-color: #07131d !important;
+  background-image:
+    linear-gradient(180deg, rgba(4, 13, 21, .48) 0%, rgba(4, 13, 21, .22) 42%, rgba(4, 13, 21, .78) 100%),
+    url("img/capa.webp") !important;
+  background-size: cover !important;
+  background-position: center 36% !important;
+  background-repeat: no-repeat !important;
+}
+html[data-theme="dark"] body.pg-cliente .hz-txt {
+  position: relative !important;
+  z-index: 2 !important;
+  padding-top: calc(78px + var(--safe-t)) !important;
+  padding-bottom: 40px !important;
+}
+html[data-theme="dark"] body.pg-cliente .hz-foto {
+  display: none !important;
+}
+@media (min-width: 1024px) {
+  html[data-theme="dark"] body.pg-cliente #fluxo > .hero.hz {
+    min-height: min(820px, calc(100vh - 48px));
+    background-position: center center !important;
+  }
+  html[data-theme="dark"] body.pg-cliente .hz-txt {
+    padding: 52px 0 40px !important;
+  }
+}
