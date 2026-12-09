@@ -82,7 +82,7 @@ html[data-theme="dark"] body.pg-cliente .hz-info * { color: inherit; }
 /* foto: cores naturais, sem fade branco, sem máscara; só um contorno fino */
 html[data-theme="dark"] body.pg-cliente .hz-foto { margin: 28px var(--pad) 0 !important; max-width: 560px; border-radius: 20px; overflow: hidden;
   -webkit-mask-image: none !important; mask-image: none !important; background: #1f3439; box-shadow: 0 0 0 1px var(--nv-line), 0 30px 60px -30px rgba(0, 0, 0, .7); }
-html[data-theme="dark"] body.pg-cliente .hz-img { width: 100%; height: auto; aspect-ratio: 4 / 4.6 !important; object-fit: cover !important; object-position: 50% 30%; filter: none !important; }
+html[data-theme="dark"] body.pg-cliente .hz-img { width: 100%; height: auto; aspect-ratio: 1200 / 1490 !important; object-fit: cover !important; object-position: 50% 30%; filter: none !important; }
 @media (min-width: 560px) { html[data-theme="dark"] body.pg-cliente .hz-foto { margin: 30px auto 0 !important; } }
 
 /* ---------- etapas (trilha) ---------- */
@@ -447,3 +447,10 @@ html[data-theme="dark"] body.pg-painel .nav .tab.is-on, html[data-theme="dark"] 
 html[data-theme="light"] body.pg-painel .nav .tab.is-on, html[data-theme="light"] body.pg-painel .pro .nav.bar .tab.is-on { background: var(--lt-tx) !important; color: #fff !important; }
 html body.pg-painel .nav .tab.is-on svg, html body.pg-painel .nav .tab.is-on svg * { stroke: #fff !important; }
 html[data-theme="dark"] body.pg-painel .seg .tab.is-on { background: var(--pt) !important; color: #fff !important; }
+
+/* v48.1: folha do painel mais opaca no claro; número de sumidos legível no escuro */
+html:not([data-theme="dark"]) body.pg-painel .sheet, html:not([data-theme="dark"]) body.pg-painel .sheet.glass, html:not([data-theme="dark"]) body.pg-painel .pro .sheet {
+  background: rgba(255, 255, 255, .97) !important; }
+html[data-theme="dark"] body.pg-painel .cr .num, html[data-theme="dark"] body.pg-painel .cr-w .num, html[data-theme="dark"] body.pg-painel .cr b { color: var(--nv-tx) !important; }
+html[data-theme="dark"] body.pg-painel .cr span { color: var(--nv-tx2) !important; }
+html[data-theme="dark"] body.pg-painel .cr-w b, html[data-theme="dark"] body.pg-painel .cr-w .num { color: #ffab9f !important; }
