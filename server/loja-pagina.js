@@ -10,18 +10,27 @@ import { lojaBloqueada } from './cobranca.js';
 import { CABECALHOS_SEG, CSP_APP, esc } from './util.js';
 
 const SUPORTE_ZAP = '5571983901535';
-const HTML = { '': '/demo/', 'index.html': '/demo/', 'agendar.html': '/demo/agendar', 'painel.html': '/demo/painel', 'conta.html': '/demo/conta' };
+const HTML = { '': '/demo/', 'index.html': '/demo/', 'agendar.html': '/demo/', 'painel.html': '/demo/painel', 'conta.html': '/demo/conta' };
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 
 function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
 function parse(s, d) { try { const v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } }
+// nome curto automático (ícone do app, título no iPhone): tira o genérico "Barbearia/Studio…" e corta em palavra inteira
+export function nomeCurtoDe(nome, max) {
+  let n = String(nome || '').trim().replace(/\s+/g, ' ');
+  const sem = n.replace(/^(barbearia|barber\s*shop|barbershop|barber|studio|est[uú]dio|sal[aã]o)\s+(d[aeo]s?\s+)?/i, '');
+  if (n.length > max && sem.length >= 3) n = sem;
+  if (n.length <= max) return n;
+  const corte = n.slice(0, max + 1), i = corte.lastIndexOf(' ');
+  return (i >= 3 ? corte.slice(0, i) : n.slice(0, max)).trim();
+}
 function cab(extra) { return Object.assign({}, CABECALHOS_SEG, extra || {}); }
 
 function configJS(l, env) {
   const d = parse(l.dados, {}), cfg = parse(l.config, null), horario = {};
   DIAS.forEach((k, i) => { const f = cfg && cfg.horarios && cfg.horarios[i]; horario[k] = f ? [hm(f[0]), hm(f[1])] : null; });
   const LOJA = {
-    nomeLoja: l.nome, nomeCurto: d.nomeCurto || l.nome.slice(0, 20), slogan: d.slogan || 'Marque seu horário em um minuto.',
+    nomeLoja: l.nome, nomeCurto: d.nomeCurto || nomeCurtoDe(l.nome, 20), slogan: d.slogan || 'Marque seu horário em um minuto.',
     logo: l.logo ? 'logo-loja.png' : 'img/aego-escudo.png', monograma: '', corDestaque: d.cor || '#151515',
     fundo: { imagem: '', escurecer: 0.55 }, whatsapp: d.whatsapp || '', instagram: d.instagram || '', email: '',
     endereco: d.endereco || '', bairroCidade: d.bairroCidade || '', mapa: '', avaliacao: null,
@@ -37,10 +46,10 @@ function configJS(l, env) {
 
 function manifesto(l, painel) {
   return JSON.stringify({
-    name: painel ? l.nome + ' · Painel' : l.nome, short_name: (painel ? 'Painel ' : '') + (parse(l.dados, {}).nomeCurto || l.nome).slice(0, 12),
+    name: painel ? l.nome + ' · Painel' : l.nome, short_name: (painel ? 'Painel ' : '') + nomeCurtoDe(parse(l.dados, {}).nomeCurto || l.nome, 12),
     description: painel ? 'Agenda, atendimentos e caixa da barbearia.' : 'Marque seu horário em um minuto.',
     lang: 'pt-BR', id: './' + (painel ? 'painel.html' : ''), start_url: painel ? 'painel.html' : './', scope: './', display: 'standalone', orientation: 'portrait',
-    background_color: '#fafaf8', theme_color: '#fafaf8',
+    background_color: painel ? '#fafaf8' : '#07131d', theme_color: painel ? '#fafaf8' : '#07131d',
     icons: [
       { src: 'icons/icon-192.png?v=44', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: 'icons/icon-512.png?v=44', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -112,7 +121,22 @@ export async function onRequest(ctx) {
     const r = await env.ASSETS.fetch(new Request(new URL(HTML[arquivo], url)));
     if (!r.ok) return r;
     const tirar = { 'firebase-config.js': 1, 'db-firebase.js': 1, 'db-demo.js': 1 };
+    // nome da loja já no HTML (título da aba, prévia do link no WhatsApp, nome do app no iPhone): nunca "Sua Barbearia"
+    const dd = parse(loja.dados, {}), nome = String(loja.nome || '').trim() || 'Barbearia';
+    const pag = arquivo === 'painel.html' ? 'Painel' : arquivo === 'conta.html' ? 'Minha conta' : 'Agendar';
+    const desc = 'Agende seu horário na ' + nome + (dd.bairroCidade ? ', ' + dd.bairroCidade : '') + '.';
     const novo = new HTMLRewriter()
+      .on('title', { element(e) { e.setInnerContent(pag + ' · ' + nome); } })
+      .on('meta[name="description"]', { element(e) { e.setAttribute('content', desc); } })
+      .on('meta[name="apple-mobile-web-app-title"]', { element(e) { e.setAttribute('content', dd.nomeCurto || nomeCurtoDe(nome, 20)); } })
+      .on('meta[property="og:title"]', { element(e) { e.setAttribute('content', nome); } })
+      .on('meta[property="og:description"]', { element(e) { e.setAttribute('content', desc); } })
+      // textos do topo já vêm preenchidos do servidor (sem espaço vazio enquanto o JS carrega); comum.js reescreve igual
+      .on('[data-loja]', { element(e) {
+        const k = e.getAttribute('data-loja');
+        const v = k === 'nome' ? nome : k === 'nomeCurto' ? (dd.nomeCurto || nomeCurtoDe(nome, 20)) : k === 'slogan' ? (dd.slogan || 'Marque seu horário em um minuto.') : k === 'bairroCidade' ? (dd.bairroCidade || '') : k === 'endereco' ? (dd.endereco || '') : null;
+        if (v) e.setInnerContent(String(v).slice(0, 120));
+      } })
       .on('meta[http-equiv="Content-Security-Policy"]', { element(e) { e.remove(); } })
       .on('link[rel="preconnect"]', { element(e) { e.remove(); } })
       .on('script[src]', { element(e) { if (tirar[e.getAttribute('src')]) e.remove(); } })

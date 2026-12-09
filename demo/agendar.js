@@ -158,7 +158,7 @@
     var sx = $('servicos').scrollLeft;
     $('servicos').innerHTML = st.servicos.map(function (s, i) {
       var on = (st.sel || []).indexOf(s.id) >= 0, x = extra(s);
-      var th = '<span class="thumb" aria-hidden="true">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="" width="52" height="52" decoding="async"' + (i ? ' loading="lazy"' : '') + '>' : JC.icone(s)) + '</span>';
+      var th = '<span class="thumb" aria-hidden="true">' + (x.foto ? '<img src="' + esc(x.foto) + '"' + (/^img\/svc\/[\w-]+\.webp$/.test(x.foto) ? ' style="--dk:url(' + x.foto.replace('img/svc/', 'img/svc/escuro/') + ')"' : '') + ' alt="" width="52" height="52" decoding="async"' + (i ? ' loading="lazy"' : '') + '>' : JC.icone(s)) + '</span>';
       return '<li class="reveal is-in" style="--i:' + i + '"><button type="button" class="row svc sc opt' + (on ? ' is-on' : '') + '" role="checkbox" aria-checked="' + !!on + '" data-id="' + esc(s.id) + '">' +
         '<span class="sc-n num" aria-hidden="true">' + pad(i + 1) + '</span>' + th +
         '<span class="sc-nome">' + esc(s.nome) + '</span>' +

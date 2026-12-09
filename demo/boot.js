@@ -5,12 +5,16 @@
    - html.intro: abertura animada (1x por sessão em cada página), nunca com "reduzir movimento".
    - html.pausado: aba escondida -> animações contínuas param.
    - Tela de abertura do APP (#aegoSplash): só com o app instalado (standalone), 1x por abertura. Logo AEGO no centro,
-     fundo liso #fafaf8 (= background_color dos manifests), some assim que a página fica pronta (no máximo ~900 ms).
+     fundo liso (#07131d no escuro, #fafaf8 no claro; = background_color dos manifests), some assim que a página fica pronta (no máximo ~900 ms).
      Quando ela aparece, a abertura animada (html.intro) não roda, para não somar duas aberturas.
    - Aplica cedo a cor de destaque e a imagem de fundo do loja.config.js (sem "piscar" a cor padrão). */
 (function (w, d) {
   'use strict';
   var html = d.documentElement, n = w.navigator || {}, lite = false, forca = null, L = w.LOJA || {};
+  // v48: tema antes de pintar (sem piscar): cliente sempre escuro azul-marinho; painel lembra a escolha (tema.js alterna)
+  var painelPg = /painel/.test(w.location.pathname), tema = 'dark';
+  if (painelPg) { try { tema = localStorage.getItem('aego_barber_theme') === 'dark' ? 'dark' : 'light'; } catch (e) { tema = 'light'; } }
+  html.setAttribute('data-theme', tema);
   try {
     var q = /(?:^|[?&])lite=(0|1|auto)(?:&|$)/.exec(w.location.search.slice(1));
     if (q) { if (q[1] === 'auto') localStorage.removeItem('bt_lite'); else localStorage.setItem('bt_lite', q[1]); }
@@ -42,8 +46,8 @@
   try { splash = verSplash || (app && !sessionStorage.getItem('aego_splash')); if (splash) { sessionStorage.setItem('aego_splash', '1'); sessionStorage.setItem(chave, '1'); } } catch (e) { splash = false; }
   if (splash) {
     var t0 = Date.now(), sp = d.createElement('div'), est = d.createElement('style');
-    est.textContent = '#aegoSplash{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:#fafaf8;transition:opacity .22s ease}' +
-      '#aegoSplash.sai{opacity:0}#aegoSplash img{width:30vmin;max-width:132px;min-width:84px;height:auto}';
+    est.textContent = '#aegoSplash{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:' + (tema === 'dark' ? '#07131d' : '#fafaf8') + ';transition:opacity .22s ease}' +
+      '#aegoSplash.sai{opacity:0}#aegoSplash img{width:30vmin;max-width:132px;min-width:84px;height:auto' + (tema === 'dark' ? ';filter:invert(1)' : '') + '}';
     sp.id = 'aegoSplash'; sp.setAttribute('aria-hidden', 'true');
     var im = d.createElement('img'); im.src = 'img/aego-escudo.png'; im.alt = ''; im.decoding = 'async';
     sp.appendChild(im);
