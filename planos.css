@@ -162,3 +162,10 @@ body{position:relative;min-height:100vh;min-height:100dvh;overflow-x:hidden}
   .cartao-pl{-webkit-backdrop-filter:blur(10px) saturate(1.2)!important;backdrop-filter:blur(10px) saturate(1.2)!important}
   .nav-pl{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
 }
+
+/* v43: toque limpo, sem azul */
+html{-webkit-tap-highlight-color:transparent}
+*{-webkit-tap-highlight-color:transparent}
+button,a,label,summary,select,[role=radio],[role=button],.pilula,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid rgba(17,24,39,.35);outline-offset:2px}

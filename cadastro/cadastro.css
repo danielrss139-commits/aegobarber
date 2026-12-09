@@ -101,3 +101,10 @@ input[type=file]{padding:10px;font-size:14px;color:rgba(226,232,242,.75)}
 .bloco{display:block;width:100%;text-align:center;margin-top:10px}
 .link{color:rgba(226,232,242,.7);padding:12px}
 @media (prefers-reduced-motion:reduce){.passo{animation:none}.anel-cheio,.seta{transition:none}}
+
+/* v43: toque limpo, sem azul */
+html{-webkit-tap-highlight-color:transparent}
+*{-webkit-tap-highlight-color:transparent}
+button,a,label,summary,select,[role=radio],[role=button],.pilula,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid rgba(17,24,39,.35);outline-offset:2px}

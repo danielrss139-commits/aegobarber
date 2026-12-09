@@ -292,3 +292,10 @@ body.cc-pg {
 @media (prefers-reduced-motion: reduce) { .ct-toast { transition: none; } }
 
 html.lite .cc-folha, html.lite .ct-card, html.lite .ct-barra { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* v43: toque limpo, sem azul */
+html{-webkit-tap-highlight-color:transparent}
+*{-webkit-tap-highlight-color:transparent}
+button,a,label,summary,select,[role=radio],[role=button],.pilula,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid rgba(17,24,39,.35);outline-offset:2px}
