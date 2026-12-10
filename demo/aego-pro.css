@@ -1392,7 +1392,7 @@ html[data-theme="dark"] .rp-nome, html[data-theme="dark"] .rp-bl h3, html[data-t
 @font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500 600; font-display: swap;
   src: url("fonts/cormorant-italic.woff2") format("woff2"); }
 .pg-cliente .hero.hz.hz-capa { position: relative; display: flex !important; flex-direction: column; justify-content: flex-end; overflow: hidden;
-  width: calc(100% + 2 * var(--pad)); margin: calc(-26px - var(--safe-t)) calc(-1 * var(--pad)) 18px !important;
+  width: 100vw; max-width: none; margin: calc(-26px - var(--safe-t)) 0 18px calc(50% - 50vw) !important;
   min-height: 540px; height: 70vh; height: 70svh; max-height: 660px; padding: 0 !important; border-radius: 0 !important;
   background: #b1b1b1 !important; text-align: left; isolation: isolate; }
 .pg-cliente .hz-capa .hz-foto { position: absolute !important; inset: 0; z-index: -2; margin: 0 !important; max-width: none !important; border-radius: 0 !important;
@@ -1424,14 +1424,14 @@ html[data-theme="dark"] .rp-nome, html[data-theme="dark"] .rp-bl h3, html[data-t
   .pg-cliente #fluxo > .hero.hz.hz-capa { position: relative; top: auto; grid-row: auto; width: 100vw; max-width: none; height: 82vh; min-height: 600px; max-height: 860px;
     margin: calc(-26px - var(--safe-t)) 0 32px calc(50% - 50vw) !important; justify-content: center;
     background: linear-gradient(180deg, #ababab 0%, #b1b1b1 50%, #b0b0b0 100%) !important; }
-  .pg-cliente .hz-capa .hz-foto { left: auto; right: 0; width: auto; aspect-ratio: 736 / 652; height: 100%;
+  .pg-cliente .hz-capa .hz-foto { left: auto; right: 0; width: auto; max-width: 62vw !important; aspect-ratio: 736 / 652; height: 100%;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 22%) !important; }
   .pg-cliente .hz-capa::after { background: none; }
-  .pg-cliente .hz-capa .hz-txt { max-width: 1180px; padding: 0 max(56px, calc((100vw - 1180px) / 2 + 40px)) !important; text-shadow: none; }
-  .pg-cliente .hz-capa .hz-txt > * { max-width: 520px; }
+  .pg-cliente .hz-capa .hz-txt { max-width: none; margin: 0; padding: 0 0 0 clamp(56px, 6vw, 120px) !important; text-shadow: none; }
+  .pg-cliente .hz-capa .hz-txt > * { max-width: min(500px, 34vw); }
   .pg-cliente .hz-capa .hz-eyebrow { color: #2d3b48; }
-  .pg-cliente .hz-capa .hz-nome { color: #10202c !important; -webkit-text-fill-color: #10202c; font-size: 64px !important; }
-  .pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { color: #1c2c38; font-size: 36px; }
+  .pg-cliente .hz-capa .hz-nome { color: #10202c !important; -webkit-text-fill-color: #10202c; font-size: clamp(44px, 4.2vw, 64px) !important; }
+  .pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { color: #1c2c38; font-size: clamp(26px, 2.3vw, 36px); }
   .pg-cliente .hz-capa .hz-bt1 { background: #132a3a; border-color: #132a3a; color: #fff !important; }
   .pg-cliente .hz-capa .hz-bt1:hover { background: #0c1d29; }
   .pg-cliente .hz-capa .hz-info { color: #2d3b48; }
