@@ -72,8 +72,12 @@
     if (INSTA) ct.push('<a href="' + esc(INSTA) + '" target="_blank" rel="noopener noreferrer">Instagram @' + esc(LJ.instagram) + '</a>');
     if (LJ.email) ct.push('<a href="mailto:' + esc(LJ.email) + '">' + esc(LJ.email) + '</a>');
     if (ct.length) col.push('<div class="rp-bl"><h3>Contato</h3><p>' + ct.join('<br>') + '</p></div>');
-    $('rodape').innerHTML = '<div class="rp-in">' + (LJ.nome ? '<p class="rp-nome">' + esc(LJ.nome) + '</p>' : '') +
-      (col.length ? '<div class="rp-grid">' + col.join('') + '</div>' : '') + '<p class="rp-cred">Desenvolvido por AEGO</p></div>';
+    // v50: só 3 links numa linha; endereço, horários e contato ficam recolhidos
+    var lk = ['<li><a href="/privacidade.html">Política de privacidade</a></li>', '<li><a href="/termos.html">Termos</a></li>',
+      ZAP ? '<li><a href="https://wa.me/' + esc(ZAP) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>' : '<li><a href="/ajuda.html">Ajuda</a></li>'];
+    $('rodape').innerHTML = '<div class="rp-in"><ul class="rp-links" aria-label="Links">' + lk.join('') + '</ul>' +
+      (col.length ? '<details class="rp-mais"><summary>Endereço, horários e contato</summary>' + (LJ.nome ? '<p class="rp-nome">' + esc(LJ.nome) + '</p>' : '') +
+        '<div class="rp-grid">' + col.join('') + '</div></details>' : '') + '<p class="rp-cred">Desenvolvido por AEGO</p></div>';
   }
   // botões do topo: rolagem suave até o fluxo / serviços
   document.querySelectorAll('.hz-bt[data-ir]').forEach(function (a) {

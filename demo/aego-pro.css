@@ -1387,3 +1387,69 @@ html[data-theme="dark"] .rp-nome, html[data-theme="dark"] .rp-bl h3, html[data-t
 .hz-img { aspect-ratio: 736 / 630 !important; }
 @media (min-width: 560px) { .hz-foto { margin: 22px auto 0 !important; } }
 @media (min-width: 1024px) { .pg-cliente #fluxo > .hero.hz { background: none !important; } .pg-cliente .hz-foto { margin: 24px 44px 44px !important; max-width: none; } }
+
+/* ===== v50: capa com foto de FUNDO (sem cartão), frase em serifada itálica, página mais clara, rodapé compacto ===== */
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500 600; font-display: swap;
+  src: url("fonts/cormorant-italic.woff2") format("woff2"); }
+.pg-cliente .hero.hz.hz-capa { position: relative; display: flex !important; flex-direction: column; justify-content: flex-end; overflow: hidden;
+  width: calc(100% + 2 * var(--pad)); margin: calc(-26px - var(--safe-t)) calc(-1 * var(--pad)) 18px !important;
+  min-height: 540px; height: 70vh; height: 70svh; max-height: 660px; padding: 0 !important; border-radius: 0 !important;
+  background: #b1b1b1 !important; text-align: left; isolation: isolate; }
+.pg-cliente .hz-capa .hz-foto { position: absolute !important; inset: 0; z-index: -2; margin: 0 !important; max-width: none !important; border-radius: 0 !important;
+  overflow: hidden; line-height: 0; -webkit-mask-image: none !important; mask-image: none !important; }
+.pg-cliente .hz-capa .hz-img { width: 100%; height: 100% !important; aspect-ratio: auto !important; object-fit: cover; object-position: 30% 50%; }
+/* escurece só a parte de baixo, onde fica o texto */
+.pg-cliente .hz-capa::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10,16,22,0) 42%, rgba(10,16,22,.22) 62%, rgba(10,16,22,.5) 100%); }
+.pg-cliente .hz-capa .hz-txt { position: relative; z-index: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 0 22px 30px !important; text-shadow: 0 1px 14px rgba(0,0,0,.28); }
+.pg-cliente .hz-capa .hz-eyebrow { color: rgba(255,255,255,.86); margin-bottom: 8px; font-weight: 500; }
+.pg-cliente .hz-capa .hz-nome { color: #fff !important; -webkit-text-fill-color: #fff; font-size: clamp(34px, 10vw, 54px) !important; }
+.pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { margin: 8px 0 0; max-width: 26ch; font-family: "Cormorant Garamond", "Playfair", Georgia, serif !important;
+  font-style: italic !important; font-weight: 500; font-size: clamp(23px, 6.4vw, 30px); line-height: 1.18; letter-spacing: 0; color: #fff; }
+.pg-cliente .hz-capa .hz-frase { display: none; }
+.pg-cliente .hz-capa .hz-slogan:empty + .hz-frase { display: block; }
+.pg-cliente .hz-capa .hz-bts { justify-content: flex-start; margin-top: 20px; }
+.pg-cliente .hz-capa .hz-bt1 { background: #fff; border-color: #fff; color: #132a3a !important; font-weight: 600; text-shadow: none; box-shadow: 0 10px 26px -12px rgba(0,0,0,.5); }
+.pg-cliente .hz-capa .hz-bt1:hover { background: #eef2f6; }
+.pg-cliente .hz-capa .hz-bt:focus-visible { outline-color: #fff; }
+.pg-cliente .hz-capa .hz-info { justify-content: flex-start; margin: 14px 0 0; color: rgba(255,255,255,.88); }
+/* frases da página na mesma serifada itálica */
+.pg-cliente .vt-stack-h h2 { font-family: "Cormorant Garamond", "Playfair", Georgia, serif !important; font-style: italic !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: 32px !important; }
+/* tela de sucesso: mesma foto, enquadrada */
+.suc-fundo img { object-position: 42% 22%; }
+/* PC: foto de fundo encostada à direita, cor do estúdio à esquerda (sem caixa) e o resto numa coluna central */
+@media (min-width: 1024px) {
+  .pg-cliente #fluxo.wrap { display: block; max-width: 640px; padding-left: 24px; padding-right: 24px; }
+  .pg-cliente #fluxo > * { grid-column: auto; }
+  .pg-cliente #fluxo > .hero.hz.hz-capa { position: relative; top: auto; grid-row: auto; width: 100vw; max-width: none; height: 82vh; min-height: 600px; max-height: 860px;
+    margin: calc(-26px - var(--safe-t)) 0 32px calc(50% - 50vw) !important; justify-content: center;
+    background: linear-gradient(180deg, #ababab 0%, #b1b1b1 50%, #b0b0b0 100%) !important; }
+  .pg-cliente .hz-capa .hz-foto { left: auto; right: 0; width: auto; aspect-ratio: 736 / 652; height: 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 22%) !important; }
+  .pg-cliente .hz-capa::after { background: none; }
+  .pg-cliente .hz-capa .hz-txt { max-width: 1180px; padding: 0 max(56px, calc((100vw - 1180px) / 2 + 40px)) !important; text-shadow: none; }
+  .pg-cliente .hz-capa .hz-txt > * { max-width: 520px; }
+  .pg-cliente .hz-capa .hz-eyebrow { color: #2d3b48; }
+  .pg-cliente .hz-capa .hz-nome { color: #10202c !important; -webkit-text-fill-color: #10202c; font-size: 64px !important; }
+  .pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { color: #1c2c38; font-size: 36px; }
+  .pg-cliente .hz-capa .hz-bt1 { background: #132a3a; border-color: #132a3a; color: #fff !important; }
+  .pg-cliente .hz-capa .hz-bt1:hover { background: #0c1d29; }
+  .pg-cliente .hz-capa .hz-info { color: #2d3b48; }
+  .pg-cliente .bar { left: 0 !important; right: 0 !important; width: min(600px, calc(100% - 48px)) !important; max-width: 600px; margin: 0 auto !important; }
+}
+/* rodapé compacto: 3 links numa linha; o resto fica recolhido em "Endereço, horários e contato" */
+.pg-cliente .rp { margin: 28px 0 0; padding: 18px 4px 6px; text-align: center; color: #5b6474; }
+.pg-cliente .rp-links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 0; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.pg-cliente .rp-links li + li::before { content: "·"; margin: 0 10px; color: #9aa1ab; }
+.pg-cliente .rp-links a { color: #3d4a5a; text-decoration: none; }
+.pg-cliente .rp-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pg-cliente .rp-mais { margin: 14px auto 0; max-width: 420px; text-align: left; }
+.pg-cliente .rp-mais > summary { list-style: none; cursor: pointer; text-align: center; font-size: 12.5px; color: #7a8391; -webkit-tap-highlight-color: transparent; }
+.pg-cliente .rp-mais > summary::-webkit-details-marker { display: none; }
+.pg-cliente .rp-mais > summary::after { content: " +"; }
+.pg-cliente .rp-mais[open] > summary::after { content: " −"; }
+.pg-cliente .rp-mais .rp-grid { margin-top: 16px; grid-template-columns: 1fr !important; gap: 14px; }
+.pg-cliente .rp-mais .rp-nome { display: none; }
+.pg-cliente .rp-cred { margin-top: 14px; }
+/* os links legais já estão no rodapé: some a linha repetida embaixo */
+body.pg-cliente:has(#fluxo:not(.hidden) #rodape .rp-links) > .ax-legal { display: none; }

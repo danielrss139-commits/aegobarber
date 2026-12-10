@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="aego-pro.css">
 <link rel="stylesheet" href="contas.css">
@@ -47,17 +48,18 @@
 <div class="fundo" aria-hidden="true"><span class="fundo-luz"></span><span class="fundo-luz2"></span></div>
 
 <main id="fluxo" class="wrap">
-  <header class="hero hz" id="topo">
+  <header class="hero hz hz-capa" id="topo">
+    <div class="hz-foto" aria-hidden="true"><img class="hz-img" src="img/capa.webp" alt="" width="736" height="652" fetchpriority="high" decoding="async" loading="eager"></div>
     <div class="hz-txt">
       <p class="hz-eyebrow" data-loja="bairroCidade"></p>
       <h1 class="hz-nome" data-loja="nome"></h1>
       <p class="hz-slogan" data-loja="slogan"></p>
+      <p class="hz-frase">Cada corte conta uma história.</p>
       <div class="hz-bts">
         <a class="hz-bt hz-bt1" href="#trilha" data-ir="trilha">Agendar horário</a>
       </div>
       <p class="hz-info hidden" id="trust"></p>
     </div>
-    <div class="hz-foto"><img class="hz-img" src="img/capa.webp" alt="" width="736" height="630" fetchpriority="high" decoding="async" loading="eager"></div>
   </header>
 
   <section class="works rise hidden" style="--i:4" id="works" aria-label="Trabalhos da casa">
