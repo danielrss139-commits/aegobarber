@@ -3,12 +3,12 @@
    SÓ guarda os arquivos do próprio site listados em SHELL. Nunca intercepta
    nem guarda Firestore, Auth, SDK do Firebase (gstatic) ou qualquer outro domínio.
    Ao mudar arquivos do site, aumente o número em CACHE para os celulares pegarem a versão nova. */
-var CACHE = 'bt-shell-v48';
+var CACHE = 'bt-shell-v49';
 var SHELL = [
   './', 'index.html', 'agendar.html', 'painel.html', 'conta.html', 'conta.js', 'contas.js', 'contas.css', 'style.css', 'manifest.json', 'manifest-cliente.json', 'db-api.js', 'extras.js', 'push.js', 'img/aego-escudo.png',
   'aego-pro.css', 'contas.css', 'contas.js', 'icones.js', 'produto3d.js', 'painel-pro.js', 'loja-produtos.js',
   'loja.config.js', 'boot.js', 'comum.js', 'db-firebase.js', 'db-demo.js', 'firebase-config.js', 'agendar.js', 'trilha.js', 'avaliacoes.js', 'saudacao.js', 'painel.js',
-  'aego-v48.css', 'tema.js', 'fonts/hanken-grotesk.woff2', 'fonts/inter-latin.woff2', 'fonts/manrope-latin.woff2',
+  'fonts/hanken-grotesk.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon-32.png', 'icons/apple-touch-icon.png'
 ];
 // caminhos absolutos permitidos (escopo do SW + arquivo)

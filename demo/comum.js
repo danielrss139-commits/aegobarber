@@ -34,7 +34,7 @@
   /* ---------- loja.config.js normalizado ---------- */
   var L0 = w.LOJA || {};
   function normalizar(L) {
-    var nome = txt(L.nomeLoja, 60) || txt(L.nomeCurto, 60) || 'Barbearia';   // neutro: nunca 'Sua Barbearia' numa loja real
+    var nome = txt(L.nomeLoja, 60) || 'Sua Barbearia';
     var zap = String(L.whatsapp || '').replace(/\D/g, '');
     if (zap && zap.length <= 11) zap = '55' + zap;
     var insta = txt(L.instagram, 40).replace(/^@/, '').replace(/[^\w.]/g, '');
