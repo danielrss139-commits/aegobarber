@@ -2,6 +2,7 @@
 <html lang="pt-BR" data-intro="painel">
 <head>
 <meta charset="utf-8">
+<style>html{background:#acaaa6}</style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,16 +18,17 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=44">
+<link rel="icon" href="icons/aego-fav-32.png?v=53" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/aego-apple-180.png?v=53">
 <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="aego-pro.css">
 <link rel="stylesheet" href="contas.css">
-<link rel="stylesheet" href="tema-cinza.css?v=52">
+<link rel="stylesheet" href="tema-cinza.css?v=53">
 <script src="loja.config.js"></script>
 <script src="boot.js"></script>
+<script src="movimento.js" defer></script>
 <script src="firebase-config.js" defer></script>
 <script src="icones.js" defer></script>
 <script src="ui-icones.js" defer></script>
@@ -52,7 +54,7 @@
 <main id="login" class="wrap login is-checking">
   <header>
     <span class="logo-wrap rise" style="--i:0" data-marca="marca-lg"></span>
-    <p class="login-loja rise" style="--i:1" data-loja="nome"></p>
+    <p class="login-loja rise" style="--i:1" data-loja="nome">Sua Barbearia</p>
   </header>
   <div class="gc rise" style="--i:2">
     <h1 class="login-title">Painel do barbeiro</h1>

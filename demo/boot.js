@@ -67,6 +67,30 @@
     }
   } catch (e) { html.classList.remove('intro'); }
 
+  /* ---------- v53: entrada sem pulos ----------
+     - Topo do cliente: o texto espera as fontes (Hanken/Cormorant) para não trocar de fonte e pular na frente do cliente.
+       Teto de 900 ms: rede lenta mostra com a fonte reserva e nunca deixa a página escondida.
+     - Foto de capa: aparece com fade quando terminou de baixar (nunca meio carregada/cortada sobre o cinza). */
+  if (html.getAttribute('data-intro') === 'cliente') {
+    html.classList.add('esp-fontes');
+    var soltaF = function () { html.classList.remove('esp-fontes'); };
+    setTimeout(soltaF, 900);
+    try {
+      if (d.fonts && d.fonts.load) Promise.all([d.fonts.load('500 16px "Hanken Grotesk"'), d.fonts.load('italic 500 16px "Cormorant Garamond"')])
+        .then(function () { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', soltaF); else soltaF(); }, soltaF);
+      else soltaF();
+    } catch (e) { soltaF(); }
+    var capa = function () {
+      var im = d.querySelector('.cp-img'); if (!im) return;
+      var ok = function () { im.classList.add('cp-ok'); };
+      if (im.complete && im.naturalWidth) { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(ok); }
+      else { im.addEventListener('load', ok); im.addEventListener('error', ok); }
+      setTimeout(ok, 8000);
+    };
+    html.classList.add('esp-capa');
+    if (d.readyState !== 'loading') capa(); else d.addEventListener('DOMContentLoaded', capa);
+  }
+
   function vis() { html.classList.toggle('pausado', d.visibilityState === 'hidden'); }
   d.addEventListener('visibilitychange', vis); vis();
 

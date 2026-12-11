@@ -49,11 +49,13 @@ function manifesto(l, painel) {
     name: painel ? l.nome + ' · Painel' : l.nome, short_name: (painel ? 'Painel ' : '') + nomeCurtoDe(parse(l.dados, {}).nomeCurto || l.nome, 12),
     description: painel ? 'Agenda, atendimentos e caixa da barbearia.' : 'Marque seu horário em um minuto.',
     lang: 'pt-BR', id: './' + (painel ? 'painel.html' : ''), start_url: painel ? 'painel.html' : './', scope: './', display: 'standalone', orientation: 'portrait',
-    background_color: '#acaaa6', theme_color: painel ? '#acaaa6' : '#7a7976',
+    background_color: '#acaaa6', theme_color: '#acaaa6',   // = cor da tela de abertura (boot.js), sem salto de cor
     icons: [
-      { src: 'icons/icon-192.png?v=44', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: 'icons/icon-512.png?v=44', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: 'icons/icon-maskable-512.png?v=44', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      // v53: logo sem fundo (any) para o splash do Android; maskable separado, logo na zona segura sobre o cinza do tema
+      { src: 'icons/aego-any-192.png?v=53', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: 'icons/aego-any-512.png?v=53', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: 'icons/aego-maskable-192.png?v=53', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+      { src: 'icons/aego-maskable-512.png?v=53', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
     ]
   });
 }
@@ -135,7 +137,8 @@ export async function onRequest(ctx) {
       .on('[data-loja]', { element(e) {
         const k = e.getAttribute('data-loja');
         const v = k === 'nome' ? nome : k === 'nomeCurto' ? (dd.nomeCurto || nomeCurtoDe(nome, 20)) : k === 'slogan' ? (dd.slogan || 'Marque seu horário em um minuto.') : k === 'bairroCidade' ? (dd.bairroCidade || '') : k === 'endereco' ? (dd.endereco || '') : null;
-        if (v) e.setInnerContent(String(v).slice(0, 120));
+        // v53: a demo vem com o texto de exemplo no HTML (sem pulo enquanto o JS carrega); aqui sempre troca, até por vazio
+        if (v !== null) e.setInnerContent(String(v).slice(0, 120));
       } })
       .on('meta[http-equiv="Content-Security-Policy"]', { element(e) { e.remove(); } })
       .on('link[rel="preconnect"]', { element(e) { e.remove(); } })
