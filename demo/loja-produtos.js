@@ -12,7 +12,7 @@
   var $ = function (id) { return document.getElementById(id); };
   if (!window.DB || !window.JC || !window.P3D || !$('vitrine')) return;
   var U = DB.util, esc = JC.esc, LJ = JC.loja;
-  var lista = [], palco = null, atual = -1, sheet3d = null;
+  var lista = [], palco = null, atual = -1, sheet3d = null, com3d = [];
   var calmo = JC.reduz;
 
   function dots(n) { var o = ''; for (var i = 1; i <= 5; i++) o += '<i class="' + (i <= n ? 'on' : '') + '"></i>'; return '<span class="dots" aria-label="Fixação ' + n + ' de 5">' + o + '</span>'; }
@@ -54,7 +54,7 @@
   }
 
   /* ---------- palco: um produto por vez, troca por deslize/setas, sem sequestrar a rolagem ---------- */
-  var com3d = [], visivel = true, trocando = false;
+  var visivel = true, trocando = false;
   function mostrar(i, primeira) {
     var n = com3d.length; if (!n) return;
     i = ((i % n) + n) % n;

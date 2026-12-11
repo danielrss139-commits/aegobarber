@@ -57,7 +57,9 @@
     var li = [];
     var av = LJ.avaliacao;   // só avaliações reais (avaliacoes.js); sem nenhuma, não mostra nota
     if (av && av.total >= 1) li.push('<span>★ ' + esc(String(av.media.toFixed(1)).replace('.', ',')) + ' · ' + esc(av.total) + (av.total === 1 ? ' avaliação' : ' avaliações') + '</span>');
-    if (LJ.endereco) li.push('<span>' + esc(LJ.endereco) + '</span>');
+    // v51: endereço numa linha discreta com pin, alinhada ao texto; abre no mapa
+    if (LJ.endereco) li.push('<a class="hz-end" href="https://www.google.com/maps/search/?api=1&amp;query=' + esc(encodeURIComponent(LJ.endereco + (LJ.bairroCidade ? ', ' + LJ.bairroCidade.replace(/\s*·\s*/g, ', ') : ''))) +
+      '" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s4.6-4.2 4.6-7.8A4.6 4.6 0 0 0 3.4 6.7C3.4 10.3 8 14.5 8 14.5z"/><circle cx="8" cy="6.7" r="1.7"/></svg><span>' + esc(LJ.endereco) + '</span></a>');
     $('trust').innerHTML = li.join('');
     $('trust').classList.toggle('hidden', !li.length);
   }
@@ -72,18 +74,51 @@
     if (INSTA) ct.push('<a href="' + esc(INSTA) + '" target="_blank" rel="noopener noreferrer">Instagram @' + esc(LJ.instagram) + '</a>');
     if (LJ.email) ct.push('<a href="mailto:' + esc(LJ.email) + '">' + esc(LJ.email) + '</a>');
     if (ct.length) col.push('<div class="rp-bl"><h3>Contato</h3><p>' + ct.join('<br>') + '</p></div>');
-    // v50: só 3 links numa linha; endereço, horários e contato ficam recolhidos
+    // v51: só os links numa linha (o endereço fica no topo; horários e contato não aparecem mais aqui)
+    void col;
     var lk = ['<li><a href="/privacidade.html">Política de privacidade</a></li>', '<li><a href="/termos.html">Termos</a></li>',
       ZAP ? '<li><a href="https://wa.me/' + esc(ZAP) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>' : '<li><a href="/ajuda.html">Ajuda</a></li>'];
+    if (INSTA) lk.push('<li><a href="' + esc(INSTA) + '" target="_blank" rel="noopener noreferrer">Instagram</a></li>');
     $('rodape').innerHTML = '<div class="rp-in"><ul class="rp-links" aria-label="Links">' + lk.join('') + '</ul>' +
-      (col.length ? '<details class="rp-mais"><summary>Endereço, horários e contato</summary>' + (LJ.nome ? '<p class="rp-nome">' + esc(LJ.nome) + '</p>' : '') +
-        '<div class="rp-grid">' + col.join('') + '</div></details>' : '') + '<p class="rp-cred">Desenvolvido por AEGO</p></div>';
+      '<p class="rp-cred">Desenvolvido por AEGO</p></div>';
   }
   // botões do topo: rolagem suave até o fluxo / serviços
   document.querySelectorAll('.hz-bt[data-ir]').forEach(function (a) {
     a.addEventListener('click', function (e) { var alvo = $(a.getAttribute('data-ir')); if (!alvo) return; e.preventDefault(); alvo.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' }); });
   });
   renderTrust(); renderRodape();
+  // v51: papel de parede do topo some aos poucos ao rolar (rAF, passivo; sem efeito com movimento reduzido)
+  (function () {
+    var pp = $('cpPapel'); if (!pp) return;
+    if (reduz || !window.requestAnimationFrame) { pp.classList.add('cp-estatico'); return; }
+    var pend = false, ult = -1;
+    function aplica() {
+      pend = false;
+      var h = window.innerHeight || 800, y = window.pageYOffset || 0;
+      var t = Math.min(1, Math.max(0, y / (h * 1.1)));
+      var o = 1 - t * t * (3 - 2 * t);
+      o = Math.round(o * 100) / 100;
+      if (o !== ult) { ult = o; pp.style.opacity = o; pp.style.visibility = o <= 0 ? 'hidden' : ''; }
+    }
+    function pede() { if (!pend) { pend = true; requestAnimationFrame(aplica); } }
+    window.addEventListener('scroll', pede, { passive: true });
+    window.addEventListener('resize', pede, { passive: true });
+    aplica();
+  })();
+  // v51: só na DEMO, botão flutuante para falar com a AEGO pelo WhatsApp
+  if (LJ.demo) (function () {
+    var a = document.createElement('a');
+    a.className = 'demo-zap'; a.id = 'demoZap';
+    a.href = 'https://wa.me/5571983901535?text=' + encodeURIComponent('Olá, AEGO! Vi a demonstração e quero a agenda online na minha barbearia.');
+    a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', 'Falar com a AEGO no WhatsApp');
+    a.title = 'Quero na minha barbearia';
+    a.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9.06 3 3.4 8.6 3.4 15.52c0 2.37.67 4.6 1.84 6.5L3.3 29l7.2-1.88a12.7 12.7 0 0 0 5.54 1.27c6.98 0 12.64-5.6 12.64-12.52C28.68 8.6 23.02 3 16.04 3zm0 22.95c-1.84 0-3.62-.5-5.17-1.42l-.37-.22-4.27 1.11 1.14-4.12-.24-.39a10.3 10.3 0 0 1-1.6-5.4c0-5.73 4.7-10.4 10.5-10.4s10.5 4.67 10.5 10.4c0 5.74-4.7 10.44-10.5 10.44zm5.76-7.8c-.32-.16-1.88-.92-2.17-1.03-.29-.1-.5-.16-.71.16-.21.31-.82 1.03-1 1.24-.19.2-.37.23-.69.08-.32-.16-1.34-.49-2.55-1.56a9.5 9.5 0 0 1-1.77-2.18c-.18-.31-.02-.48.14-.64.14-.14.32-.37.48-.55.16-.18.21-.31.32-.52.1-.2.05-.39-.03-.54-.08-.16-.71-1.7-.97-2.33-.26-.6-.52-.52-.71-.53h-.61c-.21 0-.55.08-.84.39-.29.31-1.1 1.07-1.1 2.6 0 1.54 1.13 3.02 1.29 3.23.16.2 2.22 3.36 5.37 4.71.75.32 1.34.51 1.8.66.75.23 1.44.2 1.98.12.6-.09 1.88-.76 2.14-1.5.27-.74.27-1.37.19-1.5-.08-.13-.29-.21-.6-.37z"/></svg>';
+    document.body.appendChild(a);
+    // some quando os links do fim da página aparecem (não cobre o rodapé)
+    var rp = $('rodape');
+    if (rp && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { a.classList.toggle('is-fora', es[0].isIntersecting); }).observe(rp);
+  })();
   window.AEGO_AV_RESUMO = function (r) { LJ.avaliacao = r && r.total >= 1 ? { media: Number(r.media) || 0, total: r.total | 0 } : null; renderTrust(trustCfg || undefined); };
   // foto final: entra uma vez quando aparece (sem recalcular a cada quadro de rolagem)
   (function () {

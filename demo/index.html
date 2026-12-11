@@ -47,9 +47,11 @@
 <div id="intro" class="abertura" aria-hidden="true" data-sub="Agendamento online"></div>
 <div class="fundo" aria-hidden="true"><span class="fundo-luz"></span><span class="fundo-luz2"></span></div>
 
+<!-- v51: foto principal como papel de parede fixo atrás do topo; some suavemente ao rolar -->
+<div class="cp-papel" id="cpPapel" aria-hidden="true"><img class="cp-img" src="img/capa.webp" alt="" width="736" height="1102" fetchpriority="high" decoding="async" loading="eager"></div>
+
 <main id="fluxo" class="wrap">
   <header class="hero hz hz-capa" id="topo">
-    <div class="hz-foto" aria-hidden="true"><img class="hz-img" src="img/capa.webp" alt="" width="736" height="652" fetchpriority="high" decoding="async" loading="eager"></div>
     <div class="hz-txt">
       <p class="hz-eyebrow" data-loja="bairroCidade"></p>
       <h1 class="hz-nome" data-loja="nome"></h1>
@@ -141,6 +143,13 @@
     </form>
     <p class="av-aviso hidden" id="av-aviso"></p>
     <button class="btn opt hidden" type="button" id="av-entrar">Entrar na sua conta</button>
+  </section>
+
+  <!-- v51: fecho com foto e frase -->
+  <section class="fim" id="fim" aria-labelledby="fimT">
+    <h2 class="fim-t" id="fimT"><span class="fim-t1">Isto é</span> <em class="fim-t2">estilo.</em></h2>
+    <p class="fim-sub">Seu corte fala antes de você.</p>
+    <img class="fim-img" src="img/final.webp" alt="" width="736" height="450" loading="lazy" decoding="async">
   </section>
 
   <footer class="rp" id="rodape"></footer>
