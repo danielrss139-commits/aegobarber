@@ -70,7 +70,7 @@
     return {
       nome: nome, nomeCurto: txt(L.nomeCurto, 20) || nome, slogan: txt(L.slogan, 90),
       logo: caminhoOk(L.logo) ? L.logo : '', monograma: mono,
-      cor: /^#[0-9a-f]{6}$/i.test(L.corDestaque || '') ? L.corDestaque : '#7eb7d9',
+      cor: /^#[0-9a-f]{6}$/i.test(L.corDestaque || '') ? L.corDestaque : '#9c968b',
       whatsapp: zap.length >= 12 && zap.length <= 13 ? zap : '', ddd: zap.length >= 12 ? zap.slice(2, 4) : '',
       instagram: insta, email: /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(L.email || '') ? L.email : '',
       endereco: txt(L.endereco, 120), bairroCidade: txt(L.bairroCidade, 60), mapa: mapa,

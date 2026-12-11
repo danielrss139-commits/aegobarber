@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cadastrar minha barbearia · AEGO Barber</title>
 <meta name="description" content="Cadastre sua barbearia na AEGO Barber: agenda online e painel só seu.">
-<meta name="theme-color" content="#eef2f8">
+<meta name="theme-color" content="#acaaa6">
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/legal.css">
 <link rel="stylesheet" href="/planos.css">
@@ -13,7 +13,8 @@
 <script src="/precos.js" defer></script>
 <script src="cadastro.js" defer></script>
 <script src="/vitrine.js" defer></script>
-<link rel="stylesheet" href="/tema-claro.css">
+<link rel="stylesheet" href="/demo/tema-cinza.css?v=52">
+<link rel="stylesheet" href="/tema-claro.css?v=52">
 </head>
 <body>
 <div class="ceu" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span><span class="luz l3"></span></div>
@@ -44,9 +45,9 @@
     <section class="passo" data-passo="nome">
       <h1>Qual o nome da barbearia?</h1>
       <label>Nome da barbearia<input id="nome" maxlength="60" autocomplete="organization" placeholder="Ex.: Barbearia do Zé"></label>
-      <label>Link da sua agenda
-        <div class="link-campo"><span>aegobarber.pages.dev/b/</span><input id="slug" maxlength="40" autocapitalize="off" spellcheck="false" inputmode="url"></div>
-      </label>
+      <label for="slug">Link da sua agenda</label>
+      <div class="link-campo"><span class="link-pre" aria-hidden="true">aegobarber.pages.dev/b/</span><input id="slug" maxlength="40" placeholder="sua-barbearia" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" inputmode="url" enterkeyhint="next" aria-describedby="slugStatus"><button class="link-ir" type="submit" aria-label="Continuar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      <p class="link-vivo" id="slugVivo" aria-live="polite" hidden></p>
       <p class="status" id="slugStatus" aria-live="polite"></p>
     </section>
 

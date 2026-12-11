@@ -76,7 +76,7 @@
     if (ct.length) col.push('<div class="rp-bl"><h3>Contato</h3><p>' + ct.join('<br>') + '</p></div>');
     // v51: só os links numa linha (o endereço fica no topo; horários e contato não aparecem mais aqui)
     void col;
-    var lk = ['<li><a href="/privacidade.html">Política de privacidade</a></li>', '<li><a href="/termos.html">Termos</a></li>',
+    var lk = ['<li><a href="/privacidade.html">Privacidade</a></li>', '<li><a href="/termos.html">Termos</a></li>',
       ZAP ? '<li><a href="https://wa.me/' + esc(ZAP) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>' : '<li><a href="/ajuda.html">Ajuda</a></li>'];
     if (INSTA) lk.push('<li><a href="' + esc(INSTA) + '" target="_blank" rel="noopener noreferrer">Instagram</a></li>');
     $('rodape').innerHTML = '<div class="rp-in"><ul class="rp-links" aria-label="Links">' + lk.join('') + '</ul>' +

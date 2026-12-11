@@ -5,7 +5,7 @@
    - html.intro: abertura animada (1x por sessão em cada página), nunca com "reduzir movimento".
    - html.pausado: aba escondida -> animações contínuas param.
    - Tela de abertura do APP (#aegoSplash): só com o app instalado (standalone), 1x por abertura. Logo AEGO no centro,
-     fundo liso #fafaf8 (= background_color dos manifests), some assim que a página fica pronta (no máximo ~900 ms).
+     fundo liso #acaaa6 (= background_color dos manifests), some assim que a página fica pronta (no máximo ~900 ms).
      Quando ela aparece, a abertura animada (html.intro) não roda, para não somar duas aberturas.
    - Aplica cedo a cor de destaque e a imagem de fundo do loja.config.js (sem "piscar" a cor padrão). */
 (function (w, d) {
@@ -42,7 +42,7 @@
   try { splash = verSplash || (app && !sessionStorage.getItem('aego_splash')); if (splash) { sessionStorage.setItem('aego_splash', '1'); sessionStorage.setItem(chave, '1'); } } catch (e) { splash = false; }
   if (splash) {
     var t0 = Date.now(), sp = d.createElement('div'), est = d.createElement('style');
-    est.textContent = '#aegoSplash{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:#fafaf8;transition:opacity .22s ease}' +
+    est.textContent = '#aegoSplash{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:#acaaa6;transition:opacity .22s ease}' +
       '#aegoSplash.sai{opacity:0}#aegoSplash img{width:30vmin;max-width:132px;min-width:84px;height:auto}';
     sp.id = 'aegoSplash'; sp.setAttribute('aria-hidden', 'true');
     var im = d.createElement('img'); im.src = 'img/aego-escudo.png'; im.alt = ''; im.decoding = 'async';

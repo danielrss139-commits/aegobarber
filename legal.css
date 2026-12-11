@@ -1,17 +1,17 @@
 @font-face{font-family:"Hanken Grotesk";src:url(/demo/fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
-html,body{margin:0;background:#fafaf8;color:#151515;font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--cz-bg,#acaaa6);color:var(--cz-txt,#1d1d1f);font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:680px;margin:0 auto;padding:28px 20px calc(48px + env(safe-area-inset-bottom))}
 h1{font-size:26px;line-height:1.2;margin:8px 0 6px}
 h2{font-size:18px;margin:28px 0 6px}
-p,li{color:#333}
-a{color:#151515}
-.mini{font-size:13px;color:#777}
+p,li{color:var(--cz-txt2,#2f2f2f)}
+a{color:var(--cz-txt,#1d1d1f)}
+.mini{font-size:13px;color:var(--cz-txt2,#3f3f3f)}
 .topo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .topo img{width:34px;height:34px}
 .topo a{text-decoration:none;font-weight:600;letter-spacing:.2em;font-size:12px;text-transform:uppercase}
-details{background:#fff;border:1px solid #e6e4de;border-radius:14px;padding:14px 16px;margin:10px 0}
+details{background:var(--cz-card,#c3c1bd);border:1px solid rgba(29,29,31,.08);border-radius:14px;padding:14px 16px;margin:10px 0}
 summary{font-weight:600;cursor:pointer}
 details p{margin:10px 0 0}
-.botao{display:inline-block;background:#151515;color:#fff;text-decoration:none;padding:13px 18px;border-radius:14px;font-weight:600}
+.botao{display:inline-block;background:var(--grafite,#2b2b2b);color:#f1efeb;text-decoration:none;padding:13px 18px;border-radius:14px;font-weight:600}
 .simples{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center}

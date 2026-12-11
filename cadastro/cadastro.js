@@ -114,10 +114,24 @@
   var slugT = null, slugSeq = 0;
   $('nome').addEventListener('input', function () { if (!estado.slugManual) { $('slug').value = slugDe(this.value).replace(/-+$/, ''); checarSlug(); } });
   $('slug').addEventListener('input', function () { estado.slugManual = true; this.value = slugDe(this.value); checarSlug(); });
-  function statusSlug(txt, cls) { var s = $('slugStatus'); s.textContent = txt; s.className = 'status ' + (cls || ''); }
+  function statusSlug(txt, cls, link) {
+    var s = $('slugStatus'); s.textContent = txt; s.className = 'status ' + (cls || '');
+    if (link) { var sr = el('span', 'sr', ': aegobarber.pages.dev/b/' + link + '/'); s.appendChild(sr); }
+  }
+  function mostrarLink(s) {
+    var v = $('slugVivo'); v.textContent = ''; v.hidden = !s; if (!s) return;
+    v.appendChild(document.createTextNode('aegobarber.pages.dev/b/')); v.appendChild(el('b', '', s));
+  }
+  /* teclado do Android não cobre o campo */
+  ['nome', 'slug'].forEach(function (id) {
+    $(id).addEventListener('focus', function () { var c = this; setTimeout(function () { try { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { c.scrollIntoView(); } }, 300); });
+  });
+  /* vindo da tela inicial ("Garanta o link"): /cadastro/?nome=... já chega preenchido */
+  if (q.get('nome')) { $('nome').value = String(q.get('nome')).replace(/\s+/g, ' ').trim().slice(0, 60); $('slug').value = slugDe($('nome').value).replace(/-+$/, ''); checarSlug(); }
   function checarSlug() {
     clearTimeout(slugT); estado.slugLivre = null;
     var s = $('slug').value.replace(/-+$/, '');
+    mostrarLink(s);
     if (!s) { statusSlug(''); return Promise.resolve(false); }
     if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(s)) { statusSlug('Use de 3 a 40 letras, números ou hífen.', 'ruim'); estado.slugLivre = false; return Promise.resolve(false); }
     statusSlug('Conferindo…');
@@ -130,14 +144,14 @@
             if (seq !== slugSeq) return ok(estado.slugLivre);
             if (!j.ok) { statusSlug(j.erro === 'limite' ? 'Muitas tentativas. Espere alguns minutos.' : 'Não deu para conferir agora.', 'ruim'); estado.slugLivre = null; return ok(false); }
             estado.slugLivre = j.livre;
-            if (j.livre) statusSlug('Disponível: aegobarber.pages.dev/b/' + j.slug + '/', 'ok');
+            if (j.livre) statusSlug('Disponível', 'ok');
             else {
-              statusSlug('Esse link já está em uso.' + (j.sugestao ? ' Que tal "' + j.sugestao + '"?' : ''), 'ruim');
-              if (j.sugestao && !estado.slugManual) { $('slug').value = j.sugestao; estado.slugLivre = true; statusSlug('Disponível: aegobarber.pages.dev/b/' + j.sugestao + '/', 'ok'); }
+              statusSlug('Já em uso.' + (j.sugestao ? ' Que tal "' + j.sugestao + '"?' : ''), 'ruim');
+              if (j.sugestao && !estado.slugManual) { $('slug').value = j.sugestao; mostrarLink(j.sugestao); estado.slugLivre = true; statusSlug('“' + j.slug + '” já está em uso · este está disponível', 'ok'); }
             }
             ok(estado.slugLivre);
           }, function () { statusSlug('Sem conexão. Tente de novo.', 'ruim'); ok(false); });
-      }, 350);
+      }, 400);
     });
   }
 

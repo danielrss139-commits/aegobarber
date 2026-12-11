@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AEGO Barber · Agendamento online para barbearias</title>
 <meta name="description" content="Seus clientes marcam o horário pelo celular. Você acompanha tudo num painel só seu.">
-<meta name="theme-color" content="#eef2f8">
+<meta name="theme-color" content="#acaaa6">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/demo/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/demo/icons/apple-touch-icon.png?v=44">
@@ -17,29 +17,60 @@
 <link rel="stylesheet" href="/legal.css">
 <link rel="stylesheet" href="/planos.css">
 <script src="/vitrine.js" defer></script>
+<script src="/link-vivo.js?v=52" defer></script>
 <style>
 /* mesmo visual da página de planos */
 html{color-scheme:dark}
-html,body{background:#040506;color:#eef2f8}
+html,body{background:#040506;color:#f4f3f2}
 main{position:relative;z-index:1;max-width:760px;padding-top:calc(14px + env(safe-area-inset-top))}
 .nav-pl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 auto;max-width:360px;padding:6px 6px 6px 12px;border-radius:999px;
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   animation:subir .7s cubic-bezier(.2,.7,.2,1) both}
-.nav-pl .m{display:flex;align-items:center;gap:8px;color:#eef2f8;text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.28em}
+.nav-pl .m{display:flex;align-items:center;gap:8px;color:#f4f3f2;text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.28em}
 .nav-pl .m img{width:22px;height:22px;filter:invert(1);display:block}
-.nav-pl .d{color:#eef2f8;text-decoration:none;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08)}
+.nav-pl .d{color:#f4f3f2;text-decoration:none;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08)}
 .topo-i{text-align:center;margin:30px auto 0;max-width:460px;animation:subir .8s .1s cubic-bezier(.2,.7,.2,1) both}
-.topo-i .marca-i{font-size:11px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#b9d0ff}
+.topo-i .marca-i{font-size:11px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#dfddd9}
 .topo-i h1{font-size:clamp(30px,8.6vw,42px);line-height:1.08;letter-spacing:-.035em;font-weight:700;margin:12px 0 12px;color:#fff}
-.topo-i h1 em{font-style:normal;background:linear-gradient(180deg,#fff,#b9d0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.topo-i p{font-size:15px;line-height:1.55;color:rgba(222,230,242,.66);margin:0}
+.topo-i h1 em{font-style:normal;background:linear-gradient(180deg,#fff,#dfddd9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.topo-i p{font-size:15px;line-height:1.55;color:rgba(234, 233, 230,.66);margin:0}
 .palco{margin-top:30px}
 .cartao-pl .pilula + .pilula{margin-top:10px}
-.pilula.vazada{background:rgba(255,255,255,.06);color:#eef2f8;border:1px solid rgba(255,255,255,.16);box-shadow:none}
-.rodape-pl{text-align:center;font-size:12.5px;line-height:1.6;color:rgba(214,222,236,.58);margin:4px auto 0;max-width:460px;overflow-wrap:anywhere}
-.rodape-pl a{color:rgba(236,242,250,.8)}
+.pilula.vazada{background:rgba(255,255,255,.06);color:#f4f3f2;border:1px solid rgba(255,255,255,.16);box-shadow:none}
+.rodape-pl{text-align:center;font-size:12.5px;line-height:1.6;color:rgba(228, 226, 222,.58);margin:4px auto 0;max-width:460px;overflow-wrap:anywhere}
+.rodape-pl a{color:rgba(244, 243, 242,.8)}
+/* v52: "Garanta o link da sua barbearia" (vidro escuro sobre foto desfocada, estilo bio.site) */
+.gl{position:relative;overflow:hidden;isolation:isolate;margin:28px auto 0;max-width:520px;border-radius:28px;padding:30px 18px 22px;text-align:center;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(44, 41, 36,.22);background:#0f0e0d;animation:subir .8s .2s cubic-bezier(.2,.7,.2,1) both}
+.gl::before{content:"";position:absolute;inset:-40px;z-index:-2;background:url(/demo/img/capa.webp) center 30%/cover no-repeat;filter:blur(18px) saturate(.9) brightness(1.05);transform:scale(1.1)}
+.gl::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,8,11,.28),rgba(6,8,11,.62))}
+.gl .gl-sob{font-size:10.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.72);margin:0}
+.gl h2{font-size:clamp(26px,7.4vw,34px);line-height:1.12;font-weight:300;letter-spacing:-.025em;color:#fff;margin:12px auto 22px;max-width:380px}
+.gl-form{margin:0}
+.gl-rot{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gl-pilula{display:flex;align-items:center;gap:0;min-height:56px;padding:6px 6px 6px 18px;border-radius:999px;text-align:left;
+  border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:border-color .2s ease,background .2s ease}
+.gl-pilula:focus-within{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.1)}
+.gl-pre{flex:none;color:#fff;font-weight:500;font-size:clamp(12px,3.6vw,16px);white-space:nowrap;letter-spacing:-.01em}
+.gl .gl-pilula input{flex:1 1 auto;min-width:64px;width:auto;margin:0!important;padding:10px 6px 10px 1px!important;border:0!important;border-radius:0!important;background:none!important;
+  color:#fff!important;font:400 16px "Hanken Grotesk",system-ui,sans-serif!important;letter-spacing:-.01em;outline:0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}
+.gl .gl-pilula input::placeholder{color:rgba(255,255,255,.42)!important}
+.gl-ir{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0f0e0d;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s ease}
+.gl-ir:active{transform:scale(.94)}
+.gl-ir:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+.gl-ir svg{display:block}
+.gl-vivo{margin:12px 0 0;font-size:13px;line-height:1.45;color:rgba(255,255,255,.7)!important;overflow-wrap:anywhere}
+.gl-vivo b{color:#fff;font-weight:600}
+.gl-status{margin:4px 0 0;min-height:1.3em;font-size:12.5px;color:rgba(255,255,255,.55)!important}
+.gl-status.ok{color:#9be8b4!important}.gl-status.ok::before{content:"● ";font-size:9px;vertical-align:1px}
+.gl-status.ruim{color:#ffb4ac!important}
+.gl-mini{margin:14px 0 0;font-size:12px;color:rgba(255,255,255,.5)!important}
+.gl-mini a{color:rgba(255,255,255,.75)!important;text-decoration:none}
+@media (max-width:374px){.gl{padding:26px 12px 20px}.gl-pilula{padding-left:14px}.gl-ir{width:40px;height:40px}}
+@media (prefers-reduced-motion:reduce){.gl{animation:none}}
 </style>
-<link rel="stylesheet" href="/tema-claro.css">
+<link rel="stylesheet" href="/demo/tema-cinza.css?v=52">
+<link rel="stylesheet" href="/tema-claro.css?v=52">
 </head>
 <body>
 <div class="ceu" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span><span class="luz l3"></span></div>
@@ -51,6 +82,22 @@ main{position:relative;z-index:1;max-width:760px;padding-top:calc(14px + env(saf
   <h1>Sua barbearia com <em>agendamento online</em></h1>
   <p>Seus clientes marcam o horário pelo celular, sem precisar de mensagem. Você acompanha tudo num painel só seu.</p>
 </div>
+
+<section class="gl" aria-labelledby="glTit">
+  <p class="gl-sob">Crie a agenda da sua barbearia</p>
+  <h2 id="glTit">Garanta o link da sua barbearia</h2>
+  <form class="gl-form" id="glForm" action="/cadastro/" method="get" novalidate>
+    <label class="gl-rot" for="glNome">Nome da barbearia (vira o link aegobarber.pages.dev/b/…)</label>
+    <div class="gl-pilula">
+      <span class="gl-pre" aria-hidden="true">aegobarber.pages.dev/b/</span>
+      <input id="glNome" name="nome" type="text" maxlength="60" placeholder="sua-barbearia" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="glVivo glStatus">
+      <button class="gl-ir" type="submit" aria-label="Continuar o cadastro com este link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </form>
+  <p class="gl-vivo" id="glVivo" aria-live="polite" hidden></p>
+  <p class="gl-status" id="glStatus" aria-live="polite"></p>
+  <p class="gl-mini"><a href="/planos.html">Planos</a> · <a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a></p>
+</section>
 
 <div class="palco">
   <h2 class="palavra" data-anim>AEGO</h2>

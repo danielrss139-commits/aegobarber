@@ -117,7 +117,7 @@ export function qrMatriz(texto) {
   return m;
 }
 
-export function qrSvg(texto, cor = '#0f1b2d') {
+export function qrSvg(texto, cor = '#211f1b') {
   const m = qrMatriz(texto), n = m.length, b = 4, t = n + b * 2;
   let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + b} ${y + b}h1v1h-1z`;

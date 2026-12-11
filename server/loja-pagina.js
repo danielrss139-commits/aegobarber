@@ -49,7 +49,7 @@ function manifesto(l, painel) {
     name: painel ? l.nome + ' · Painel' : l.nome, short_name: (painel ? 'Painel ' : '') + nomeCurtoDe(parse(l.dados, {}).nomeCurto || l.nome, 12),
     description: painel ? 'Agenda, atendimentos e caixa da barbearia.' : 'Marque seu horário em um minuto.',
     lang: 'pt-BR', id: './' + (painel ? 'painel.html' : ''), start_url: painel ? 'painel.html' : './', scope: './', display: 'standalone', orientation: 'portrait',
-    background_color: painel ? '#fafaf8' : '#07131d', theme_color: painel ? '#fafaf8' : '#07131d',
+    background_color: '#acaaa6', theme_color: painel ? '#acaaa6' : '#7a7976',
     icons: [
       { src: 'icons/icon-192.png?v=44', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: 'icons/icon-512.png?v=44', sizes: '512x512', type: 'image/png', purpose: 'any' },

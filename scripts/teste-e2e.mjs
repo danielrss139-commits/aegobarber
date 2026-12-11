@@ -117,6 +117,11 @@ const dup = await new Ator('x', '10.0.1.3').req('POST', '/api/cadastro', { t: Da
   whatsapp: '71999990009', bairroCidade: 'Centro · Salvador', endereco: 'Rua X, 1', slug: LOJAS.A.slug, email: 'outra@loja.test', senha: 'Outra!Senha2026', numBarbeiros: 1,
   servicos: [{ nome: 'Corte', preco: 40, duracao: 30 }], horarios: HOR });
 checa(dup.s === 409, 'slug de A não pode ser usado por outra loja', dup);
+// v52: link ao vivo (tela inicial e cadastro) usa a mesma regra do servidor e mostra a sugestão quando o link já existe
+const lv = await new Ator('lv', '10.0.1.9').req('GET', '/api/cadastro/slug?s=' + encodeURIComponent('Barbearia São João') + '&nome=' + encodeURIComponent('Barbearia São João'));
+checa(lv.j.ok && lv.j.slug === 'barbearia-sao-joao' && lv.j.livre === true, 'link ao vivo: "Barbearia São João" vira barbearia-sao-joao', lv);
+const lv2 = await new Ator('lv', '10.0.1.9').req('GET', '/api/cadastro/slug?s=' + LOJAS.A.slug + '&nome=' + encodeURIComponent(LOJAS.A.nome));
+checa(lv2.j.livre === false && lv2.j.sugestao === LOJAS.A.slug + '-2', 'link ao vivo: link em uso sugere -2', lv2);
 checa((await visit.req('GET', '/api/l/' + LOJAS.A.slug + '/servicos')).s === 423, 'loja em análise: agenda fechada');
 checa((await visit.pag(LOJAS.A.slug, '')).t.includes('em análise'), 'página em análise');
 
@@ -355,7 +360,7 @@ secao('notificações: inscrição só na própria loja/sessão, aviso ao barbei
   const man = JSON.parse((await new Ator('c', '10.0.4.9').pag(LOJAS.A.slug, 'manifest.json')).t);
   const manC = JSON.parse((await new Ator('c', '10.0.4.9').pag(LOJAS.A.slug, 'manifest-cliente.json')).t);
   checa(man.name === LOJAS.A.nome + ' · Painel' && man.start_url === 'painel.html' && man.scope === './' && manC.name === LOJAS.A.nome && manC.start_url === './' &&
-    manC.icons.some((i) => i.purpose === 'maskable') && man.background_color === '#fafaf8', 'manifests da loja: nome, start_url/scope e ícones', [man, manC]);
+    manC.icons.some((i) => i.purpose === 'maskable') && man.background_color === '#acaaa6', 'manifests da loja: nome, start_url/scope e ícones', [man, manC]);
   // limpeza: horários artificiais não atrapalham o resto
   sq.prepare(`DELETE FROM agendamentos WHERE id LIKE 'lm-%'`).run();
   checa(conta('cliente_id = ?', idCliA) === 1, 'inscrição do cliente de A segue só na loja A');
