@@ -60,7 +60,7 @@ input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0 8px 0 
 input[type=file]{padding:10px;font-size:14px;color:rgba(236, 235, 232,.75)}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 /* v52: link ao vivo em pílula (estilo bio.site): prefixo fixo + slug + botão redondo de seta */
-.link-campo{display:flex;align-items:center;margin:6px 0 14px;min-height:54px;padding:5px 5px 5px 16px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.link-campo{display:flex;align-items:center;margin:6px 0 14px;min-height:54px;padding:5px 5px 5px 16px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;overflow:clip}
 .link-campo .link-pre{flex:none;color:#f8f8f7;font-weight:600;font-size:clamp(12px,3.6vw,16px);white-space:nowrap;letter-spacing:-.01em}
 .link-campo input{flex:1 1 auto;width:auto;min-width:64px;border:0;margin:0;padding:10px 6px 10px 1px;background:none;border-radius:0;font-size:16px!important;letter-spacing:-.01em}
 .link-campo input:focus{outline:0}.link-campo:focus-within{outline:2px solid rgba(236, 235, 233,.85);outline-offset:1px}
@@ -113,3 +113,15 @@ html{-webkit-tap-highlight-color:transparent}
 button,a,label,summary,select,[role=radio],[role=button],.pilula,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 :focus:not(:focus-visible){outline:none}
 :focus-visible{outline:2px solid rgba(31, 29, 25,.35);outline-offset:2px}
+
+/* v54: teclado aberto (html.teclado, cadastro.js): tudo compacto para a pílula, o título e o botão caberem acima do teclado.
+   Sem altura fixa em vh e sem overflow cortando: a página só rola. */
+html.teclado .cab-in{height:46px}
+html.teclado .quiz{padding-top:10px}
+html.teclado .quiz h1{font-size:22px;line-height:1.2;margin:2px 0 8px}
+html.teclado .quiz .ajuda{margin-bottom:8px}
+html.teclado label{margin-bottom:10px}
+html.teclado .link-campo{margin:4px 0 10px}
+html.teclado .nav{padding-top:10px;padding-bottom:8px}
+html.teclado .nav .botao,html.teclado .voltar{min-height:44px}
+html.teclado #quiz{padding-bottom:72px}

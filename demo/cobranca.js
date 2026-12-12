@@ -144,7 +144,9 @@
       timer = setTimeout(checar, r && r.bloqueada ? 30000 : 10 * 60000);
     });
   }
-  d.addEventListener('visibilitychange', function () { if (!d.hidden) checar(); });
-  if (w.DB && w.DB.aoMudarAuth) w.DB.aoMudarAuth(function (s) { if (s && s.barbeiro) checar(); else limpar(); });
-  checar();
+  // v54: só pergunta com o barbeiro logado (antes pedia na tela de login e o console mostrava 401)
+  var logado = false;
+  d.addEventListener('visibilitychange', function () { if (!d.hidden && logado) checar(); });
+  if (w.DB && w.DB.aoMudarAuth) w.DB.aoMudarAuth(function (s) { logado = !!(s && s.barbeiro); if (logado) checar(); else { clearTimeout(timer); limpar(); } });
+  else checar();
 })(window, document);

@@ -29,13 +29,6 @@
   function pedir() { if (!raf) raf = requestAnimationFrame(atualizar); }
   var mo = new MutationObserver(pedir);
   passos.forEach(function (s) { mo.observe(s, { attributes: true, attributeFilter: ['class'] }); });
-  // entrada suave dos cartões ao rolar (uma vez só)
-  if (!reduz && 'IntersectionObserver' in window) {
-    passos.forEach(function (s) { s.classList.add('tr-esconde'); });
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('tr-entra'); e.target.classList.remove('tr-esconde'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: .05 });
-    passos.forEach(function (s) { io.observe(s); });
-  }
+  // v54: a entrada das etapas (abrir a folha, cascata, etapa nova deslizando) fica em anima.js
   pedir(); setTimeout(pedir, 600);
 })();

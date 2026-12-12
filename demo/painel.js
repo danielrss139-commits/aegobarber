@@ -812,7 +812,7 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
     bip();
     try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
     if (suporte() && Notification.permission === 'granted') {
-      var opts = { body: corpo, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'ag-' + (a.id || 'teste'), data: { url: 'painel.html' } };
+      var opts = { body: corpo, icon: 'icons/aego-maskable-192.png', badge: 'icons/aego-any-192.png', tag: 'ag-' + (a.id || 'teste'), data: { url: 'painel.html' } };
       if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         navigator.serviceWorker.ready.then(function (reg) { return reg.showNotification('Novo horário', opts); })
           .catch(function () { try { new Notification('Novo horário', opts); } catch (e) {} });

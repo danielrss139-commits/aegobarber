@@ -1,0 +1,50 @@
+/* AEGO Barber · v54 · movimento PERCEPTÍVEL (300–450 ms, só transform/opacity). Carregado por último.
+   Vale também no modo leve (html.lite): só "reduzir movimento" desliga (bloco no fim). */
+:root { --ag-e: cubic-bezier(.22, 1, .36, 1); }
+@keyframes agFolha { from { opacity: 0; transform: translate3d(0, 64px, 0) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes agSobe { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: none; } }
+@keyframes agLado { from { opacity: 0; transform: translate3d(48px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes agChip { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.9); } to { opacity: 1; transform: none; } }
+
+/* base: as etapas ficam visíveis (antes dependiam da animação .rise/.tr-entra, desligada por outra regra com !important);
+   a entrada agora é a de abrir a folha, abaixo */
+.pg-cliente .trilha > .step.rise { opacity: 1; transform: none; }
+/* abrir a folha do agendamento ("Agendar horário") */
+.pg-cliente #trilha.ag-pre > .step { opacity: 0 !important; }
+.pg-cliente #trilha.ag-abre > #s1.step { animation: agFolha .44s var(--ag-e) both !important; transform-origin: 50% 0; }
+.pg-cliente #trilha.ag-abre #servicos > li { animation: agSobe .4s var(--ag-e) both !important; animation-timeline: auto !important;
+  animation-delay: calc(200ms + var(--k, 0) * 60ms) !important; }
+.pg-cliente #trilha.ag-abre > .step:not(#s1) { animation: agSobe .4s var(--ag-e) both !important; animation-delay: calc(240ms + var(--k, 0) * 60ms) !important; }
+
+/* etapa que libera: conteúdo entra de lado; dias/barbeiros em cascata */
+.pg-cliente .trilha .step.ag-lado > :not(.step-head) { animation: agLado .42s var(--ag-e) both !important; }
+.pg-cliente .trilha .step.ag-lado .chips > .chip,
+.pg-cliente .trilha .step.ag-lado .equipe > .eq { animation: agChip .38s var(--ag-e) both !important; animation-delay: calc(110ms + var(--k, 0) * 50ms) !important; }
+.pg-cliente .trilha .step.ag-lado .step-head .tn { animation: agChip .36s var(--ag-e) both; }
+
+/* chips de horário em cascata (agendar.js põe .tilt-in e --i quando muda o dia/serviço) */
+.pg-cliente .slots .slot.tilt-in { animation: agChip .36s var(--ag-e) both !important; animation-delay: calc(var(--i, 0) * 45ms) !important; }
+
+/* toque: afunda 3% (scale .97) e volta */
+.pg-cliente .row.sc, .pg-cliente .eq, .pg-cliente .slot, .pg-cliente .chip, .pg-cliente .opt, .pg-cliente .btn, .pg-cliente .hz-bt,
+.pg-painel .kpi, .pg-painel .ag, .pg-painel .btn { transition: transform .16s var(--ag-e); }
+.pg-cliente .row.sc:active, .pg-cliente .eq:active, .pg-cliente .slot:active, .pg-cliente .chip:active, .pg-cliente .opt:active,
+.pg-cliente .btn:active, .pg-cliente .hz-bt:active, .pg-painel .kpi:active, .pg-painel .ag:active, .pg-painel .btn:active { transform: scale(.97) !important; }
+
+/* painel (e vitrine): cascata com mais presença (movimento.js põe .mv → .mv-in, --mv-i = posição) */
+.mv { opacity: 0; transform: translate3d(0, 20px, 0) scale(.98); }
+.mv.mv-in { opacity: 1; transform: none; transition: opacity .42s var(--ag-e), transform .42s var(--ag-e) !important; transition-delay: calc(var(--mv-i, 0) * 60ms) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-cliente #trilha.ag-pre > .step { opacity: 1 !important; }
+  .pg-cliente #trilha.ag-abre > .step, .pg-cliente #trilha.ag-abre #servicos > li, .pg-cliente .trilha .step.ag-lado > :not(.step-head),
+  .pg-cliente .trilha .step.ag-lado .chips > .chip, .pg-cliente .trilha .step.ag-lado .equipe > .eq, .pg-cliente .slots .slot.tilt-in { animation: none !important; }
+  .mv, .mv.mv-in { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* painel: o lugar dos números (KPIs) já existe antes deles chegarem — as seções de baixo não pulam quando a cascata entra */
+.pg-painel #kpis:empty { min-height: 262px; }
+@media (min-width: 700px) { .pg-painel #kpis:empty { min-height: 142px; } }
+
+/* 360px: nota da etapa Serviço numa linha só */
+@media (max-width:380px){ .pg-cliente #s1 .step-note{font-size:10.5px;white-space:nowrap} }

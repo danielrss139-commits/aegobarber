@@ -2,11 +2,8 @@
    - html.lite: aparelho fraco (≤4 núcleos ou ≤4 GB, ou sem backdrop-filter) -> mesmo vidro translúcido com desfoque menor
      (10px), fundo parado, sem tilt 3D. Nunca vira cartão sólido.
      Forçar no celular: ?lite=1 (liga) ou ?lite=0 (desliga) — fica salvo no aparelho; ?lite=auto volta ao automático.
-   - html.intro: abertura animada (1x por sessão em cada página), nunca com "reduzir movimento".
+   - v54: abertura animada = entrada.js (site e app). boot.js não cria mais splash nem html.intro.
    - html.pausado: aba escondida -> animações contínuas param.
-   - Tela de abertura do APP (#aegoSplash): só com o app instalado (standalone), 1x por abertura. Logo AEGO no centro,
-     fundo liso #acaaa6 (= background_color dos manifests), some assim que a página fica pronta (no máximo ~900 ms).
-     Quando ela aparece, a abertura animada (html.intro) não roda, para não somar duas aberturas.
    - Aplica cedo a cor de destaque e a imagem de fundo do loja.config.js (sem "piscar" a cor padrão). */
 (function (w, d) {
   'use strict';
@@ -35,37 +32,11 @@
   var reduz = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var chave = 'bt_intro_' + (html.getAttribute('data-intro') || '');
 
-  /* ---------- tela de abertura do app instalado ---------- */
+  /* ---------- v54: abertura ----------
+     A tela de entrada (site e app instalado) agora é a de entrada.js, carregado logo depois deste arquivo
+     (mesma coreografia da abertura do AEGO Patrimônio). Aqui não há mais splash nem html.intro. */
   var app = (w.matchMedia && w.matchMedia('(display-mode: standalone)').matches) || n.standalone === true;
-  var verSplash = /(?:^|[?&])splash=1(?:&|$)/.test(w.location.search.slice(1));   // pré-visualização no navegador
   var splash = false;
-  try { splash = verSplash || (app && !sessionStorage.getItem('aego_splash')); if (splash) { sessionStorage.setItem('aego_splash', '1'); sessionStorage.setItem(chave, '1'); } } catch (e) { splash = false; }
-  if (splash) {
-    var t0 = Date.now(), sp = d.createElement('div'), est = d.createElement('style');
-    est.textContent = '#aegoSplash{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:#acaaa6;transition:opacity .22s ease}' +
-      '#aegoSplash.sai{opacity:0}#aegoSplash img{width:30vmin;max-width:132px;min-width:84px;height:auto}';
-    sp.id = 'aegoSplash'; sp.setAttribute('aria-hidden', 'true');
-    var im = d.createElement('img'); im.src = 'img/aego-escudo.png'; im.alt = ''; im.decoding = 'async';
-    sp.appendChild(im);
-    (d.head || html).appendChild(est); html.appendChild(sp);
-    var saiu = false;
-    var sair = function () {
-      if (saiu) return; saiu = true;
-      if (reduz) { sp.remove(); return; }
-      sp.classList.add('sai'); setTimeout(function () { sp.remove(); }, 240);
-    };
-    var pronto = function () { setTimeout(sair, Math.max(0, 280 - (Date.now() - t0))); };   // breve, sem piscar
-    if (d.readyState !== 'loading') pronto(); else d.addEventListener('DOMContentLoaded', pronto);
-    setTimeout(sair, 660);   // teto: 660 ms + 240 ms de fade = ~900 ms
-  }
-
-  try {
-    if (!splash && html.hasAttribute('data-intro') && !reduz && !sessionStorage.getItem(chave)) {
-      html.classList.add('intro');
-      // segurança: se algo falhar, nunca deixa a página escondida
-      setTimeout(function () { html.classList.remove('intro'); var i = d.getElementById('intro'); if (i) i.remove(); }, 3200);
-    }
-  } catch (e) { html.classList.remove('intro'); }
 
   /* ---------- v53: entrada sem pulos ----------
      - Topo do cliente: o texto espera as fontes (Hanken/Cormorant) para não trocar de fonte e pular na frente do cliente.

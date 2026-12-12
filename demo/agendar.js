@@ -13,7 +13,7 @@
   var ZAP = LJ.whatsapp, MAPS = LJ.mapa, INSTA = LJ.instagram ? 'https://www.instagram.com/' + LJ.instagram : '';
   var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var lite = html.classList.contains('lite');   // aparelho fraco (boot.js): sem entradas animadas
-  var calmo = reduz || lite;
+  var calmo = reduz;   // v54: modo leve (lite) não desliga mais a rolagem suave nem as entradas: só "reduzir movimento" desliga
 
   var st = { servicos: [], cfg: null, servico: null, data: null, inicio: null, livres: [], enviando: false };
 

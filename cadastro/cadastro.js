@@ -122,10 +122,46 @@
     var v = $('slugVivo'); v.textContent = ''; v.hidden = !s; if (!s) return;
     v.appendChild(document.createTextNode('aegobarber.pages.dev/b/')); v.appendChild(el('b', '', s));
   }
-  /* teclado do Android não cobre o campo */
-  ['nome', 'slug'].forEach(function (id) {
-    $(id).addEventListener('focus', function () { var c = this; setTimeout(function () { try { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { c.scrollIntoView(); } }, 300); });
+  /* v54: teclado do celular aberto (Android: interactive-widget=resizes-content + visualViewport)
+     - html.teclado: cabeçalho, título e botões ficam compactos (nada corta: sem altura fixa, sem overflow escondendo)
+     - o campo focado fica entre o cabeçalho e o botão "Continuar", com o título do passo visível sempre que couber */
+  var vv = window.visualViewport, altMax = 0, largAnt = 0;
+  function altura() { return vv ? vv.height : window.innerHeight; }
+  function campoFocado() { var a = document.activeElement; return a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'file' ? a : null; }
+  function mostrarCampo(c) {
+    if (!c || !c.getBoundingClientRect) return;
+    var passo = c.closest('.passo'), h1 = passo && passo.querySelector('h1');
+    var cab = document.querySelector('.cab'), nav = $('nav');
+    var topo = (cab ? cab.getBoundingClientRect().bottom : 0) + 8;
+    var base = Math.min(altura(), nav && !nav.classList.contains('hidden') ? nav.getBoundingClientRect().top + 14 : altura()) - 8;
+    var alvo = c.closest('.link-campo') || c, r = alvo.getBoundingClientRect();
+    var extra = alvo.classList.contains('link-campo') ? 46 : 0;   // linha do link ao vivo + "Disponível" logo abaixo
+    var dy = 0;
+    if (h1) dy = h1.getBoundingClientRect().top - topo;                  // título do passo logo abaixo do cabeçalho
+    if (r.bottom + extra - dy > base) dy = r.bottom + extra - base;       // não coube: prioriza o campo
+    if (r.top - dy < topo) dy = r.top - topo;
+    if (Math.abs(dy) > 2) window.scrollBy(0, dy);
+  }
+  function medirTeclado() {
+    var h = altura(), l = vv ? vv.width : window.innerWidth;
+    if (Math.abs(l - largAnt) > 40) { altMax = 0; largAnt = l; }      // girou o aparelho: mede de novo
+    altMax = Math.max(altMax, h);
+    var aberto = !!campoFocado() && h < altMax * 0.8;
+    document.documentElement.classList.toggle('teclado', aberto);
+    return aberto;
+  }
+  var tFoco = 0;
+  document.addEventListener('focusin', function () {
+    var c = campoFocado(); if (!c) return;
+    clearTimeout(tFoco); tFoco = setTimeout(function () { medirTeclado(); mostrarCampo(campoFocado()); }, 320);
   });
+  document.addEventListener('focusout', function () { setTimeout(medirTeclado, 60); });
+  (vv || window).addEventListener('resize', function () {
+    var era = document.documentElement.classList.contains('teclado');
+    var agora = medirTeclado();
+    if (agora || era !== agora) { var c = campoFocado(); if (c) requestAnimationFrame(function () { mostrarCampo(c); }); }
+  });
+  medirTeclado();
   /* vindo da tela inicial ("Garanta o link"): /cadastro/?nome=... já chega preenchido */
   if (q.get('nome')) { $('nome').value = String(q.get('nome')).replace(/\s+/g, ' ').trim().slice(0, 60); $('slug').value = slugDe($('nome').value).replace(/-+$/, ''); checarSlug(); }
   function checarSlug() {

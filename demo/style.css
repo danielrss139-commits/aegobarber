@@ -635,8 +635,7 @@ html.lite .opt, html.lite .trust li { -webkit-backdrop-filter: blur(10px) satura
 html.lite .fundo-luz, html.lite .fundo-luz2 { animation: none !important; }
 html.lite .opt.is-press, html.lite .t3d.is-press, html.lite .ag.is-press { transform: translateY(1px) scale(.97); }
 html.lite .pulse::after { animation: none; opacity: 0; }
-html.lite .reveal { opacity: 1; transform: none; transition: none; }
-html.lite .tilt-in, html.lite .cal-grade .cal-d, html.lite .cal-grade { animation: none !important; }
+/* v54: o modo leve só diminui o desfoque e para o fundo; as entradas curtas (transform/opacity) continuam (antes sumiam no celular) */
 html.lite .logo { filter: none; }
 html.lite .rgx .vl { filter: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

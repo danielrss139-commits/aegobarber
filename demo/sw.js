@@ -3,11 +3,11 @@
    SÓ guarda os arquivos do próprio site listados em SHELL. Nunca intercepta
    nem guarda Firestore, Auth, SDK do Firebase (gstatic) ou qualquer outro domínio.
    Ao mudar arquivos do site, aumente o número em CACHE para os celulares pegarem a versão nova. */
-var CACHE = 'bt-shell-v53';
+var CACHE = 'bt-shell-v54';
 var SHELL = [
   './', 'index.html', 'agendar.html', 'painel.html', 'conta.html', 'conta.js', 'contas.js', 'contas.css', 'style.css', 'manifest.json', 'manifest-cliente.json', 'db-api.js', 'extras.js', 'push.js', 'img/aego-escudo.png',
   'aego-pro.css', 'icones.js', 'produto3d.js', 'painel-pro.js', 'loja-produtos.js',
-  'loja.config.js', 'boot.js', 'movimento.js', 'comum.js', 'db-firebase.js', 'db-demo.js', 'firebase-config.js', 'agendar.js', 'trilha.js', 'avaliacoes.js', 'saudacao.js', 'painel.js',
+  'loja.config.js', 'boot.js', 'entrada.js', 'anima.js', 'anima.css', 'movimento.js', 'comum.js', 'db-firebase.js', 'db-demo.js', 'firebase-config.js', 'agendar.js', 'trilha.js', 'avaliacoes.js', 'saudacao.js', 'painel.js',
   'fonts/hanken-grotesk.woff2',
   'fonts/cormorant-italic.woff2', 'img/capa.webp', 'img/capa-1600.webp', 'img/final.webp', 'img/final-cinza.webp', 'tema-cinza.css',
   'icons/icon-192.png', 'icons/aego-any-192.png', 'icons/aego-any-512.png', 'icons/aego-maskable-192.png', 'icons/aego-maskable-512.png', 'icons/aego-fav-32.png', 'icons/aego-apple-180.png'
@@ -52,7 +52,7 @@ self.addEventListener('push', function (e) {
   try { m = e.data ? e.data.json() : {}; } catch (er) { m = { body: e.data ? e.data.text() : '' }; }
   var titulo = String(m.title || 'AEGO Barber').slice(0, 80);
   e.waitUntil(self.registration.showNotification(titulo, {
-    body: String(m.body || '').slice(0, 240), icon: 'icons/icon-192.png?v=44', badge: 'icons/icon-192.png?v=44',
+    body: String(m.body || '').slice(0, 240), icon: 'icons/aego-maskable-192.png?v=54', badge: 'icons/aego-any-192.png?v=54',
     tag: m.tag ? String(m.tag).slice(0, 64) : undefined, renotify: !!m.tag, data: { url: m.url || '' }
   }));
 });

@@ -1,5 +1,5 @@
 /* AEGO Barber · v53 · movimento leve
-   Entrada em cascata dos cartões (fade + subida de 10 px, 50 ms entre um e outro) quando aparecem na tela.
+   Entrada em cascata dos cartões (v54: fade + subida de 20 px, 420 ms, 60 ms entre um e outro) quando aparecem na tela.
    Vale para os produtos da vitrine e os cartões do painel; serviços, horários, barbeiros (tilt-in) e etapas já têm a sua (mesmo ritmo no CSS).
    Só transform/opacity · nunca atrasa o clique (o cartão já está no lugar, só fica transparente) · respeita "reduzir movimento". */
 (function (w, d) {
@@ -15,7 +15,7 @@
       var el = e.target;
       requestAnimationFrame(function () { el.classList.add('mv-in'); });
       // limpa as classes quando termina (não deixa transform preso no cartão)
-      setTimeout(function () { el.classList.remove('mv', 'mv-in'); el.style.removeProperty('--mv-i'); }, 420 + (parseInt(el.style.getPropertyValue('--mv-i'), 10) || 0) * 50);
+      setTimeout(function () { el.classList.remove('mv', 'mv-in'); el.style.removeProperty('--mv-i'); }, 520 + (parseInt(el.style.getPropertyValue('--mv-i'), 10) || 0) * 60);
     });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
 
