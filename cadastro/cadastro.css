@@ -125,3 +125,9 @@ html.teclado .link-campo{margin:4px 0 10px}
 html.teclado .nav{padding-top:10px;padding-bottom:8px}
 html.teclado .nav .botao,html.teclado .voltar{min-height:44px}
 html.teclado #quiz{padding-bottom:72px}
+/* v56: no PC os dois planos ficavam espremidos na coluna de 520 px (cartões de ~240 px, texto quebrando muito);
+   o passo do plano usa 780 px de largura, o resto do cadastro continua estreito */
+@media (min-width:900px){.passo[data-passo="plano"] .palco{margin-left:-130px;margin-right:-130px}}
+/* v56: o cartão é um <button>; o conteúdo ficava centralizado na vertical e o "Próprio" começava 19 px mais baixo
+   que o "Básico" (títulos e botões desalinhados lado a lado). Agora começa no topo e o botão fica embaixo */
+.plano-op.cartao-pl{display:flex!important;flex-direction:column;justify-content:flex-start!important;align-items:stretch}

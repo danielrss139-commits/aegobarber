@@ -9,12 +9,13 @@
   function brl(v) { return 'R$ ' + num(v); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   /* número do preço: conta do valor antigo até o novo (só opacidade/transform no CSS) */
-  function animarPreco(alvo, de, para) {
+  function animarPreco(alvo, de, para, primeira) {
     if (calmo || de === para || !isFinite(de)) { alvo.textContent = num(para); return; }
-    alvo.classList.remove('troca'); void alvo.offsetWidth; alvo.classList.add('troca');
-    var t0 = performance.now(), dur = 420;
+    if (!primeira) { alvo.classList.remove('troca'); void alvo.offsetWidth; alvo.classList.add('troca'); }
+    var t0 = performance.now() + (primeira ? 380 : 0), dur = primeira ? 1100 : 420;
+    if (primeira) alvo.textContent = num(0);
     (function passo(t) {
-      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      var k = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 3);
       alvo.textContent = num(k < 1 ? de + (para - de) * e : para);
       if (k < 1) requestAnimationFrame(passo);
     })(t0);
@@ -35,7 +36,9 @@
     Object.keys(T.planos).forEach(function (id) {
       var pl = T.planos[id], v = pl.valores[per];
       var alvo = document.querySelector('[data-preco="' + id + '"]');
-      animarPreco(alvo.querySelector('.num'), ultimo[id], v); ultimo[id] = v;
+      // v56: na abertura o preço conta de 0 até o valor (junto com a entrada dos cartões)
+      var prim = !(id in ultimo);
+      animarPreco(alvo.querySelector('.num'), prim ? 0 : ultimo[id], v, prim); ultimo[id] = v;
       alvo.querySelector('.suf').textContent = P.sufixo;
       var ex = document.querySelector('[data-extra="' + id + '"]'); ex.textContent = '';
       if (P.selo) ex.appendChild(el('span', 'gratis', P.selo));

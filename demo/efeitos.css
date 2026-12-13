@@ -1,0 +1,45 @@
+/* AEGO Barber · v56 · efeitos premium (texto, flutuação, tilt, brilho) — usado em /, /planos, /cadastro/, cliente e painel.
+   Sem dependências; só transform/opacity (o desfoque das letras dura só a entrada). Desliga com "reduzir movimento".
+   Não depende de html.lite. Os elementos ganham as classes pelo efeitos.js. */
+:root { --ef-e: cubic-bezier(.16, 1, .3, 1); }
+
+/* ---------- 1. título revelando por letra (split + desfoque → nítido + subida) ---------- */
+.ef-txt .ef-p { display: inline-block; white-space: nowrap; }            /* palavra: não quebra no meio */
+.ef-txt .ef-l { display: inline-block; opacity: 0; transform: translate3d(0, .42em, 0); filter: blur(6px); }
+.ef-txt.ef-on .ef-l { animation: efLetra .8s var(--ef-e) both; animation-delay: calc(var(--ef-d, 0ms) + var(--n, 0) * 24ms); }
+.ef-txt.ef-fim .ef-l { opacity: 1; transform: none; filter: none; animation: none; }
+@keyframes efLetra { 0% { opacity: 0; transform: translate3d(0, .42em, 0); filter: blur(6px); } 60% { filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+/* texto em degradê (h1 em da tela inicial): cada letra leva o mesmo degradê do pai */
+.topo-i h1 em.ef-grad { background: none !important; -webkit-text-fill-color: currentColor; }
+.topo-i h1 em.ef-grad .ef-l { background: linear-gradient(180deg, #4a463f, #7a746a) !important; -webkit-background-clip: text !important; background-clip: text !important;
+  color: transparent !important; -webkit-text-fill-color: transparent; padding-bottom: .06em; }
+
+/* ---------- 2. antigravidade: flutuação leve e contínua ---------- */
+.ef-flutua { animation: efFlutua 6s ease-in-out infinite; animation-delay: var(--ef-fd, 0s); }
+@keyframes efFlutua { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -4px, 0); } }
+.ef-flutua-s { animation: efFlutuaS 5.5s ease-in-out infinite; animation-delay: var(--ef-fd, 0s); }
+@keyframes efFlutuaS { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+
+/* ---------- 3. cartões de planos: tilt 3D (só mouse) ---------- */
+.ef-tilt { transition: transform .5s var(--ef-e); transform-style: flat; }
+.ef-tilt.ef-tilt-on { transition: transform .12s linear; transform: perspective(900px) rotateX(var(--ef-rx, 0deg)) rotateY(var(--ef-ry, 0deg)) translate3d(0, -2px, 0); }
+
+/* ---------- 4. brilho (sheen) passando: cartão em destaque e botões principais ---------- */
+.ef-brilho-pai { position: relative; isolation: isolate; }
+.ef-brilho { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 2; contain: paint; }
+.ef-brilho > i { position: absolute; top: -10%; bottom: -10%; left: 0; width: 46%; opacity: 0;
+  background: linear-gradient(100deg, rgba(255,252,246,0) 0%, rgba(255,252,246,.34) 46%, rgba(255,255,255,.5) 50%, rgba(255,252,246,.3) 54%, rgba(255,252,246,0) 100%);
+  transform: translate3d(-120%, 0, 0) skewX(-14deg); animation: efSheen var(--ef-sd, 6.5s) ease-in-out var(--ef-sa, 1.6s) infinite; }
+.ef-brilho.ef-escuro > i { background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.16) 46%, rgba(255,255,255,.26) 50%, rgba(255,255,255,.14) 54%, rgba(255,255,255,0) 100%); }
+@keyframes efSheen { 0% { transform: translate3d(-120%, 0, 0) skewX(-14deg); opacity: 0; } 4% { opacity: 1; } 22% { transform: translate3d(330%, 0, 0) skewX(-14deg); opacity: 1; } 24%, 100% { transform: translate3d(330%, 0, 0) skewX(-14deg); opacity: 0; } }
+
+/* botões principais das páginas de vitrine: afunda 3% ao tocar (o cliente e o painel já têm isso em anima.css) */
+.pilula { transition: transform .16s var(--ef-e); }
+.pilula:active { transform: scale(.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-txt .ef-l, .ef-txt.ef-on .ef-l { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }
+  .ef-flutua, .ef-flutua-s, .ef-brilho > i { animation: none !important; }
+  .ef-brilho { display: none; }
+  .ef-tilt, .ef-tilt.ef-tilt-on { transform: none !important; transition: none !important; }
+}

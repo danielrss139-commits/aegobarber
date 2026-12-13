@@ -19,10 +19,11 @@
   if (reduz || !('IntersectionObserver' in w) || !('MutationObserver' in w)) return;
 
   var ALVOS = [
-    '.pg-cliente #trilha > .step:not(#s1)',
-    '.pg-cliente #works', '.pg-cliente .vt-stack-h', '.pg-cliente .vt-card',
+    // v56: as etapas saíram daqui (viraram uma pilha de cartas que entra com a folha, anima.css) e os títulos
+    // .vt-stack-h h2 / .fim-t revelam letra por letra (efeitos.js)
+    '.pg-cliente #works', '.pg-cliente .vt-stack-h .eyebrow', '.pg-cliente .vt-card',
     '.pg-cliente #avaliacoes', '.pg-cliente .av-lista > li',
-    '.pg-cliente .fim-t', '.pg-cliente .fim-sub', '.pg-cliente .fim-img', '.pg-cliente #rodape > *',
+    '.pg-cliente .fim-sub', '.pg-cliente .fim-img', '.pg-cliente #rodape > *',
     '.pg-painel .kpi', '.pg-painel main .sec', '.pg-painel .view .card', '.pg-painel .ag'
   ].join(', ');
   var DUR = 520, PASSO = 70, MAXD = 420;

@@ -85,3 +85,35 @@
 /* cartões em carrossel (vitrine, serviços): o scale da entrada cresce a partir da borda esquerda,
    senão o encaixe (snap) se alinhava ao cartão ainda reduzido e ele parava 5 px fora do lugar */
 :is(#rv_, .rv):is(#rv_, .rv):is(#rv_, .rv):is(.vt-trilho > *), .pg-cliente #trilha.ag-abre #servicos.svc-trilho > li.ag-cas { transform-origin: 0 100% !important; }
+
+/* ===== v56 · etapas como cartas empilhadas (trilha.js põe .pl-frente / .pl-carta) =====
+   Antes cada etapa fechada era um cartão separado (12 px de vão) e, com o revelar ao rolar da v55, as de baixo
+   ficavam escondidas até a página rolar. Agora: a próxima etapa fica na frente, inteira; as outras ficam atrás
+   dela como um baralho, cada uma mostrando só a ponta com número e título, um pouco menores e com sombra.
+   Ao liberar, a carta se desdobra (conteúdo desce e aparece) e as de baixo deslizam juntas (FLIP em trilha.js). */
+.pg-cliente #trilha > .step { z-index: 30; }
+.pg-cliente #trilha > .step.pl-frente, .pg-cliente #trilha > .step.pl-carta { z-index: var(--pl-z, 10); scale: var(--pl-s, 1); transform-origin: 50% 100%;
+  transition: opacity .35s var(--ag-e), scale .45s var(--ag-e);
+  box-shadow: 0 1px 0 rgba(255,255,255,.28) inset, 0 12px 22px -14px rgba(40,37,33,.55) !important; }
+.pg-cliente #trilha > .step.pl-frente { padding: 16px 16px 14px !important; }
+.pg-cliente #trilha > .step.pl-carta { margin-top: -34px !important; padding: 36px 16px 10px !important; }
+.pg-cliente #trilha > .step.pl-frente .step-head, .pg-cliente #trilha > .step.pl-carta .step-head { margin-bottom: 0 !important; opacity: 1 !important; }
+.pg-cliente #trilha > .step.pl-carta .step-head .tn { width: 28px; height: 28px; }
+.pg-cliente #trilha > .step.pl-carta .step-title { font-size: 17px !important; }
+/* fechadas, mas legíveis: título grafite suave, número com contraste */
+.pg-cliente #trilha > .step.is-locked .step-title { color: var(--cz-txt2, #3f3f3f) !important; }
+.pg-cliente #trilha > .step.is-locked .tn b { color: rgba(29,29,31,.62) !important; }
+.pg-cliente #trilha > .step.is-locked .tn-base { stroke: rgba(29,29,31,.2); }
+/* a pilha entra junto com a folha (antes as etapas esperavam o revelar ao rolar e pareciam faltar) */
+.pg-cliente #trilha.ag-espera > .step { opacity: 0 !important; }
+.pg-cliente #trilha.ag-abre > .step:not(#s1) { animation: agSobe .45s var(--ag-e) both !important; animation-delay: calc(200ms + var(--k, 0) * 60ms) !important; }
+/* carta que libera: o conteúdo se desdobra de cima para baixo (substitui o deslizar de lado da v54) */
+@keyframes agDesdobra { from { opacity: 0; transform: translate3d(0, -14px, 0) scale(.985); } to { opacity: 1; transform: none; } }
+.pg-cliente .trilha .step.ag-lado > :not(.step-head) { animation: agDesdobra .46s var(--ag-e) both !important; transform-origin: 50% 0; }
+@media (prefers-reduced-motion: reduce) {
+  .pg-cliente #trilha > .step.pl-frente, .pg-cliente #trilha > .step.pl-carta { transition: none; }
+  .pg-cliente #trilha.ag-espera > .step { opacity: 1 !important; }
+  .pg-cliente #trilha.ag-abre > .step:not(#s1), .pg-cliente .trilha .step.ag-lado > :not(.step-head) { animation: none !important; }
+}
+/* v56 · folha "Tudo certo?": o vidro estava 26–52% branco e o formulário de trás aparecia através do texto */
+html:not([data-theme="dark"]) body.pg-cliente #sheet { background: linear-gradient(160deg, rgba(226,224,219,.94), rgba(212,210,205,.9)) !important; }

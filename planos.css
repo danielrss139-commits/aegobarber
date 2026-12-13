@@ -152,10 +152,20 @@ body{position:relative;min-height:100vh;min-height:100dvh;overflow-x:hidden}
 
 /* ===== v39: mais leve (menos coisa animando por trás do vidro) ===== */
 .ceu{contain:strict}
-.palavra .letra{animation-name:letraLeve}
-@keyframes letraLeve{from{opacity:0;transform:translateY(.42em)}to{opacity:1;transform:none}}
-.palavra.pronta::after{animation:brilho 2.6s ease-in-out 1.4s 1 both}
+/* v56: a palavra voltou a ser animada como na v31 (o "mais leve" da v39 tinha tirado a flutuação, o desfoque das
+   letras e deixado o brilho passar uma vez só). Desfoque menor (8 px, só na entrada), flutuação de 5 px em 6 s,
+   brilho a cada ~7 s. Tudo transform/opacity (o brilho é só background-position na cópia do texto). */
+.palavra .letra{animation-name:letraV56;animation-duration:.95s}
+@keyframes letraV56{from{opacity:0;transform:translateY(.42em) scale(.96);filter:blur(8px)}55%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+.palavra.pronta::after{animation:brilho 7s ease-in-out 1.35s infinite}
 .palavra .p-miolo{animation:none}
+.palavra.pronta{animation:flutuaV56 6s ease-in-out 1.4s infinite}   /* a palavra inteira flutua: o brilho (::after) acompanha as letras */
+@keyframes flutuaV56{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
+@media (prefers-reduced-motion:reduce){.palavra .letra,.palavra .p-miolo,.palavra.pronta,.palavra.pronta::after{animation:none!important}}
+/* v56: os cartões cobriam ~40% da palavra; volta ao ~25% da v31 (a máscara some a parte de baixo) */
+.palavra{margin-bottom:-.24em;-webkit-mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.45) 80%,transparent 94%);mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.45) 80%,transparent 94%)}
+@keyframes brilhoV56{0%{background-position:130% 0}38%,100%{background-position:-30% 0}}
+.palavra.pronta::after{animation-name:brilhoV56}
 @media (max-width:979px),(hover:none){
   .luz{animation:none!important;will-change:auto}
   .cartao-pl.forte::before{animation:none;opacity:.85}

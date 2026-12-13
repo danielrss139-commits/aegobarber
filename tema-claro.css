@@ -17,11 +17,15 @@ a{color:var(--tc-txt)}
 .luz.l2{background:radial-gradient(closest-side,rgba(232,228,221,.6),rgba(232,228,221,0) 100%)!important}
 .luz.l3{background:radial-gradient(closest-side,rgba(143,138,130,.45),rgba(143,138,130,0) 100%)!important}
 
-/* palavra AEGO grande: cinza-bege suave, sem brilho passando */
-.palavra .letra,.palavra:not(.pronta){background:linear-gradient(180deg,#bfbcb7 0%,#c6c3be 45%,rgba(198,195,190,.25) 85%)!important;
+/* palavra grande (Planos / AEGO): v56 grafite-bege com presença (antes #bfbcb7 sobre fundo #acaaa6 = quase invisível,
+   por isso a entrada das letras "sumiu") e o brilho passando de volta, em luz quente (sem azul) */
+.palavra .letra,.palavra:not(.pronta){background:linear-gradient(180deg,#57534c 0%,#6d685f 40%,rgba(120,114,104,.55) 70%,rgba(130,124,114,.12) 92%)!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
   }
-.palavra.pronta::after{display:none!important}
+.palavra.pronta::after{display:block!important;
+  background:linear-gradient(105deg,transparent 0%,transparent 41%,rgba(255,252,244,.92) 50%,rgba(236,228,214,.55) 54%,transparent 63%,transparent 100%)!important;
+  background-size:260% 100%!important;background-repeat:no-repeat!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+@media (prefers-reduced-motion:reduce){.palavra.pronta::after{display:none!important}}
 
 /* topo */
 .nav-pl{background:var(--tc-vidro)!important;border:1px solid var(--tc-borda)!important;box-shadow:0 8px 24px rgba(65, 61, 55,.08)}

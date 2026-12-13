@@ -207,6 +207,16 @@
     $('servicos').scrollLeft = sx;
     revelados = true;
   }
+  // v56: escolher/desmarcar um serviço só troca a marcação dos cartões (antes a lista era redesenhada e as fotos
+  // sumiam por um quadro: piscava ao tocar)
+  function marcarServicos() {
+    var rows = $('servicos').querySelectorAll('.row[data-id]');
+    if (rows.length !== st.servicos.length) { renderServicos(false); return; }
+    rows.forEach(function (b) {
+      var on = (st.sel || []).indexOf(b.dataset.id) >= 0;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on));
+    });
+  }
   function observarLinhas() {
     var lis = $('servicos').querySelectorAll('.reveal');
     if (calmo || !('IntersectionObserver' in window)) { lis.forEach(function (l) { l.classList.add('is-in'); }); revelados = true; return; }
@@ -230,14 +240,14 @@
     st.servico = combinar();
     revelados = true;
     if (!st.servico) {
-      msgHorario(''); renderServicos(false);
+      msgHorario(''); marcarServicos();
       ['s2', 's3', 'sB', 's4'].forEach(function (x) { $(x).classList.add('is-locked'); });
       st.inicio = null; atualizarBarra(); return;
     }
     st.inicio = null;
     if (!mesmo) {
       msgHorario('');
-      renderServicos(true);
+      marcarServicos();
       var nb = $('servicos').querySelector('.row[data-id="' + st.ultimo + '"]');
       if (nb) pop(nb);
     }
