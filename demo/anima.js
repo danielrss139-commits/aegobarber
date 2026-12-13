@@ -22,6 +22,8 @@
   function abrir() {
     if (!trilha) return;
     clearTimeout(tAbre); clearTimeout(tPre);
+    // v55: só os cartões que existem na abertura entram em cascata (ao escolher um serviço a lista é redesenhada e não pode piscar)
+    [].forEach.call(trilha.querySelectorAll('#servicos > li'), function (li) { li.classList.add('ag-cas'); });
     idx(trilha.querySelectorAll('#servicos > li'), 8);
     idx([].filter.call(trilha.querySelectorAll('.step'), function (s) { return s.id !== 's1' && !s.classList.contains('hidden'); }), 6);
     // v55: só as etapas que já tinham entrado (rv-ok) e estavam escondidas pela folha fechada voltam junto com ela
@@ -30,7 +32,7 @@
     trilha.classList.remove('ag-pre', 'ag-abre', 'ag-espera'); void trilha.offsetWidth;
     trilha.classList.add('ag-abre'); abriu = true; log.abre++;
     if (w.__aegoRevela) w.__aegoRevela.solta(trilha, 240);   // v55: etapas ainda não reveladas entram depois da folha
-    tAbre = setTimeout(function () { trilha.classList.remove('ag-abre'); [].forEach.call(trilha.querySelectorAll('.ag-volta'), function (s) { s.classList.remove('ag-volta'); }); }, 1500);
+    tAbre = setTimeout(function () { trilha.classList.remove('ag-abre'); [].forEach.call(trilha.querySelectorAll('#servicos > li.ag-cas'), function (li) { li.classList.remove('ag-cas'); }); [].forEach.call(trilha.querySelectorAll('.ag-volta'), function (s) { s.classList.remove('ag-volta'); }); }, 1500);
   }
   if (trilha) {
     // toque em "Agendar horário": esconde a folha enquanto a página rola até ela e abre quando chega

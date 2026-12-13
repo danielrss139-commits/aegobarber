@@ -27,7 +27,7 @@
 .pg-cliente #trilha.ag-abre > #s1.step { animation: agFolha .44s var(--ag-e) both !important; transform-origin: 50% 0; }
 /* v55: os cartões de serviço tinham opacity/transform presos com !important (aego-pro) e a cascata não aparecia;
    agora anima propriedades próprias (--rv-*), que nenhuma regra antiga trava */
-.pg-cliente #trilha.ag-abre #servicos.svc-trilho > li { opacity: var(--rv-o) !important; translate: 0 var(--rv-y) !important; scale: var(--rv-s) !important;
+.pg-cliente #trilha.ag-abre #servicos.svc-trilho > li.ag-cas { opacity: var(--rv-o) !important; translate: 0 var(--rv-y) !important; scale: var(--rv-s) !important;
   animation: rvIn .5s var(--rv-e) both !important; animation-timeline: auto !important; animation-delay: calc(200ms + var(--k, 0) * 70ms) !important; }
 /* etapas já reveladas (rv-ok) voltam junto com a folha; as ainda não reveladas entram pelo movimento.js (solta) */
 .pg-cliente #trilha.ag-abre > .step.rv-ok.ag-volta:not(#s1) { animation: agSobe .45s var(--ag-e) both !important; animation-delay: calc(240ms + var(--k, 0) * 70ms) !important; }
@@ -54,7 +54,7 @@
   .pg-cliente #trilha.ag-pre > .step, .pg-cliente #trilha.ag-espera > #s1.step { opacity: 1 !important; }
   .pg-cliente #trilha.ag-abre > .step, .pg-cliente #trilha.ag-abre #servicos > li, .pg-cliente .trilha .step.ag-lado > :not(.step-head),
   .pg-cliente .trilha .step.ag-lado .chips > .chip, .pg-cliente .trilha .step.ag-lado .equipe > .eq, .pg-cliente .slots .slot.tilt-in { animation: none !important; }
-  :is(#rv_, .rv):is(#rv_, .rv):is(#rv_, .rv), .pg-cliente #trilha.ag-abre #servicos.svc-trilho > li { opacity: 1 !important; translate: none !important; scale: none !important; animation: none !important; }
+  :is(#rv_, .rv):is(#rv_, .rv):is(#rv_, .rv), .pg-cliente #trilha.ag-abre #servicos.svc-trilho > li.ag-cas { opacity: 1 !important; translate: none !important; scale: none !important; animation: none !important; }
 }
 
 /* painel: o lugar dos números (KPIs) já existe antes deles chegarem — as seções de baixo não pulam quando a cascata entra */
@@ -84,4 +84,4 @@
 .pg-cliente .vt-trilho::after { content: ""; flex: 0 0 4px; }
 /* cartões em carrossel (vitrine, serviços): o scale da entrada cresce a partir da borda esquerda,
    senão o encaixe (snap) se alinhava ao cartão ainda reduzido e ele parava 5 px fora do lugar */
-:is(#rv_, .rv):is(#rv_, .rv):is(#rv_, .rv):is(.vt-trilho > *), .pg-cliente #trilha.ag-abre #servicos.svc-trilho > li { transform-origin: 0 100% !important; }
+:is(#rv_, .rv):is(#rv_, .rv):is(#rv_, .rv):is(.vt-trilho > *), .pg-cliente #trilha.ag-abre #servicos.svc-trilho > li.ag-cas { transform-origin: 0 100% !important; }
