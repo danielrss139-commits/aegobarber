@@ -1,6 +1,18 @@
 /* AEGO Barber · v54 · movimento PERCEPTÍVEL (300–450 ms, só transform/opacity). Carregado por último.
    Vale também no modo leve (html.lite): só "reduzir movimento" desliga (bloco no fim). */
-:root { --ag-e: cubic-bezier(.22, 1, .36, 1); }
+:root { --ag-e: cubic-bezier(.22, 1, .36, 1); --rv-e: cubic-bezier(.16, 1, .3, 1); }
+/* v55 · revelar ao rolar (movimento.js): propriedades registradas, animadas por keyframes e aplicadas com !important,
+   assim regras antigas (opacity:1/transform:none !important, animações por rolagem) não anulam a entrada */
+@property --rv-o { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --rv-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --rv-s { syntax: '<number>'; inherits: false; initial-value: 1; }
+@keyframes rvIn { from { --rv-o: 0; --rv-y: 28px; --rv-s: .97; } to { --rv-o: 1; --rv-y: 0px; --rv-s: 1; } }
+/* :is(#rv_, .rv) conta como id: ganha de qualquer regra antiga do card */
+:is(#rv_, .rv):is(#rv_, .rv):is(#rv_, .rv) { --rv-o: 0; --rv-y: 28px; --rv-s: .97;
+  opacity: var(--rv-o) !important; translate: 0 var(--rv-y) !important; scale: var(--rv-s) !important; animation: none !important; transition: none !important; transform-origin: 50% 100%; }
+:is(#rv_, .rv):is(#rv_, .rv):is(#rv_, .rv).rv-in { --rv-o: 1; --rv-y: 0px; --rv-s: 1; animation: rvIn .52s var(--rv-e) both !important; animation-delay: var(--rv-d, 0ms) !important; animation-timeline: auto !important; will-change: opacity, translate, scale; }
+/* terminou: o card fica normal e as animações antigas dele não tocam de novo */
+.rv-ok.rv-ok.rv-ok { animation: none !important; }
 @keyframes agFolha { from { opacity: 0; transform: translate3d(0, 64px, 0) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes agSobe { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: none; } }
 @keyframes agLado { from { opacity: 0; transform: translate3d(48px, 0, 0); } to { opacity: 1; transform: none; } }
@@ -11,16 +23,22 @@
 .pg-cliente .trilha > .step.rise { opacity: 1; transform: none; }
 /* abrir a folha do agendamento ("Agendar horário") */
 .pg-cliente #trilha.ag-pre > .step { opacity: 0 !important; }
+.pg-cliente #trilha.ag-espera > #s1.step { opacity: 0 !important; }
 .pg-cliente #trilha.ag-abre > #s1.step { animation: agFolha .44s var(--ag-e) both !important; transform-origin: 50% 0; }
-.pg-cliente #trilha.ag-abre #servicos > li { animation: agSobe .4s var(--ag-e) both !important; animation-timeline: auto !important;
-  animation-delay: calc(200ms + var(--k, 0) * 60ms) !important; }
-.pg-cliente #trilha.ag-abre > .step:not(#s1) { animation: agSobe .4s var(--ag-e) both !important; animation-delay: calc(240ms + var(--k, 0) * 60ms) !important; }
+/* v55: os cartões de serviço tinham opacity/transform presos com !important (aego-pro) e a cascata não aparecia;
+   agora anima propriedades próprias (--rv-*), que nenhuma regra antiga trava */
+.pg-cliente #trilha.ag-abre #servicos.svc-trilho > li { opacity: var(--rv-o) !important; translate: 0 var(--rv-y) !important; scale: var(--rv-s) !important;
+  animation: rvIn .5s var(--rv-e) both !important; animation-timeline: auto !important; animation-delay: calc(200ms + var(--k, 0) * 70ms) !important; }
+/* etapas já reveladas (rv-ok) voltam junto com a folha; as ainda não reveladas entram pelo movimento.js (solta) */
+.pg-cliente #trilha.ag-abre > .step.rv-ok.ag-volta:not(#s1) { animation: agSobe .45s var(--ag-e) both !important; animation-delay: calc(240ms + var(--k, 0) * 70ms) !important; }
 
 /* etapa que libera: conteúdo entra de lado; dias/barbeiros em cascata */
 .pg-cliente .trilha .step.ag-lado > :not(.step-head) { animation: agLado .42s var(--ag-e) both !important; }
 .pg-cliente .trilha .step.ag-lado .chips > .chip,
 .pg-cliente .trilha .step.ag-lado .equipe > .eq { animation: agChip .38s var(--ag-e) both !important; animation-delay: calc(110ms + var(--k, 0) * 50ms) !important; }
 .pg-cliente .trilha .step.ag-lado .step-head .tn { animation: agChip .36s var(--ag-e) both; }
+/* v55: terminou de entrar — a animação antiga "abre" (aego-pro) não toca de novo (antes o conteúdo piscava 1,1 s depois) */
+.pg-cliente .trilha .step.ag-fim > :not(.step-head) { animation: none !important; }
 
 /* chips de horário em cascata (agendar.js põe .tilt-in e --i quando muda o dia/serviço) */
 .pg-cliente .slots .slot.tilt-in { animation: agChip .36s var(--ag-e) both !important; animation-delay: calc(var(--i, 0) * 45ms) !important; }
@@ -31,15 +49,12 @@
 .pg-cliente .row.sc:active, .pg-cliente .eq:active, .pg-cliente .slot:active, .pg-cliente .chip:active, .pg-cliente .opt:active,
 .pg-cliente .btn:active, .pg-cliente .hz-bt:active, .pg-painel .kpi:active, .pg-painel .ag:active, .pg-painel .btn:active { transform: scale(.97) !important; }
 
-/* painel (e vitrine): cascata com mais presença (movimento.js põe .mv → .mv-in, --mv-i = posição) */
-.mv { opacity: 0; transform: translate3d(0, 20px, 0) scale(.98); }
-.mv.mv-in { opacity: 1; transform: none; transition: opacity .42s var(--ag-e), transform .42s var(--ag-e) !important; transition-delay: calc(var(--mv-i, 0) * 60ms) !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pg-cliente #trilha.ag-pre > .step { opacity: 1 !important; }
+  .pg-cliente #trilha.ag-pre > .step, .pg-cliente #trilha.ag-espera > #s1.step { opacity: 1 !important; }
   .pg-cliente #trilha.ag-abre > .step, .pg-cliente #trilha.ag-abre #servicos > li, .pg-cliente .trilha .step.ag-lado > :not(.step-head),
   .pg-cliente .trilha .step.ag-lado .chips > .chip, .pg-cliente .trilha .step.ag-lado .equipe > .eq, .pg-cliente .slots .slot.tilt-in { animation: none !important; }
-  .mv, .mv.mv-in { opacity: 1 !important; transform: none !important; transition: none !important; }
+  :is(#rv_, .rv):is(#rv_, .rv):is(#rv_, .rv), .pg-cliente #trilha.ag-abre #servicos.svc-trilho > li { opacity: 1 !important; translate: none !important; scale: none !important; animation: none !important; }
 }
 
 /* painel: o lugar dos números (KPIs) já existe antes deles chegarem — as seções de baixo não pulam quando a cascata entra */
@@ -48,3 +63,25 @@
 
 /* 360px: nota da etapa Serviço numa linha só */
 @media (max-width:380px){ .pg-cliente #s1 .step-note{font-size:10.5px;white-space:nowrap} }
+
+/* v55 · card "Serviço": o carrossel encostava na borda do card (o snap alinhava o 1º cartão na borda, sem o
+   respiro de 16 px) e sobrava espaço embaixo. Agora: mesmo respiro dos dois lados, último cartão com folga,
+   bordas com fade suave e padding de baixo igual ao dos lados. */
+.pg-cliente #trilha > #s1.step { padding-bottom: 12px !important; }
+.pg-cliente #trilha #servicos.svc-trilho { scroll-padding-inline: 16px; padding: 4px 16px 8px !important; scroll-snap-type: x mandatory;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%); }
+.pg-cliente #trilha #servicos.svc-trilho::after { content: ""; flex: 0 0 6px; }
+/* etapas ainda fechadas: cara de desabilitado, mas legíveis (antes 45% de opacidade, quase sumindo no cinza) */
+.pg-cliente #trilha .step.is-locked .step-head { opacity: .68 !important; }
+/* v55 · painel: "Faturamento · 14 dias" ficava sem barras (uma regra de botão punha align-items:flex-start no .gb e a
+   coluna da barra ficava com 0 px de largura) */
+.pg-painel .graf-bars .gb { align-items: stretch !important; text-align: center; }
+.pg-painel .graf-bars .gb-t { width: 100%; }
+/* v55 · vitrine: o 1º cartão parava 4–8 px para dentro da borda da tela (snap sem o mesmo respiro do título);
+   agora alinha com o resto da página e o último cartão termina com folga */
+.pg-cliente .vt-trilho { padding-left: 18px !important; padding-right: 18px !important; scroll-padding-inline: 18px !important; }
+.pg-cliente .vt-trilho::after { content: ""; flex: 0 0 4px; }
+/* cartões em carrossel (vitrine, serviços): o scale da entrada cresce a partir da borda esquerda,
+   senão o encaixe (snap) se alinhava ao cartão ainda reduzido e ele parava 5 px fora do lugar */
+:is(#rv_, .rv):is(#rv_, .rv):is(#rv_, .rv):is(.vt-trilho > *), .pg-cliente #trilha.ag-abre #servicos.svc-trilho > li { transform-origin: 0 100% !important; }
