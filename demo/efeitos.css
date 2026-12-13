@@ -14,6 +14,11 @@
 .topo-i h1 em.ef-grad .ef-l { background: linear-gradient(180deg, #4a463f, #7a746a) !important; -webkit-background-clip: text !important; background-clip: text !important;
   color: transparent !important; -webkit-text-fill-color: transparent; padding-bottom: .06em; }
 
+/* título que já está na tela ao abrir (/cadastro/): escondido até ser dividido, senão aparece parado e some (pisca);
+   se o JS falhar, aparece sozinho em 1,2 s */
+.quiz .passo[data-passo="plano"] h1:not(.ef-txt) { opacity: 0; animation: efMostra .01s 1.2s forwards; }
+@keyframes efMostra { to { opacity: 1; } }
+
 /* ---------- 2. antigravidade: flutuação leve e contínua ---------- */
 .ef-flutua { animation: efFlutua 6s ease-in-out infinite; animation-delay: var(--ef-fd, 0s); }
 @keyframes efFlutua { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -4px, 0); } }
@@ -41,5 +46,6 @@
   .ef-txt .ef-l, .ef-txt.ef-on .ef-l { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }
   .ef-flutua, .ef-flutua-s, .ef-brilho > i { animation: none !important; }
   .ef-brilho { display: none; }
+  .quiz .passo[data-passo="plano"] h1:not(.ef-txt) { opacity: 1; animation: none; }
   .ef-tilt, .ef-tilt.ef-tilt-on { transform: none !important; transition: none !important; }
 }

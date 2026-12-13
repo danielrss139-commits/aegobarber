@@ -164,8 +164,12 @@ body{position:relative;min-height:100vh;min-height:100dvh;overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){.palavra .letra,.palavra .p-miolo,.palavra.pronta,.palavra.pronta::after{animation:none!important}}
 /* v56: os cartões cobriam ~40% da palavra; volta ao ~25% da v31 (a máscara some a parte de baixo) */
 .palavra{margin-bottom:-.24em;-webkit-mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.45) 80%,transparent 94%);mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.45) 80%,transparent 94%)}
-@keyframes brilhoV56{0%{background-position:130% 0}38%,100%{background-position:-30% 0}}
-.palavra.pronta::after{animation-name:brilhoV56}
+.palavra.pronta::after{animation:brilhoV56 6s ease-in-out 1.15s infinite}
+@keyframes brilhoV56{0%{background-position:130% 0}32%,100%{background-position:-30% 0}}
+/* v56: antes do vitrine.js separar as letras a palavra aparecia parada por um instante e depois sumia para entrar
+   (piscava). Fica escondida até o JS montar; se o JS falhar, aparece sozinha em 1,5 s */
+.palavra[data-anim]:not(.pronta){opacity:0;animation:palavraMostra .01s 1.5s forwards}
+@keyframes palavraMostra{to{opacity:1}}
 @media (max-width:979px),(hover:none){
   .luz{animation:none!important;will-change:auto}
   .cartao-pl.forte::before{animation:none;opacity:.85}
