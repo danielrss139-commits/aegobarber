@@ -92,24 +92,10 @@ body.pg-cliente .cc-pill, body.pg-cliente .ax-pill { min-height: 36px !important
 body.pg-cliente .cc-pill { left: calc(20px + env(safe-area-inset-left)) !important; }
 body.pg-cliente .ax-pill { right: calc(20px + env(safe-area-inset-right)) !important; left: auto !important; }
 body.pg-cliente .ax-pill svg { width: 15px; height: 15px; }
-.pg-cliente .hz-capa .hz-txt { padding: 0 20px 32px !important; }
-.pg-cliente .hz-capa .hz-eyebrow { margin: 0 0 8px !important; font-size: 10.5px !important; letter-spacing: .2em !important; font-weight: 600; }
-.pg-cliente .hz-capa .hz-nome { font-size: clamp(32px, 9vw, 48px) !important; line-height: 1.04 !important; letter-spacing: -.03em; }
-.pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { margin-top: 8px !important; max-width: none !important;
-  font-size: clamp(18px, 5vw, 23px) !important; line-height: 1.25 !important; }
-.pg-cliente .hz-capa .hz-bts { margin-top: 24px !important; }
-.pg-cliente .hz-capa .hz-bt1 { min-height: 46px; padding: 0 22px; border-radius: 999px !important; font-size: 15px; }
-.pg-cliente .hz-capa .hz-info { flex-direction: column !important; flex-wrap: nowrap !important; align-items: flex-start !important; gap: 4px !important;
-  margin: 16px 0 0 !important; font-size: 12.5px !important; line-height: 1.4; max-width: calc(100% - 64px) !important; }
-.pg-cliente .hz-info > span, .pg-cliente .hz-info > .hz-end { max-width: 100%; }
-.pg-cliente .hz-end svg { width: 13px; height: 13px; }
+/* (v57) regras do topo foram para o bloco "v57 · TOPO" no fim deste arquivo */
 body.pg-cliente .demo-zap { width: 48px; height: 48px; right: 20px; background: rgba(214, 212, 207, .86); border-color: rgba(255, 255, 255, .4); }
 body.pg-cliente .demo-zap svg { width: 25px; height: 25px; }
 @media (min-width: 1024px) {
-  .pg-cliente .hz-capa .hz-txt { padding: 0 0 0 clamp(56px, 7vw, 132px) !important; }
-  .pg-cliente .hz-capa .hz-nome { font-size: clamp(44px, 4vw, 60px) !important; }
-  .pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { font-size: clamp(22px, 1.9vw, 28px) !important; }
-  .pg-cliente .hz-capa .hz-info { max-width: none !important; }
   body.pg-cliente .cc-pill { left: calc(clamp(56px, 7vw, 132px) - 2px) !important; top: 24px !important; }
   body.pg-cliente .ax-pill { right: 32px !important; top: 24px !important; }
   .cp-papel { background: linear-gradient(180deg, #7e7d7a 0%, #93918d 38%, #a5a3a0 70%, var(--cz-bg) 100%) !important; }
@@ -201,59 +187,7 @@ html[data-theme="dark"] body.pg-painel .side-i.is-on, html[data-theme="dark"] bo
 html[data-theme="dark"] body.pg-painel .chip.is-on, html[data-theme="dark"] body.pg-painel .btn-primary { background: var(--accent-l) !important; color: #1d1c1a !important; border-color: var(--accent-l) !important; }
 html[data-theme="dark"] body.pg-painel .sem-b.is-on b { color: #1d1c1a !important; }
 
-/* =================== v53 · TOPO DO CLIENTE REORGANIZADO (/demo/ e /b/<loja>/) ===================
-   Em cima: "bairro · cidade" + NOME, à esquerda na margem do conteúdo, no céu da foto (acima da cabeça).
-   Embaixo, coluna centralizada: botão "Agendar horário" → frase maior → avaliação · endereço numa linha.
-   Espaçamentos 8/16/24/32. Só o topo muda; cores, vidro e as outras seções ficam como na v52. */
-.pg-cliente .hero.hz.hz-capa { justify-content: stretch !important; }
-.pg-cliente .hz-capa::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 280px; z-index: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(20, 19, 18, .30) 0%, rgba(20, 19, 18, .14) 50%, rgba(20, 19, 18, 0) 100%); }
-.pg-cliente .hz-capa .hz-txt { flex: 1 1 auto; display: flex !important; flex-direction: column; align-items: stretch;
-  padding: calc(72px + env(safe-area-inset-top)) 20px 32px !important; }
-/* nome no alto, à esquerda */
-.pg-cliente .hz-capa .hz-eyebrow { order: 1; margin: 0 0 8px !important; font-size: 11px !important; letter-spacing: .2em !important; font-weight: 600;
-  color: rgba(255, 255, 255, .9) !important; text-align: left; text-shadow: 0 1px 8px rgba(0, 0, 0, .35); }
-.pg-cliente .hz-capa .hz-nome { order: 2; margin: 0 !important; text-align: left; max-width: 100% !important;
-  font-family: "Cormorant Garamond", "Playfair", Georgia, serif !important; font-style: italic !important; font-weight: 500 !important;
-  font-size: clamp(40px, 11vw, 54px) !important; line-height: 1 !important; letter-spacing: -.01em !important;
-  color: #fff !important; -webkit-text-fill-color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .32), 0 1px 2px rgba(0, 0, 0, .25);
-  overflow-wrap: anywhere; }
-/* bloco de baixo, centralizado */
-.pg-cliente .hz-capa .hz-bts { order: 3; margin: auto 0 0 !important; padding-top: 24px; justify-content: center !important; }
-.pg-cliente .hz-capa .hz-bt1 { flex: none !important; min-height: 48px; padding: 0 32px; font-size: 15.5px; }
-.pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { order: 4; margin: 16px auto 0 !important; max-width: 22ch !important; text-align: center;
-  font-size: clamp(22px, 6.2vw, 26px) !important; line-height: 1.2 !important; text-wrap: balance;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.pg-cliente .hz-capa .hz-frase { display: none; }
-.pg-cliente .hz-capa .hz-slogan:empty { display: none !important; }
-.pg-cliente .hz-capa .hz-slogan:empty + .hz-frase { display: -webkit-box; }
-.pg-cliente .hz-capa .hz-info, body:has(.demo-zap) .pg-cliente .hz-capa .hz-info { order: 5; display: block !important; margin: 16px auto 0 !important;
-  max-width: 100% !important; text-align: center; font-size: 12.5px !important; line-height: 1.5; color: rgba(255, 255, 255, .86); text-wrap: balance; }
-.pg-cliente .hz-capa .hz-info.hidden { display: none !important; }
-.pg-cliente .hz-capa .hz-info > span { white-space: nowrap; }
-/* a bolinha fica grudada na avaliação (espaços inseparáveis): se não couber, quebra dentro do endereço, nunca começa linha com "·" */
-.pg-cliente .hz-capa .hz-info > span:not(:last-child)::after { content: "\00a0\00a0·\00a0\00a0"; }
-.pg-cliente .hz-capa .hz-end { display: inline !important; }
-.pg-cliente .hz-capa .hz-end svg { display: none; }
-.pg-cliente .hz-capa .hz-end span { white-space: normal; overflow: visible; text-decoration: underline; text-decoration-thickness: 1px;
-  text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .45); }
-/* demo: a linha de baixo não passa por baixo do botão do WhatsApp */
-@media (max-width: 1023px) {
-  body.pg-cliente:has(.demo-zap) .hz-capa .hz-info { padding: 0 56px; }
-  body.pg-cliente:has(.demo-zap) .hz-capa .hz-info > * { display: block !important; }
-  body.pg-cliente:has(.demo-zap) .hz-capa .hz-info > span::after { content: none !important; }
-}
-/* PC: foto à direita; nome no alto à esquerda, bloco de baixo centralizado na coluna do texto */
-@media (min-width: 1024px) {
-  .pg-cliente .hz-capa::before { display: none; }
-  .pg-cliente .hz-capa .hz-txt { padding: 104px 0 clamp(64px, 17vh, 200px) clamp(56px, 7vw, 132px) !important; }
-  .pg-cliente .hz-capa .hz-txt > * { width: min(520px, 38vw); max-width: min(520px, 38vw) !important; }
-  .pg-cliente .hz-capa .hz-eyebrow { color: #2b2823 !important; text-shadow: none; font-size: 11.5px !important; }
-  .pg-cliente .hz-capa .hz-nome { font-size: clamp(56px, 4.6vw, 72px) !important; color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f; text-shadow: none; }
-  .pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { margin: 16px 0 0 !important; font-size: clamp(26px, 2vw, 30px) !important; max-width: none !important; }
-  .pg-cliente .hz-capa .hz-info { margin: 16px 0 0 !important; font-size: 13px !important; color: #2b2823; }
-  .pg-cliente .hz-capa .hz-end span { text-decoration-color: rgba(43, 40, 35, .35); }
-}
+/* (v57) o bloco "v53 · TOPO DO CLIENTE" foi substituído pelo bloco "v57 · TOPO" no fim deste arquivo */
 
 /* =================== v53 · ENTRADA: uma cor só do splash nativo à página ===================
    Splash do Android (background_color #acaaa6 + logo sem fundo) → abertura (#intro / #aegoSplash) → página: tudo #acaaa6.
@@ -269,8 +203,6 @@ html.esp-fontes .pg-cliente .hz-capa .hz-txt { opacity: 0; }
 /* foto de capa: entra inteira, com fade, só depois de baixar (nada de foto cortada no 3G) */
 html.esp-capa .cp-img { opacity: 0; transition: opacity .4s cubic-bezier(.2, .8, .2, 1); }
 html.esp-capa .cp-img.cp-ok { opacity: 1; }
-/* frase do topo reserva 2 linhas: a linha do endereço/avaliação não empurra o botão quando chega */
-.pg-cliente .hz-capa .hz-info { min-height: 1.5em; }
 
 /* =================== v53 · MOVIMENTO (leve, só transform/opacity, 200–400 ms) =================== */
 :root { --mv-e: cubic-bezier(.2, .8, .2, 1); }
@@ -308,5 +240,67 @@ html.esp-capa .cp-img.cp-ok { opacity: 1; }
 /* painel: o espaço da logo e do nome já existe antes do JS (o cartão de login não pula para baixo) */
 .login header .logo-wrap { display: flex; align-items: center; justify-content: center; min-height: 120px; }
 .login-loja { min-height: 1.4em; }
-/* demo: avaliação e endereço em duas linhas reservadas (a nota chega depois e não empurra o botão) */
-@media (max-width: 1023px) { body.pg-cliente:has(.demo-zap) .hz-capa .hz-info:not(.hidden) { min-height: 3em; } }
+
+/* =================== v57 · TOPO: painel de informações à esquerda + botão Agendar à direita ===================
+   Pedido do dono: tudo colado à esquerda (nada centralizado), uma "interface" de vidro do lado com as informações
+   principais maiores e o botão de agendamento do lado direito. Fica na base da capa (o corte de cabelo da foto aparece inteiro).
+   Celular: painel na largura toda, botão alinhado à direita logo abaixo. Tablet/PC: painel e botão lado a lado.
+   Os !important abaixo só existem para vencer os !important antigos de aego-pro.css nas mesmas propriedades. */
+.pg-cliente .hero.hz.hz-capa { justify-content: flex-end; }
+.pg-cliente .hz-capa .hz-txt { display: flex !important; flex-wrap: wrap; align-items: flex-end; align-content: flex-end; gap: 12px 16px;
+  width: 100%; max-width: none; margin: 0; padding: 0 20px 28px !important; text-shadow: none !important; text-align: left; }
+/* painel de vidro */
+.pg-cliente .hz-capa .hz-painel { position: relative; box-sizing: border-box; flex: 1 1 100%; min-width: 0; max-width: 520px; margin: 0;
+  padding: 18px 20px 16px; border-radius: 22px; text-align: left;
+  background: rgba(214, 212, 207, .64); border: 1px solid rgba(255, 255, 255, .36);
+  -webkit-backdrop-filter: blur(16px) saturate(1.05); backdrop-filter: blur(16px) saturate(1.05);
+  box-shadow: 0 18px 40px -24px rgba(20, 19, 18, .6), inset 0 1px 0 rgba(255, 255, 255, .28); }
+.pg-cliente .hz-capa .hz-painel > * { margin-left: 0 !important; margin-right: 0 !important; max-width: none !important; text-align: left !important; }
+.pg-cliente .hz-capa .hz-eyebrow { margin: 0 0 6px !important; font-size: 11.5px !important; letter-spacing: .18em !important; font-weight: 600;
+  color: #4a4844 !important; text-shadow: none; }
+.pg-cliente .hz-capa .hz-nome { margin: 0 !important;
+  font-family: "Cormorant Garamond", "Playfair", Georgia, serif !important; font-style: italic !important; font-weight: 500 !important;
+  font-size: clamp(38px, 11.2vw, 50px) !important; line-height: 1 !important; letter-spacing: -.01em !important;
+  color: #1d1d1f !important; -webkit-text-fill-color: #1d1d1f; text-shadow: none !important; overflow-wrap: anywhere; text-wrap: balance; }
+.pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { margin: 8px 0 0 !important;
+  font-size: clamp(20px, 5.6vw, 23px) !important; line-height: 1.22 !important; color: #2e2b26; text-shadow: none; text-wrap: pretty; }
+.pg-cliente .hz-capa .hz-slogan { display: block; }
+.pg-cliente .hz-capa .hz-frase { display: none; }
+.pg-cliente .hz-capa .hz-slogan:empty { display: none !important; }
+.pg-cliente .hz-capa .hz-slogan:empty + .hz-frase { display: block; }
+/* avaliação e endereço: uma informação por linha, com ícone, maiores que antes */
+.pg-cliente .hz-capa .hz-info, body:has(.demo-zap) .pg-cliente .hz-capa .hz-info { display: flex !important; flex-direction: column !important;
+  flex-wrap: nowrap !important; align-items: flex-start !important; gap: 4px !important; margin: 12px 0 0 !important; padding: 12px 0 0 !important;
+  border-top: 1px solid rgba(29, 29, 31, .12); max-width: none !important; min-height: 0;
+  font-size: 14px !important; line-height: 1.4; color: #2b2823; text-shadow: none; }
+.pg-cliente .hz-capa .hz-info.hidden { display: none !important; }
+.pg-cliente .hz-capa .hz-info > span, .pg-cliente .hz-capa .hz-info > .hz-end { display: inline-flex !important; max-width: 100%; white-space: normal; font-weight: 500; }
+.pg-cliente .hz-capa .hz-info > span::after { content: none !important; }
+.pg-cliente .hz-capa .hz-end { align-items: flex-start; gap: 6px; color: inherit !important; text-decoration: none; }
+.pg-cliente .hz-capa .hz-end svg { display: block; flex: none; width: 15px; height: 15px; margin-top: 2px; }
+.pg-cliente .hz-capa .hz-end span { white-space: normal; overflow: visible; text-overflow: clip; text-decoration: underline; text-decoration-thickness: 1px;
+  text-underline-offset: 3px; text-decoration-color: rgba(43, 40, 35, .35); }
+/* botão: à direita */
+.pg-cliente .hz-capa .hz-bts { flex: none; display: flex; justify-content: flex-end !important; margin: 0 0 0 auto !important; padding: 0; max-width: none !important; }
+.pg-cliente .hz-capa .hz-bt1 { flex: none !important; min-height: 52px; padding: 0 28px; border-radius: 999px !important; font-size: 16px; font-weight: 600; white-space: nowrap; }
+/* demo: o botão não fica embaixo do WhatsApp flutuante (capa = 88svh; WhatsApp a 92px do fim da tela, 48px de altura) */
+@media (max-width: 1023px) {
+  body.pg-cliente:has(.demo-zap) .hz-capa .hz-txt { padding-bottom: max(28px, calc(156px - 12svh)) !important; }
+}
+/* PC: painel + botão lado a lado na coluna da esquerda (a foto fica à direita) */
+@media (min-width: 1024px) {
+  .pg-cliente #fluxo > .hero.hz.hz-capa { justify-content: center; }
+  .pg-cliente .hz-capa .hz-txt { flex: none; flex-wrap: nowrap; gap: 0 24px; padding: 112px 0 48px clamp(56px, 7vw, 132px) !important; }
+  .pg-cliente .hz-capa .hz-painel { flex: 0 1 auto; width: min(540px, 38vw); max-width: none; padding: 28px 32px 24px; border-radius: 26px; }
+  .pg-cliente .hz-capa .hz-eyebrow { font-size: 12px !important; margin-bottom: 10px !important; }
+  .pg-cliente .hz-capa .hz-nome { font-size: clamp(54px, 4.5vw, 74px) !important; }
+  .pg-cliente .hz-capa .hz-slogan, .pg-cliente .hz-capa .hz-frase { margin-top: 12px !important; font-size: clamp(25px, 2vw, 30px) !important; }
+  .pg-cliente .hz-capa .hz-info, body:has(.demo-zap) .pg-cliente .hz-capa .hz-info { margin-top: 16px !important; padding-top: 14px !important; font-size: 15px !important; gap: 6px !important; }
+  .pg-cliente .hz-capa .hz-bts { margin: 0 !important; }
+  .pg-cliente .hz-capa .hz-bt1 { min-height: 56px; padding: 0 34px; font-size: 16.5px; }
+}
+/* PC estreito (1024–1279): a foto chega perto; o botão desce para logo abaixo do painel, alinhado à direita dele (não cobre o pescoço da foto) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .pg-cliente .hz-capa .hz-txt { box-sizing: border-box; align-self: flex-start; margin: 0 !important; flex-wrap: wrap; gap: 14px 0; width: calc(clamp(56px, 7vw, 132px) + min(540px, 38vw)); max-width: 100%; }
+  .pg-cliente .hz-capa .hz-bts { margin: 0 0 0 auto !important; }
+}

@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="aego-pro.css">
 <link rel="stylesheet" href="contas.css">
-<link rel="stylesheet" href="tema-cinza.css?v=54">
+<link rel="stylesheet" href="tema-cinza.css?v=57">
 <link rel="stylesheet" href="anima.css?v=56">
 <link rel="stylesheet" href="efeitos.css?v=56">
 <script src="loja.config.js"></script>
@@ -61,15 +61,18 @@
 
 <main id="fluxo" class="wrap">
   <header class="hero hz hz-capa" id="topo">
+    <!-- v57: painel de informações (vidro) colado à esquerda + botão Agendar à direita, na base da capa -->
     <div class="hz-txt">
-      <p class="hz-eyebrow" data-loja="bairroCidade">Centro · Sua cidade</p>
-      <h1 class="hz-nome" data-loja="nome">Sua Barbearia</h1>
+      <div class="hz-painel">
+        <p class="hz-eyebrow" data-loja="bairroCidade">Centro · Sua cidade</p>
+        <h1 class="hz-nome" data-loja="nome">Sua Barbearia</h1>
+        <p class="hz-slogan" data-loja="slogan">Marque seu horário em um minuto.</p>
+        <p class="hz-frase">Cada corte conta uma história.</p>
+        <p class="hz-info hidden" id="trust"></p>
+      </div>
       <div class="hz-bts">
         <a class="hz-bt hz-bt1" href="#trilha" data-ir="trilha">Agendar horário</a>
       </div>
-      <p class="hz-slogan" data-loja="slogan">Marque seu horário em um minuto.</p>
-      <p class="hz-frase">Cada corte conta uma história.</p>
-      <p class="hz-info hidden" id="trust"></p>
     </div>
   </header>
 
