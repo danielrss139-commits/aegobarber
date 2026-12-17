@@ -366,6 +366,12 @@
       ['Serviços', String(lerServicos().length)]].forEach(function (x) {
       var d = el('div'); d.appendChild(el('span', '', x[0])); d.appendChild(el('span', '', x[1])); r.appendChild(d);
     });
+    var av = $('avisoPag'), link = window.AEGO_LINK_PAGAMENTO ? window.AEGO_LINK_PAGAMENTO(estado.plano, estado.periodo) : '';
+    if (av && link) {
+      av.textContent = '';
+      av.appendChild(el('b', '', 'Pague no cartão de crédito ou no boleto.'));
+      av.appendChild(el('p', '', 'Depois de enviar o cadastro, toque em Pagar agora. O pagamento é feito pelo Asaas, com segurança, e sua agenda é liberada assim que a AEGO confirmar.'));
+    }
   }
 
   var MSGS = { 'slug-em-uso': 'Esse link acabou de ser usado por outra barbearia. Volte e escolha outro.',
@@ -400,6 +406,8 @@
         var pl = T.planos[j.r.plano], per = T.periodos[j.r.periodo];
         var txt = 'Olá, AEGO! Acabei de cadastrar a ' + j.r.nome + ' no app. Plano ' + pl.nome + ', período ' + per.nome.toLowerCase() + ' (' + textoPreco(j.r.plano, j.r.periodo) + '). Link: ' + link;
         $('zapFinal').href = 'https://wa.me/' + T.whatsapp + '?text=' + encodeURIComponent(txt);
+        var pg = window.AEGO_LINK_PAGAMENTO ? window.AEGO_LINK_PAGAMENTO(j.r.plano, j.r.periodo) : '';
+        if (pg) { $('pagarFinal').href = pg; $('pagarFinal').hidden = false; $('zapFinal').className = 'link bloco'; }
         ir(passos.length - 1);
       });
   }

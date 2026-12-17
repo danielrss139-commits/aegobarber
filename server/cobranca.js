@@ -104,6 +104,8 @@ export async function cobrancaDoPainel(env, loja, precos) {
   if (mostrar) {
     out.pix = { copiaECola: pixDaFatura(env, f), nome: env.PIX_NOME || '', chave: env.PIX_CHAVE };
     out.qrSvg = qrSvg(out.pix.copiaECola);
+    const lp = precos.pagamento && precos.pagamento[f.plano];
+    if (lp && lp[f.periodo]) out.linkPagamento = lp[f.periodo];   // Asaas: cartão de crédito ou boleto
   }
   return out;
 }

@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="/legal.css">
 <link rel="stylesheet" href="/planos.css?v=56">
 <link rel="stylesheet" href="cadastro.css?v=56">
-<script src="/precos.js" defer></script>
-<script src="cadastro.js?v=54" defer></script>
+<script src="/precos.js?v=59" defer></script>
+<script src="cadastro.js?v=59" defer></script>
 <script src="/vitrine.js?v=56" defer></script>
 <script src="/demo/efeitos.js?v=56" defer></script>
 <link rel="stylesheet" href="/demo/tema-cinza.css?v=54">
@@ -103,7 +103,7 @@
     <section class="passo" data-passo="pagamento">
       <h1>Pagamento</h1>
       <div class="resumo-cad" id="resumo"></div>
-      <div class="aviso">
+      <div class="aviso" id="avisoPag">
         <b>Pagamento online em breve no app.</b>
         <p>Por enquanto, a equipe AEGO confere seu cadastro e manda o pagamento pelo WhatsApp. Sua agenda é liberada depois disso.</p>
       </div>
@@ -116,6 +116,7 @@
       <p>Sua barbearia está <b>em análise</b>. Assim que a AEGO aprovar, este vai ser o link da sua agenda:</p>
       <p class="link-final" id="linkFinal"></p>
       <p class="ajuda">Para agilizar, mande uma mensagem para a AEGO no WhatsApp.</p>
+      <a class="botao bloco" id="pagarFinal" href="#" target="_blank" rel="noopener noreferrer" hidden>Pagar agora: cartão ou boleto</a>
       <a class="botao bloco" id="zapFinal" href="https://wa.me/5571983901535" target="_blank" rel="noopener noreferrer">Falar com a AEGO no WhatsApp</a>
       <a class="link bloco" href="/">Voltar ao início</a>
     </section>

@@ -55,6 +55,12 @@
     });
     box.appendChild(bt);
     if (r.pix.nome) box.appendChild(el('p', 'cob-mini', 'Recebedor: ' + r.pix.nome));
+    if (r.linkPagamento && /^https:\/\/www\.asaas\.com\//.test(r.linkPagamento)) {
+      var cart = el('a', 'cob-bt cob-sec', 'Pagar com cartão ou boleto');
+      cart.href = r.linkPagamento; cart.target = '_blank'; cart.rel = 'noopener noreferrer';
+      cart.style.display = 'block'; cart.style.textAlign = 'center'; cart.style.textDecoration = 'none'; cart.style.marginTop = '10px';
+      box.appendChild(cart);
+    }
     var a = el('a', 'cob-link', 'Já pagou? Envie o comprovante');
     a.href = 'https://wa.me/' + ZAP + '?text=' + encodeURIComponent('Olá, AEGO! Paguei a mensalidade da ' + (L.nomeLoja || 'barbearia') + ' (' + brl(r.fatura.valor) + ', ' + r.fatura.txid + ').');
     a.target = '_blank'; a.rel = 'noopener noreferrer';
