@@ -147,3 +147,5 @@ html.teclado #quiz{padding-bottom:72px}
 .retomar button{flex:none;border:0;background:none;color:#f8f8f7;text-decoration:underline;font:600 13px "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;padding:6px}
 .retomar.hidden{display:none}
 #emailStatus{margin:-8px 0 10px 2px}
+.retomar{flex-wrap:wrap}.retomar-bt{display:flex;gap:6px;flex-wrap:wrap}
+.retomar .sim{background:#f3f2f1;color:#111;border-radius:999px;padding:8px 14px;text-decoration:none}

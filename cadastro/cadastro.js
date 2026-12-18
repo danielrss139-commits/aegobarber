@@ -447,10 +447,13 @@
   var CAMPOS = ['nome', 'slug', 'donoNome', 'whatsapp', 'bairroCidade', 'endereco', 'instagram', 'email', 'email2'];
   function salvar(ja) {
     if (restaurando) return;
+    if (SALVO) { if (ja !== 'mexeu') return; SALVO = null; limparSalvo(); esconderRetomar(); }   // começou a preencher: é um cadastro novo
+    if (ja === 'mexeu') ja = false;
     clearTimeout(tSalvar);
     if (ja) gravar(); else tSalvar = setTimeout(gravar, 300);
   }
   function gravar() {
+    if (SALVO || restaurando) return;
     {
       var o = { em: Date.now(), passo: passos[atual].dataset.passo, plano: estado.plano, periodo: estado.periodo, numB: estado.numB, slugManual: estado.slugManual,
         logo: estado.logo && estado.logo.length < 250000 ? estado.logo : '', servicos: lerServicos(), horarios: lerHorarios(), campos: {} };
@@ -459,12 +462,19 @@
     }
   }
   function limparSalvo() { clearTimeout(tSalvar); try { localStorage.removeItem(CHAVE); } catch (e) {} }
-  $('quiz').addEventListener('input', salvar); $('quiz').addEventListener('change', salvar);
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#planos,#periodos,.contador')) salvar(); });
+  function mexeu(e) { if (e && e.target && e.target.closest && e.target.closest('#retomar')) return; salvar('mexeu'); }
+  $('quiz').addEventListener('input', mexeu); $('quiz').addEventListener('change', mexeu);
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#planos,#periodos,.contador')) mexeu(e); });
   window.addEventListener('pagehide', function () { if (passos[atual].dataset.passo !== 'pronto') salvar(true); });
-  function restaurar() {
+  /* outro cliente no mesmo aparelho: nada é preenchido sozinho. Mostra só o nome da barbearia e pergunta se é a mesma pessoa. */
+  var SALVO = null;
+  function lerSalvo() {
     var o; try { o = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { o = null; }
-    if (!o || !o.em || Date.now() - o.em > 30 * 864e5) return -1;
+    if (!o || !o.em || Date.now() - o.em > 24 * 36e5) { limparSalvo(); return null; }   // guarda por 24 horas
+    var temAlgo = o.campos && CAMPOS.some(function (c) { return o.campos[c]; });
+    return temAlgo ? o : null;
+  }
+  function aplicar(o) {
     restaurando = true;
     if (!q.get('plano') && T.planos[o.plano]) estado.plano = o.plano;
     if (!q.get('periodo') && T.periodos[o.periodo]) estado.periodo = o.periodo;
@@ -482,18 +492,22 @@
     restaurando = false;
     var alvo = idx(o.passo); if (alvo < 0 || o.passo === 'pronto') alvo = 0;
     if (alvo > idx('acesso')) alvo = idx('acesso');   // a senha não fica salva: pede de novo
-    var temAlgo = CAMPOS.some(function (c) { return $(c).value; });
-    if (!temAlgo && alvo === 0) return -1;
-    $('retomarTxt').textContent = alvo === idx('acesso') && o.passo !== 'acesso' ? 'Seus dados foram guardados. Só crie a senha de novo.' : 'Continuamos de onde você parou.';
-    $('retomar').classList.remove('hidden');
     return alvo;
   }
-  $('recomecar').addEventListener('click', function () {
-    if (!confirm('Apagar o que você já preencheu e começar do zero?')) return;
-    limparSalvo(); location.replace(location.pathname);
+  function esconderRetomar() { $('retomar').classList.add('hidden'); }
+  function oferecer(o) {
+    var nome = (o.campos.nome || '').trim();
+    $('retomarTxt').textContent = 'Tem um cadastro pela metade neste aparelho' + (nome ? ': ' + nome : '') + '. É seu?';
+    $('retomar').classList.remove('hidden');
+  }
+  $('continuarSalvo').addEventListener('click', function () {
+    if (!SALVO) return; var alvo = aplicar(SALVO); SALVO = null; esconderRetomar(); ir(alvo);
+    if (alvo === idx('acesso')) erro('Seus dados voltaram. Por segurança, crie a senha de novo.');
   });
+  $('recomecar').addEventListener('click', function () { SALVO = null; limparSalvo(); esconderRetomar(); });
 
   // começa no plano; se havia um cadastro pela metade neste aparelho, volta para onde parou
-  var ini = restaurar();
-  ir(ini > 0 ? ini : 0);
+  SALVO = lerSalvo();
+  ir(0);
+  if (SALVO) oferecer(SALVO);
 })();

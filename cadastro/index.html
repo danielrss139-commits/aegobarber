@@ -9,9 +9,9 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/legal.css">
 <link rel="stylesheet" href="/planos.css?v=56">
-<link rel="stylesheet" href="cadastro.css?v=60">
+<link rel="stylesheet" href="cadastro.css?v=61">
 <script src="/precos.js?v=59" defer></script>
-<script src="cadastro.js?v=60" defer></script>
+<script src="cadastro.js?v=61" defer></script>
 <script src="/vitrine.js?v=56" defer></script>
 <script src="/demo/efeitos.js?v=56" defer></script>
 <link rel="stylesheet" href="/demo/tema-cinza.css?v=54">
@@ -33,7 +33,7 @@
 
   <form id="quiz" novalidate autocomplete="on">
     <!-- campo armadilha para robôs: pessoas não veem -->
-    <div class="retomar hidden" id="retomar" role="status"><span id="retomarTxt">Continuamos de onde você parou.</span><button type="button" id="recomecar">Começar do zero</button></div>
+    <div class="retomar hidden" id="retomar" role="status"><span id="retomarTxt"></span><span class="retomar-bt"><button type="button" class="sim" id="continuarSalvo">Sim, continuar</button><button type="button" id="recomecar">Não, começar novo</button></span></div>
     <div class="hp" aria-hidden="true"><label>Site<input id="site" name="site" tabindex="-1" autocomplete="off"></label></div>
 
     <section class="passo" data-passo="plano">
