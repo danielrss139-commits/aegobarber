@@ -245,12 +245,13 @@ async function entrar(env, request, corpo) {
     return erro('auth/invalid-credential', 401);
   }
   await zerar(db, kE);
-  const token = hex(aleatorio(32)), expira = Date.now() + SESSAO_DIAS * 86400000;
+  const dias = u.papel === 'dono' ? 365 : SESSAO_DIAS;   // dono fica logado 1 ano no próprio aparelho
+  const token = hex(aleatorio(32)), expira = Date.now() + dias * 86400000;
   await db.prepare('DELETE FROM sessoes WHERE expira < ?').bind(Date.now()).run();
   await db.prepare('INSERT INTO sessoes (token_hash, email, papel, loja_id, expira) VALUES (?, ?, ?, ?, ?)')
     .bind(await sha256(token), email, u.papel, u.loja_id || null, expira).run();
   return json({ ok: true, usuario: { email, papel: u.papel, barbeiro: u.papel === 'loja' } }, 200,
-    { 'Set-Cookie': cookieSessao(token, SESSAO_DIAS * 86400, https(request)) });
+    { 'Set-Cookie': cookieSessao(token, dias * 86400, https(request)) });
 }
 
 /* ===================== painel da loja ===================== */

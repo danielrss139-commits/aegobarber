@@ -400,8 +400,22 @@
       .then(function () { $('nCriar').disabled = false; });
   });
 
+  /* ---------- app instalável ---------- */
+  var pedido = null, bInst = $('instalar');
+  var instalado = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/dono/sw.js', { scope: '/dono/' }).catch(function () {});
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); pedido = e; if (!instalado) bInst.classList.remove('hidden'); });
+  window.addEventListener('appinstalled', function () { bInst.classList.add('hidden'); pedido = null; });
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios && !instalado) bInst.classList.remove('hidden');
+  bInst.addEventListener('click', function () {
+    if (pedido) { pedido.prompt(); pedido.userChoice.then(function () { pedido = null; bInst.classList.add('hidden'); }); return; }
+    alert(ios ? 'No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".' : 'No Chrome, toque nos 3 pontinhos e depois em "Instalar app".');
+  });
+  function tirarAbertura() { var a = $('abertura'); if (a) { a.classList.add('some'); setTimeout(function () { a.remove(); }, 900); } }
+
   /* ---------- início ---------- */
   api('/api/auth/eu?area=dono').then(function (j) {
-    if (j.usuario) { mostrar(true); carregar(); } else mostrar(false);
-  }).catch(function (err) { mostrar(false); $('lMsg').textContent = msg(err); });
+    if (j.usuario) { mostrar(true); return carregar(); } mostrar(false);
+  }).catch(function (err) { mostrar(false); $('lMsg').textContent = msg(err); }).then(tirarAbertura);
 })();
