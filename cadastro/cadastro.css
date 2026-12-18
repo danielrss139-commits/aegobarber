@@ -131,3 +131,19 @@ html.teclado #quiz{padding-bottom:72px}
 /* v56: o cartão é um <button>; o conteúdo ficava centralizado na vertical e o "Próprio" começava 19 px mais baixo
    que o "Básico" (títulos e botões desalinhados lado a lado). Agora começa no topo e o botão fica embaixo */
 .plano-op.cartao-pl{display:flex!important;flex-direction:column;justify-content:flex-start!important;align-items:stretch}
+/* v60: revisão por partes com "Alterar" e aviso de progresso guardado */
+.resumo-cad{padding:4px 16px;line-height:1.5}
+.rev-sec{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.rev-sec:last-child{border-bottom:0}
+.rev-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.rev-cab b{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:rgba(236,235,232,.62);font-weight:600}
+.rev-alt{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#f8f8f7;border-radius:999px;padding:6px 14px;font:600 13px "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;min-height:34px}
+.rev-alt:active{transform:scale(.96)}
+.resumo-cad .rev-l{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.resumo-cad .rev-l span:first-child{color:rgba(226,224,220,.55)}
+.resumo-cad .rev-l span:last-child{text-align:right;font-weight:600;word-break:break-word;color:#f8f8f7}
+.rev-forte .rev-l span:last-child{font-size:15px}
+.retomar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(143,224,168,.08);border:1px solid rgba(143,224,168,.25);border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:13.5px;color:#d9f5e2}
+.retomar button{flex:none;border:0;background:none;color:#f8f8f7;text-decoration:underline;font:600 13px "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;padding:6px}
+.retomar.hidden{display:none}
+#emailStatus{margin:-8px 0 10px 2px}

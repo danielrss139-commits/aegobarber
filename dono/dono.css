@@ -185,3 +185,10 @@ html{-webkit-tap-highlight-color:transparent}
 button,a,label,summary,select,[role=radio],[role=button],.pilula,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 :focus:not(:focus-visible){outline:none}
 :focus-visible{outline:2px solid rgba(31, 29, 25,.35);outline-offset:2px}
+/* v60: corrigir dados da loja */
+.corrigir{margin:10px 0 4px;padding:12px;border:1px solid var(--d-campo);border-radius:14px;background:rgba(255,255,255,.35)}
+.corrigir label{display:block;font-size:13px;font-weight:600;margin:0 0 10px}
+.corrigir input{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid var(--d-campo);border-radius:10px;font:16px "Hanken Grotesk",system-ui,sans-serif;background:rgba(255,255,255,.7);color:var(--d-txt)}
+.corrigir-abrir{width:100%;margin:10px 0 2px}
+.ger .corrigir{grid-column:1/-1}
+.enviado{margin:2px 0 0;color:var(--d-fraco)}

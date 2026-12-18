@@ -266,6 +266,14 @@
     img.src = url;
   });
 
+  /* ---------- 8. e-mail repetido (evita erro de digitação) ---------- */
+  function statusEmail() {
+    var a = $('email').value.trim().toLowerCase(), b = $('email2').value.trim().toLowerCase(), st = $('emailStatus');
+    if (!b) { st.textContent = ''; st.className = 'status'; return; }
+    var igual = a === b; st.textContent = igual ? 'Os e-mails conferem' : 'Os e-mails ainda não estão iguais'; st.className = 'status ' + (igual ? 'ok' : 'ruim');
+  }
+  $('email').addEventListener('input', statusEmail); $('email2').addEventListener('input', statusEmail);
+
   /* ---------- 8. senha ---------- */
   var REGRAS = { tam: function (s) { return s.length >= 10; }, mai: function (s) { return /[A-Z]/.test(s); }, min: function (s) { return /[a-z]/.test(s); },
     num: function (s) { return /\d/.test(s); }, sim: function (s) { return /[^A-Za-z0-9]/.test(s); } };
@@ -309,6 +317,7 @@
     if (nome === 'equipe') return '';
     if (nome === 'acesso') {
       if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test($('email').value.trim())) return 'Digite um e-mail válido.';
+      if ($('email').value.trim().toLowerCase() !== $('email2').value.trim().toLowerCase()) return 'Os dois e-mails não estão iguais. Confira a digitação.';
       if (!senhaForte($('senha').value)) return 'A senha precisa cumprir todos os itens da lista.';
       if ($('senha').value !== $('senha2').value) return 'As duas senhas não estão iguais.';
       return '';
@@ -332,7 +341,10 @@
     $('voltarTopo').classList.toggle('oculta', i === 0 || fim);
     $('nav').classList.toggle('so', i === 0);
     $('nav').classList.toggle('hidden', fim);
-    $('seguir').textContent = nome === 'pagamento' ? 'Enviar cadastro' : 'Continuar';
+    if (nome === 'pagamento') estado.revisar = false;
+    $('seguir').textContent = nome === 'pagamento' ? 'Enviar cadastro' : estado.revisar ? 'Salvar e voltar à revisão' : 'Continuar';
+    $('voltar').textContent = estado.revisar ? 'Cancelar' : 'Voltar';
+    if (!fim) salvar();
     if (nome === 'pagamento') resumo();
     window.scrollTo(0, 0);
     if (nome === 'plano') centrarPlano();
@@ -343,8 +355,10 @@
   /* limpa a mensagem de erro quando a pessoa mexe em qualquer campo */
   $('quiz').addEventListener('input', function () { erro(''); });
   $('quiz').addEventListener('change', function () { erro(''); });
-  $('voltar').addEventListener('click', function () { if (atual > 0) ir(atual - 1); });
-  $('voltarTopo').addEventListener('click', function () { if (atual > 0 && passos[atual].dataset.passo !== 'pronto') ir(atual - 1); });
+  function idx(n) { return passos.findIndex(function (p) { return p.dataset.passo === n; }); }
+  function voltar() { if (estado.revisar) { ir(idx('pagamento')); return; } if (atual > 0) ir(atual - 1); }
+  $('voltar').addEventListener('click', voltar);
+  $('voltarTopo').addEventListener('click', function () { if (atual > 0 && passos[atual].dataset.passo !== 'pronto') voltar(); });
   var ocupado = false;
   $('quiz').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -354,6 +368,7 @@
     Promise.resolve(validar(nome)).then(function (msg) {
       if (msg) { erro(msg); return; }
       if (nome === 'pagamento') return enviar();
+      if (estado.revisar) { var senhaOk = senhaForte($('senha').value) && $('senha').value === $('senha2').value; ir(senhaOk ? idx('pagamento') : idx('acesso')); return; }
       ir(atual + 1);
     }).then(function () { ocupado = false; $('seguir').disabled = false; });
   });
@@ -361,10 +376,25 @@
   function resumo() {
     var r = $('resumo'); r.textContent = '';
     var pl = T.planos[estado.plano];
-    [['Plano', pl.nome + ' · ' + T.periodos[estado.periodo].nome], ['Valor', textoPreco(estado.plano, estado.periodo)],
-      ['Barbearia', $('nome').value.trim()], ['Link', 'aegobarber.pages.dev/b/' + $('slug').value + '/'],
-      ['Serviços', String(lerServicos().length)]].forEach(function (x) {
-      var d = el('div'); d.appendChild(el('span', '', x[0])); d.appendChild(el('span', '', x[1])); r.appendChild(d);
+    var svcs = lerServicos(), h = lerHorarios(), dias = ORDEM_DIAS.filter(function (i) { return h[i]; }).map(function (i) { return DIAS[i].slice(0, 3); });
+    var grupos = [
+      ['plano', 'Plano', [['Plano', pl.nome + ' · ' + T.periodos[estado.periodo].nome], ['Valor', textoPreco(estado.plano, estado.periodo)]]],
+      ['nome', 'Barbearia', [['Nome', $('nome').value.trim()], ['Link', 'aegobarber.pages.dev/b/' + $('slug').value + '/']]],
+      ['dono', 'Responsável', [['Nome', $('donoNome').value.trim()], ['WhatsApp', $('whatsapp').value]]],
+      ['endereco', 'Endereço', [['Bairro e cidade', $('bairroCidade').value.trim()], ['Endereço', $('endereco').value.trim()]]],
+      ['servicos', 'Serviços', svcs.map(function (x) { return [x.nome, brl(x.preco) + ' · ' + x.duracao + ' min']; })],
+      ['horarios', 'Horários', [['Abre', dias.join(', ') || 'nenhum dia']]],
+      ['equipe', 'Equipe', [['Barbeiros', String(estado.numB)], ['Instagram', $('instagram').value.trim() || '—'], ['Logo', estado.logo ? 'enviada' : '—']]],
+      ['acesso', 'Acesso ao painel', [['E-mail', $('email').value.trim().toLowerCase()]]]
+    ];
+    grupos.forEach(function (g) {
+      var sec = el('div', 'rev-sec' + (g[0] === 'acesso' ? ' rev-forte' : ''));
+      var cab = el('div', 'rev-cab'); cab.appendChild(el('b', '', g[1]));
+      var alt = el('button', 'rev-alt', 'Alterar'); alt.type = 'button'; alt.setAttribute('aria-label', 'Alterar ' + g[1]);
+      alt.addEventListener('click', function () { estado.revisar = true; ir(idx(g[0])); });
+      cab.appendChild(alt); sec.appendChild(cab);
+      g[2].forEach(function (x) { var d = el('div', 'rev-l'); d.appendChild(el('span', '', x[0])); d.appendChild(el('span', '', x[1])); sec.appendChild(d); });
+      r.appendChild(sec);
     });
     var av = $('avisoPag'), link = window.AEGO_LINK_PAGAMENTO ? window.AEGO_LINK_PAGAMENTO(estado.plano, estado.periodo) : '';
     if (av && link) {
@@ -400,7 +430,7 @@
           if (j.erro === 'invalido' && j.msg === 'rapido') { erro('Espere uns segundos e toque de novo em Enviar.'); return; }
           erro(MSGS[j.erro] || 'Não foi possível enviar agora. Tente de novo.'); return;
         }
-        $('senha').value = ''; $('senha2').value = '';
+        $('senha').value = ''; $('senha2').value = ''; limparSalvo();
         var link = ORIGEM + '/b/' + j.r.slug + '/';
         $('linkFinal').textContent = link;
         var pl = T.planos[j.r.plano], per = T.periodos[j.r.periodo];
@@ -412,6 +442,58 @@
       });
   }
 
-  // começa no plano; se veio da página de planos com plano escolhido, mostra ele marcado
-  ir(0);
+  /* ---------- progresso salvo no aparelho (sair e voltar não apaga nada; senha nunca é salva) ---------- */
+  var CHAVE = 'aego-cadastro-v1', tSalvar = 0, restaurando = false;
+  var CAMPOS = ['nome', 'slug', 'donoNome', 'whatsapp', 'bairroCidade', 'endereco', 'instagram', 'email', 'email2'];
+  function salvar(ja) {
+    if (restaurando) return;
+    clearTimeout(tSalvar);
+    if (ja) gravar(); else tSalvar = setTimeout(gravar, 300);
+  }
+  function gravar() {
+    {
+      var o = { em: Date.now(), passo: passos[atual].dataset.passo, plano: estado.plano, periodo: estado.periodo, numB: estado.numB, slugManual: estado.slugManual,
+        logo: estado.logo && estado.logo.length < 250000 ? estado.logo : '', servicos: lerServicos(), horarios: lerHorarios(), campos: {} };
+      CAMPOS.forEach(function (c) { o.campos[c] = $(c).value; });
+      try { localStorage.setItem(CHAVE, JSON.stringify(o)); } catch (e) {}
+    }
+  }
+  function limparSalvo() { clearTimeout(tSalvar); try { localStorage.removeItem(CHAVE); } catch (e) {} }
+  $('quiz').addEventListener('input', salvar); $('quiz').addEventListener('change', salvar);
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#planos,#periodos,.contador')) salvar(); });
+  window.addEventListener('pagehide', function () { if (passos[atual].dataset.passo !== 'pronto') salvar(true); });
+  function restaurar() {
+    var o; try { o = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { o = null; }
+    if (!o || !o.em || Date.now() - o.em > 30 * 864e5) return -1;
+    restaurando = true;
+    if (!q.get('plano') && T.planos[o.plano]) estado.plano = o.plano;
+    if (!q.get('periodo') && T.periodos[o.periodo]) estado.periodo = o.periodo;
+    renderPlanos();
+    CAMPOS.forEach(function (c) { if (o.campos && o.campos[c] != null) $(c).value = o.campos[c]; });
+    estado.slugManual = !!o.slugManual; setB(o.numB || 1);
+    if (o.logo) { estado.logo = o.logo; $('logoPrev').src = o.logo; $('logoPrev').classList.remove('hidden'); }
+    if (o.servicos && o.servicos.length) { $('servicos').textContent = ''; o.servicos.forEach(function (x) { addServico(x.nome, isNaN(x.preco) || x.preco == null ? '' : String(x.preco).replace('.', ','), x.duracao); }); }
+    if (o.horarios) document.querySelectorAll('.dia').forEach(function (d) {
+      var v = o.horarios[d.dataset.dia], cb = d.querySelector('input'), sel = d.querySelectorAll('select');
+      cb.checked = !!v; if (v) { sel[0].value = v[0]; sel[1].value = v[1]; } cb.dispatchEvent(new Event('change'));
+    });
+    if ($('slug').value) checarSlug();
+    statusEmail();
+    restaurando = false;
+    var alvo = idx(o.passo); if (alvo < 0 || o.passo === 'pronto') alvo = 0;
+    if (alvo > idx('acesso')) alvo = idx('acesso');   // a senha não fica salva: pede de novo
+    var temAlgo = CAMPOS.some(function (c) { return $(c).value; });
+    if (!temAlgo && alvo === 0) return -1;
+    $('retomarTxt').textContent = alvo === idx('acesso') && o.passo !== 'acesso' ? 'Seus dados foram guardados. Só crie a senha de novo.' : 'Continuamos de onde você parou.';
+    $('retomar').classList.remove('hidden');
+    return alvo;
+  }
+  $('recomecar').addEventListener('click', function () {
+    if (!confirm('Apagar o que você já preencheu e começar do zero?')) return;
+    limparSalvo(); location.replace(location.pathname);
+  });
+
+  // começa no plano; se havia um cadastro pela metade neste aparelho, volta para onde parou
+  var ini = restaurar();
+  ir(ini > 0 ? ini : 0);
 })();

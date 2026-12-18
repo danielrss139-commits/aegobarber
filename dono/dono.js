@@ -41,7 +41,7 @@
       .catch(function (err) { $('lMsg').textContent = msg(err); $('lSenha').value = ''; })
       .then(function () { $('lEntrar').disabled = false; });
   });
-  $('sair').addEventListener('click', function () { api('/api/auth/sair', {}).catch(function () {}).then(function () { mostrar(false); }); });
+  $('sair').addEventListener('click', function () { if (!confirm('Sair do painel do dono? Nada é apagado, você só vai precisar entrar de novo.')) return; api('/api/auth/sair', {}).catch(function () {}).then(function () { mostrar(false); }); });
 
   /* ---------- lista ---------- */
   function carregar() {
@@ -169,16 +169,23 @@
     c.appendChild(el('h3', '', l.nome));
     c.appendChild(etiquetas('analise', 'Em análise', l));
     var enviado = a.enviadoEm ? new Date(a.enviadoEm).toLocaleString('pt-BR', { timeZone: 'America/Bahia', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
-    c.appendChild(lista([['Responsável', a.donoNome || '—'], ['WhatsApp', linkZap(l.whatsapp)], ['Cidade', l.bairroCidade || '—'], ['Endereço', l.endereco || '—'],
-      ['Cobrança', preco(l.plano, l.periodo).texto], ['Barbeiros', String(a.numBarbeiros || '—')], ['Instagram', l.instagram ? '@' + l.instagram : '—'],
-      ['Logo', l.temLogo ? 'enviada' : 'não'], ['Link pedido', copiavel(location.origin + '/b/' + l.slug + '/', 'link')], ['Login', l.email || '—'],
-      ['Horários', textoHorarios(a.horarios)], ['Enviado em', enviado]]));
+    c.appendChild(el('p', 'mini enviado', 'Enviado em ' + enviado));
+    c.appendChild(el('p', 'grupo-tit', 'Responsável e acesso'));
+    c.appendChild(lista([['Nome', a.donoNome || '—'], ['WhatsApp', linkZap(l.whatsapp)], ['E-mail de login', l.email || '—']]));
+    c.appendChild(el('p', 'grupo-tit', 'Barbearia'));
+    c.appendChild(lista([['Bairro e cidade', l.bairroCidade || '—'], ['Endereço', l.endereco || '—'], ['Instagram', l.instagram ? '@' + l.instagram : '—'],
+      ['Logo', l.temLogo ? 'enviada' : 'não enviou'], ['Link da agenda', copiavel(location.origin + '/b/' + l.slug + '/', 'link')]]));
+    c.appendChild(el('p', 'grupo-tit', 'Plano'));
+    c.appendChild(lista([['Cobrança', preco(l.plano, l.periodo).texto]]));
+    c.appendChild(el('p', 'grupo-tit', 'Agenda'));
+    c.appendChild(lista([['Barbeiros', String(a.numBarbeiros || '—')], ['Horários', textoHorarios(a.horarios)]]));
     if ((a.servicos || []).length) {
       var sv = el('div', 'pend-svc-box'); sv.appendChild(el('p', 'grupo-tit', 'Serviços'));
       var ul = el('ul', 'pend-svc');
       a.servicos.forEach(function (s) { var li = el('li'); li.appendChild(el('span', '', s.nome)); li.appendChild(el('span', 'svc-v', brl(s.preco) + ' · ' + s.duracao + ' min')); ul.appendChild(li); });
       sv.appendChild(ul); c.appendChild(sv);
     }
+    c.appendChild(formCorrigir(l, a.donoNome, true));
     var ac = el('div', 'acoes-duas');
     var ap = botao('Aprovar', function () {
       if (!confirm('Aprovar ' + l.nome + '? O link e o painel passam a funcionar.')) return;
@@ -244,6 +251,9 @@
     if (s === 'pausada') ger.appendChild(linhaGer('Situação', 'pausada: clientes não agendam', botao('Ativar', function () { return mudar(l, 'ativa'); }, 'ativar')));
     else { var bp = botao('Pausar', function () { return confirm('Pausar ' + l.nome + '? A agenda sai do ar para os clientes até você ativar de novo.') && mudar(l, 'pausada'); }, 'pausar'); bp.classList.add('perigo');
       ger.appendChild(linhaGer('Situação', 'tirar a agenda do ar', bp)); }
+    var cor = formCorrigir(l, null, false);
+    ger.appendChild(linhaGer('Dados da loja', 'nome, e-mail de login, WhatsApp e endereço', cor.abrir));
+    ger.appendChild(cor);
     ger.appendChild(linhaGer('Senha do painel', 'a antiga para de funcionar', botao('Nova senha', function () {
       if (!confirm('Criar nova senha para ' + l.nome + '? A senha antiga para de funcionar.')) return;
       return api('/api/dono/novaSenha', { id: l.id }).then(function (j) { mostrarSenha(l.nome, j.r.email, j.r.senha, l.slug); });
@@ -252,6 +262,39 @@
     det.appendChild(corpo);
     c.appendChild(det);
     return c;
+  }
+  /* corrigir dados (ex.: e-mail digitado errado no cadastro) */
+  function formCorrigir(l, donoNome, comBotao) {
+    var f = el('form', 'corrigir hidden'); f.noValidate = true;
+    f.appendChild(el('p', 'grupo-tit', 'Corrigir dados'));
+    var campos = [['nome', 'Nome da barbearia', l.nome, 'text', 60]];
+    if (donoNome != null) campos.push(['donoNome', 'Nome do responsável', donoNome, 'text', 60]);
+    campos.push(['email', 'E-mail de login do painel', l.email || '', 'email', 120], ['whatsapp', 'WhatsApp (com DDD)', zapBonito(l.whatsapp).replace('—', ''), 'tel', 20],
+      ['bairroCidade', 'Bairro e cidade', l.bairroCidade, 'text', 60], ['endereco', 'Endereço', l.endereco, 'text', 120], ['instagram', 'Instagram', l.instagram ? '@' + l.instagram : '', 'text', 40]);
+    var inp = {};
+    campos.forEach(function (x) {
+      var lb = el('label', '', x[1]), i = el('input'); i.type = x[3]; i.maxLength = x[4]; i.value = x[2] || '';
+      if (x[3] === 'email') { i.autocapitalize = 'off'; i.spellcheck = false; }
+      lb.appendChild(i); f.appendChild(lb); inp[x[0]] = i;
+    });
+    var m = el('p', 'msg'); m.setAttribute('role', 'alert'); f.appendChild(m);
+    var ok = el('button', 'botao bloco', 'Salvar correções'); ok.type = 'submit'; f.appendChild(ok);
+    var cx = el('button', 'link bloco', 'Cancelar'); cx.type = 'button'; f.appendChild(cx);
+    var abrir = el('button', comBotao ? 'btn-sec bloco corrigir-abrir' : 'btn-mini', comBotao ? 'Corrigir dados' : 'Corrigir'); abrir.type = 'button'; abrir.setAttribute('data-acao', 'corrigir');
+    abrir.addEventListener('click', function () { f.classList.remove('hidden'); abrir.classList.add('hidden'); inp.email.focus(); });
+    cx.addEventListener('click', function () { f.classList.add('hidden'); abrir.classList.remove('hidden'); m.textContent = ''; });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); m.textContent = '';
+      var em = inp.email.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { m.textContent = 'Digite um e-mail válido.'; return; }
+      var c = { id: l.id, nome: inp.nome.value.trim(), email: em, whatsapp: inp.whatsapp.value, bairroCidade: inp.bairroCidade.value, endereco: inp.endereco.value, instagram: inp.instagram.value };
+      if (inp.donoNome) c.donoNome = inp.donoNome.value.trim();
+      if (em !== (l.email || '') && !confirm('Trocar o e-mail de login para ' + em + '? O antigo para de funcionar.')) return;
+      ok.disabled = true;
+      api('/api/dono/editarLoja', c).then(carregar).catch(function (err) { m.textContent = msg(err); }).then(function () { ok.disabled = false; });
+    });
+    if (comBotao) { var w = el('div'); w.appendChild(abrir); w.appendChild(f); return w; }
+    f.abrir = abrir; return f;
   }
   // mensalidades (Pix): lista com status e Confirmar pagamento / Desfazer
   var STF = { aberta: 'Em aberto', vencida: 'Vencida', paga: 'Paga' };

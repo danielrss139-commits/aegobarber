@@ -473,9 +473,27 @@ const DONO = {
     if (c.testeAte != null) { if (c.testeAte !== '' && !dataOk(c.testeAte)) throw new ApiInvalido('testeAte'); teste = c.testeAte || null; }
     if (c.logo != null && !logoOk(c.logo)) throw new ApiInvalido('logo');
     const dados = dadosLoja(c, parse(l.dados, {}));
-    await env.DB.prepare('UPDATE lojas SET nome = ?, plano = ?, periodo = ?, teste_ate = ?, dados = ?, logo = ?, versao = versao + 1 WHERE id = ?')
-      .bind(nome, plano, periodo, teste, JSON.stringify(dados), c.logo != null ? c.logo : l.logo, l.id).run();
-    return resumoLoja(await env.DB.prepare('SELECT * FROM lojas WHERE id = ?').bind(l.id).first());
+    // e-mail de login da barbearia (corrigir digitação errada no cadastro)
+    const ops = [];
+    let emailNovo = null;
+    if (c.email != null) {
+      const e = String(c.email).trim().toLowerCase();
+      if (!emailOk(e)) throw new ApiInvalido('email');
+      const u = await env.DB.prepare(`SELECT email FROM usuarios WHERE loja_id = ? AND papel = 'loja'`).bind(l.id).first();
+      if (u && u.email !== e) {
+        if (await env.DB.prepare('SELECT 1 FROM usuarios WHERE email = ?').bind(e).first()) throw new ErroApi('email-em-uso', 409);
+        ops.push(env.DB.prepare('UPDATE usuarios SET email = ? WHERE email = ?').bind(e, u.email));
+        ops.push(env.DB.prepare('UPDATE sessoes SET email = ? WHERE email = ?').bind(e, u.email));
+        emailNovo = e;
+      }
+    }
+    // nome do responsável (fica no cadastro)
+    let cad = l.cadastro;
+    if (c.donoNome != null && l.cadastro) { const o = parse(l.cadastro, {}) || {}; o.donoNome = txt(c.donoNome, 60); cad = JSON.stringify(o); }
+    ops.push(env.DB.prepare('UPDATE lojas SET nome = ?, plano = ?, periodo = ?, teste_ate = ?, dados = ?, logo = ?, cadastro = ?, versao = versao + 1 WHERE id = ?')
+      .bind(nome, plano, periodo, teste, JSON.stringify(dados), c.logo != null ? c.logo : l.logo, cad, l.id));
+    await env.DB.batch(ops);
+    return resumoLoja(await env.DB.prepare('SELECT * FROM lojas WHERE id = ?').bind(l.id).first(), emailNovo ? { email: emailNovo } : undefined);
   },
   async aprovar(env, c) {
     const l = await env.DB.prepare('SELECT * FROM lojas WHERE id = ? AND em_analise = 1').bind(String(c.id)).first();

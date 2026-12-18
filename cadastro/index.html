@@ -9,9 +9,9 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/legal.css">
 <link rel="stylesheet" href="/planos.css?v=56">
-<link rel="stylesheet" href="cadastro.css?v=56">
+<link rel="stylesheet" href="cadastro.css?v=60">
 <script src="/precos.js?v=59" defer></script>
-<script src="cadastro.js?v=59" defer></script>
+<script src="cadastro.js?v=60" defer></script>
 <script src="/vitrine.js?v=56" defer></script>
 <script src="/demo/efeitos.js?v=56" defer></script>
 <link rel="stylesheet" href="/demo/tema-cinza.css?v=54">
@@ -33,6 +33,7 @@
 
   <form id="quiz" novalidate autocomplete="on">
     <!-- campo armadilha para robôs: pessoas não veem -->
+    <div class="retomar hidden" id="retomar" role="status"><span id="retomarTxt">Continuamos de onde você parou.</span><button type="button" id="recomecar">Começar do zero</button></div>
     <div class="hp" aria-hidden="true"><label>Site<input id="site" name="site" tabindex="-1" autocomplete="off"></label></div>
 
     <section class="passo" data-passo="plano">
@@ -91,7 +92,9 @@
     <section class="passo" data-passo="acesso">
       <h1>Crie o acesso ao seu painel</h1>
       <p class="ajuda">É com ele que você vê a agenda e o caixa.</p>
-      <label>E-mail<input id="email" type="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
+      <label>E-mail<input id="email" type="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seuemail@gmail.com"></label>
+      <label>Repita o e-mail<input id="email2" type="email" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite de novo para conferir"></label>
+      <p class="status" id="emailStatus" aria-live="polite"></p>
       <label>Senha<input id="senha" type="password" maxlength="128" autocomplete="new-password"></label>
       <ul class="regras" id="regras">
         <li data-r="tam">10 caracteres ou mais</li><li data-r="mai">Uma letra maiúscula</li><li data-r="min">Uma letra minúscula</li>
@@ -101,7 +104,8 @@
     </section>
 
     <section class="passo" data-passo="pagamento">
-      <h1>Pagamento</h1>
+      <h1>Revise e envie</h1>
+      <p class="ajuda">Confira tudo. Se algo estiver errado, toque em Alterar.</p>
       <div class="resumo-cad" id="resumo"></div>
       <div class="aviso" id="avisoPag">
         <b>Pagamento online em breve no app.</b>
@@ -115,7 +119,7 @@
       <h1>Cadastro enviado!</h1>
       <p>Sua barbearia está <b>em análise</b>. Assim que a AEGO aprovar, este vai ser o link da sua agenda:</p>
       <p class="link-final" id="linkFinal"></p>
-      <p class="ajuda">Para agilizar, mande uma mensagem para a AEGO no WhatsApp.</p>
+      <p class="ajuda">Errou algum dado, como o e-mail? Fale com a AEGO no WhatsApp e a gente corrige antes de liberar.</p>
       <a class="botao bloco" id="pagarFinal" href="#" target="_blank" rel="noopener noreferrer" hidden>Pagar agora: cartão ou boleto</a>
       <a class="botao bloco" id="zapFinal" href="https://wa.me/5571983901535" target="_blank" rel="noopener noreferrer">Falar com a AEGO no WhatsApp</a>
       <a class="link bloco" href="/">Voltar ao início</a>
