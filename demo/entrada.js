@@ -21,7 +21,8 @@
   var reduz = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var chave = 'aego_entrada_' + tipo;
   try {
-    if (!forca && (reduz || sessionStorage.getItem(chave))) return;
+    var sempre = html.getAttribute('data-sempre') === '1';   // site-álbum: abertura toda vez que abre
+    if (!forca && (reduz || (!sempre && sessionStorage.getItem(chave)))) return;
     sessionStorage.setItem(chave, '1');
     sessionStorage.setItem('bt_intro_' + tipo, '1');   // abertura antiga (comum.js) não roda por cima
   } catch (e) { if (!forca) return; }
@@ -29,6 +30,7 @@
   var L = w.LOJA || {};
   var nome = 'AEGO', sub = 'Barber';
   if (tipo === 'cliente') { nome = String(L.nomeLoja || L.nome || 'AEGO').trim().slice(0, 40) || 'AEGO'; sub = 'Agendamento online'; }
+  else if (tipo === 'site-loja') { nome = String(L.nomeLoja || L.nome || 'AEGO').trim().slice(0, 40) || 'AEGO'; sub = L.bairroCidade || 'Barbearia'; }
   else if (tipo === 'painel') sub = 'Painel do barbeiro';
   else if (tipo === 'dono') sub = 'Painel do dono';
   var logoLoja = L.logo === 'logo-loja.png';   // barbearia com logo própria (servidor): mostra a dela

@@ -117,3 +117,4 @@
 }
 /* v56 · folha "Tudo certo?": o vidro estava 26–52% branco e o formulário de trás aparecia através do texto */
 html:not([data-theme="dark"]) body.pg-cliente #sheet { background: linear-gradient(160deg, rgba(226,224,219,.94), rgba(212,210,205,.9)) !important; }
+.hz-site{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:inherit;border-bottom:1px solid currentColor;opacity:.9}

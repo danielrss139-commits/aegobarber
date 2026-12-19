@@ -1,0 +1,116 @@
+/* v62 · site-álbum da barbearia. Lê tudo do loja.config.js (window.LOJA):
+   site.historia {titulo, texto, foto}, site.anos, site.clientes, site.album [{foto, legenda}],
+   site.promo {dia:'ter', desconto:10}, site.combos (true), equipe, google {url, nota, total, avaliacoes:[{autor, foto, nota, texto, quando}]}.
+   O que faltar usa os exemplos da demonstração. */
+(function () {
+  'use strict';
+  var L = window.LOJA || {}, S = L.site || {}, $ = function (i) { return document.getElementById(i); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var real = function (n) { return 'R$ ' + Number(n).toFixed(2).replace('.', ','); };
+  var nome = L.nomeLoja || 'Sua Barbearia';
+  document.title = nome;
+  document.querySelectorAll('[data-loja]').forEach(function (el) {
+    var k = el.getAttribute('data-loja');
+    if (k === 'logo') { if (L.logo) el.src = L.logo; return; }
+    var v = { nome: nome, slogan: L.slogan, bairro: L.bairroCidade, endereco: L.endereco }[k];
+    if (v) el.textContent = v;
+  });
+  if (S.capa) $('heroImg').src = S.capa;
+
+  /* números */
+  $('nAnos').setAttribute('data-conta', S.anos || 8);
+  $('nClientes').setAttribute('data-conta', S.clientes || 12000);
+  var G = L.google || {};
+  $('nNota').textContent = String(G.nota || 4.9).replace('.', ',');
+
+  /* história */
+  var H = S.historia || {};
+  $('histTit').textContent = H.titulo || 'Mais que um corte';
+  $('histTx').textContent = H.texto || 'A ' + nome + ' nasceu para ser o lugar onde você chega, senta e sai outro. Atendimento sem pressa, toalha quente, navalha afiada e uma conversa boa.\n\nCada corte é feito com o mesmo cuidado do primeiro dia.';
+  if (H.foto) $('histImg').src = H.foto;
+
+  /* álbum */
+  var album = (S.album && S.album.length ? S.album : (L.galeria && L.galeria.length ? L.galeria : [
+    'capa.webp', 'svc/degrade.webp', 'svc/corte-barba.webp', 'svc/barba.webp', 'equipe/b2.webp', 'svc/navalha.webp',
+    'svc/freestyle.webp', 'svc/corte.webp', 'final-cinza.webp', 'svc/afro.webp', 'equipe/b3.webp', 'svc/toalha.webp'
+  ].map(function (f) { return { foto: 'img/' + f }; }))).map(function (a) { return typeof a === 'string' ? { foto: a } : a; });
+  $('albumGrid').innerHTML = album.map(function (a, i) {
+    return '<figure data-i="' + i + '" style="--k:' + (i % 3) + '"><img src="' + esc(a.foto) + '" alt="' + esc(a.legenda || 'Trabalho da casa') + '" loading="lazy" decoding="async">' +
+      (a.legenda ? '<figcaption>' + esc(a.legenda) + '</figcaption>' : '') + '</figure>';
+  }).join('');
+  var atual = 0, lb = $('lb');
+  function abrir(i) { atual = (i + album.length) % album.length; $('lbImg').src = album[atual].foto; lb.classList.remove('hidden'); }
+  $('albumGrid').addEventListener('click', function (e) { var f = e.target.closest('figure'); if (f) abrir(+f.dataset.i); });
+  $('lbX').onclick = function () { lb.classList.add('hidden'); };
+  $('lbP').onclick = function () { abrir(atual - 1); };
+  $('lbN').onclick = function () { abrir(atual + 1); };
+  lb.addEventListener('click', function (e) { if (e.target === lb) lb.classList.add('hidden'); });
+  var tx0 = 0;
+  lb.addEventListener('touchstart', function (e) { tx0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 50) abrir(atual + (d < 0 ? 1 : -1)); });
+  document.addEventListener('keydown', function (e) { if (lb.classList.contains('hidden')) return; if (e.key === 'Escape') lb.classList.add('hidden'); if (e.key === 'ArrowRight') abrir(atual + 1); if (e.key === 'ArrowLeft') abrir(atual - 1); });
+
+  /* preços: promoção do dia e economia dos combos */
+  var svc = L.servicos || [], DIAS = { dom: 'domingo', seg: 'segunda', ter: 'terça', qua: 'quarta', qui: 'quinta', sex: 'sexta', sab: 'sábado' };
+  var P = S.promo || { dia: 'ter', desconto: 10 };
+  var hojeK = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][new Date().getDay()];
+  if (P && P.dia && P.desconto) { $('promo').textContent = 'Toda ' + DIAS[P.dia] + ': ' + P.desconto + '% off em todos os serviços' + (hojeK === P.dia ? ' (é hoje!)' : '.'); $('promo').classList.remove('hidden'); }
+  function precoDe(n) { var s = svc.filter(function (x) { return x.nome.toLowerCase() === n.trim().toLowerCase(); })[0]; return s ? s.preco : 0; }
+  $('precos').innerHTML = svc.map(function (s, i) {
+    var eco = 0;
+    if (S.combos !== false && s.nome.indexOf('+') > 0) { var soma = s.nome.split('+').reduce(function (t, p) { return t + precoDe(p); }, 0); if (soma > s.preco) eco = soma - s.preco; }
+    var promo = P && P.desconto && hojeK === P.dia ? s.preco * (1 - P.desconto / 100) : 0;
+    return '<div class="st-preco" style="--k:' + (i % 2) + '">' + (s.foto ? '<img src="' + esc(s.foto) + '" alt="" loading="lazy">' : '') +
+      '<div><b>' + esc(s.nome) + '</b><small>' + esc(s.descricao || '') + (s.minutos ? ' · ' + s.minutos + ' min' : '') + '</small>' + (eco ? '<span class="eco">economize ' + real(eco) + '</span>' : '') + '</div>' +
+      '<span class="v">' + (promo ? '<s>' + real(s.preco) + '</s>' + real(promo) : real(s.preco)) + '</span></div>';
+  }).join('');
+
+  /* equipe */
+  var eq = (L.equipe && L.equipe.length ? L.equipe : [{ nome: 'Léo', foto: 'img/equipe/b1.webp' }, { nome: 'Caio', foto: 'img/equipe/b2.webp' }, { nome: 'Davi', foto: 'img/equipe/b3.webp' }]);
+  $('equipeGrid').innerHTML = eq.map(function (b, i) { return '<div class="st-eq" style="--k:' + i + '"><img src="' + esc(b.foto) + '" alt="' + esc(b.nome) + '" loading="lazy"><p>' + esc(b.nome) + '</p></div>'; }).join('');
+
+  /* avaliações do Google (preenchidas pela barbearia ou pela busca automática do Google) */
+  var estrelas = function (n) { n = Math.round(n || 5); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); };
+  var revs = G.avaliacoes && G.avaliacoes.length ? G.avaliacoes : [
+    { autor: 'Rafael S.', nota: 5, quando: 'há 2 semanas', texto: 'Melhor degradê que já fiz. Ambiente top e atendimento pontual.' },
+    { autor: 'Bruno M.', nota: 5, quando: 'há 1 mês', texto: 'Barba na toalha quente impecável. Agendei pelo site em um minuto.' },
+    { autor: 'Thiago L.', nota: 5, quando: 'há 3 semanas', texto: 'Levo meu filho sempre, paciência total com criança.' }
+  ];
+  $('gNota').innerHTML = '<b>' + String(G.nota || 4.9).replace('.', ',') + '</b><div><div class="st-estrelas">' + estrelas(G.nota || 5) + '</div><small>' + (G.total || 120) + ' avaliações no Google</small></div>';
+  $('revs').innerHTML = revs.map(function (r, i) {
+    return '<article class="st-rev" style="--k:' + i + '"><header>' + (r.foto ? '<img src="' + esc(r.foto) + '" alt="">' : '<span class="ini">' + esc((r.autor || '?')[0]) + '</span>') +
+      '<div><b>' + esc(r.autor) + '</b><br><small>' + estrelas(r.nota) + ' · ' + esc(r.quando || '') + '</small></div></header><p>' + esc(r.texto) + '</p></article>';
+  }).join('');
+  var busca = encodeURIComponent(nome + ' ' + (L.endereco || '') + ' ' + (L.bairroCidade || ''));
+  $('gLink').href = G.url || 'https://www.google.com/maps/search/?api=1&query=' + busca;
+
+  /* mapa ao vivo, rota, horários, contatos */
+  $('mapa').src = 'https://www.google.com/maps?q=' + encodeURIComponent(L.mapa || (L.endereco || '') + ' ' + (L.bairroCidade || '')) + '&z=16&output=embed';
+  $('rota').href = 'https://www.google.com/maps/dir/?api=1&destination=' + busca;
+  if (L.instagram) $('insta').href = 'https://instagram.com/' + L.instagram; else $('insta').classList.add('hidden');
+  if (L.whatsapp) $('zap').href = 'https://wa.me/' + L.whatsapp + '?text=' + encodeURIComponent('Olá! Vim pelo site da ' + nome + '.'); else $('zap').classList.add('hidden');
+  var h = L.horario || {};
+  $('horarios').innerHTML = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'].map(function (k) {
+    var c = k === hojeK ? ' class="hoje"' : '';
+    return '<span' + c + '>' + DIAS[k][0].toUpperCase() + DIAS[k].slice(1) + '</span><span' + c + '>' + (h[k] ? h[k][0] + ' às ' + h[k][1] : 'Fechado') + '</span>';
+  }).join('');
+
+  /* topo muda de cor ao rolar + leve profundidade na capa */
+  var nav = $('nav'), bg = document.querySelector('.st-hero-bg'), reduz = matchMedia('(prefers-reduced-motion: reduce)').matches, tic = false;
+  addEventListener('scroll', function () {
+    if (tic) return; tic = true;
+    requestAnimationFrame(function () { var y = scrollY; nav.classList.toggle('sol', y > innerHeight * 0.7); if (!reduz && y < innerHeight) bg.style.transform = 'translateY(' + y * 0.35 + 'px)'; tic = false; });
+  }, { passive: true });
+
+  /* animações ao rolar + números contando */
+  function conta(el) {
+    var alvo = +el.getAttribute('data-conta'), t0 = performance.now();
+    (function f(t) { var p = Math.min(1, (t - t0) / 1600), v = Math.round(alvo * (1 - Math.pow(1 - p, 3))); el.textContent = v.toLocaleString('pt-BR') + (alvo >= 1000 && p === 1 ? '+' : ''); if (p < 1) requestAnimationFrame(f); })(t0);
+  }
+  var alvos = document.querySelectorAll('.a-up,.a-left,.a-right,.a-zoom,.st-album figure,.st-preco,.st-eq,.st-rev,.st-fim,[data-conta]');
+  if (!('IntersectionObserver' in window) || reduz) { alvos.forEach(function (e) { e.classList.add('vis'); }); document.querySelectorAll('[data-conta]').forEach(function (e) { e.textContent = (+e.getAttribute('data-conta')).toLocaleString('pt-BR'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (!e.isIntersecting) return; var el = e.target; el.classList.add('vis'); if (el.hasAttribute('data-conta')) conta(el); io.unobserve(el); });
+  }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+  alvos.forEach(function (e) { io.observe(e); });
+})();

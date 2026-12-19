@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR" data-intro="site-loja" data-sempre="1">
+<head>
+<meta charset="utf-8">
+<style>html{background:#acaaa6}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://*.ggpht.com; font-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#acaaa6">
+<title>Sua Barbearia</title>
+<meta name="description" content="Conheça a barbearia: trabalhos, história, preços, avaliações e localização.">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="stylesheet" href="site.css?v=62">
+<script src="loja.config.js"></script>
+<script src="entrada.js?v=62"></script>
+<script src="site.js?v=62" defer></script>
+</head>
+<body class="st">
+<nav class="st-nav" id="nav">
+  <a class="st-marca" href="#topo"><img src="img/aego-escudo.png" alt="" width="28" height="28" data-loja="logo"><span data-loja="nome">Sua Barbearia</span></a>
+  <a class="st-cta" href="index.html">Agendar</a>
+</nav>
+
+<header class="st-hero" id="topo">
+  <div class="st-hero-bg"><img id="heroImg" src="img/capa-1600.webp" alt="" fetchpriority="high"></div>
+  <div class="st-hero-tx">
+    <p class="st-kicker a-up" style="--k:1" data-loja="bairro">Centro · Sua cidade</p>
+    <h1 class="st-h1 a-up" style="--k:2" data-loja="nome">Sua Barbearia</h1>
+    <p class="st-slogan a-up" style="--k:3" data-loja="slogan">Marque seu horário em um minuto.</p>
+    <div class="st-btns a-up" style="--k:4"><a class="st-btn" href="index.html">Agendar horário</a><a class="st-btn st-btn2" href="#album">Ver trabalhos</a></div>
+  </div>
+  <a class="st-desce" href="#numeros" aria-label="Rolar"><span></span></a>
+</header>
+
+<section class="st-num" id="numeros">
+  <div class="a-up" style="--k:0"><b data-conta="0" id="nAnos">0</b><span>anos de casa</span></div>
+  <div class="a-up" style="--k:1"><b data-conta="0" id="nClientes">0</b><span>clientes atendidos</span></div>
+  <div class="a-up" style="--k:2"><b id="nNota">5,0</b><span>nota no Google</span></div>
+</section>
+
+<section class="st-sec st-hist" id="historia">
+  <div class="st-hist-img a-left"><img id="histImg" src="img/equipe/b1.webp" alt="" loading="lazy"></div>
+  <div class="st-hist-tx a-right">
+    <p class="st-kicker">Nossa história</p>
+    <h2 class="st-h2" id="histTit">Mais que um corte</h2>
+    <p id="histTx"></p>
+    <a class="st-link" href="index.html">Agendar com a gente →</a>
+  </div>
+</section>
+
+<section class="st-sec" id="album">
+  <p class="st-kicker a-up">Nosso trabalho</p>
+  <h2 class="st-h2 a-up">O álbum da casa</h2>
+  <div class="st-album" id="albumGrid"></div>
+</section>
+
+<section class="st-sec" id="servicos">
+  <p class="st-kicker a-up">Serviços</p>
+  <h2 class="st-h2 a-up">Preços</h2>
+  <p class="st-promo a-up hidden" id="promo"></p>
+  <div class="st-precos" id="precos"></div>
+  <a class="st-btn st-btn-centro a-zoom" href="index.html">Escolher e agendar</a>
+</section>
+
+<section class="st-sec" id="equipe">
+  <p class="st-kicker a-up">Equipe</p>
+  <h2 class="st-h2 a-up">Quem cuida de você</h2>
+  <div class="st-equipe" id="equipeGrid"></div>
+</section>
+
+<section class="st-sec" id="avaliacoes">
+  <p class="st-kicker a-up">Clientes recomendam</p>
+  <h2 class="st-h2 a-up">Avaliações do Google</h2>
+  <div class="st-gnota a-zoom" id="gNota"></div>
+  <div class="st-revs" id="revs"></div>
+  <a class="st-link st-link-centro a-up" id="gLink" href="#" target="_blank" rel="noopener">Ver todas no Google →</a>
+</section>
+
+<section class="st-sec" id="local">
+  <p class="st-kicker a-up">Onde estamos</p>
+  <h2 class="st-h2 a-up" data-loja="endereco">Endereço</h2>
+  <div class="st-mapa a-zoom"><iframe id="mapa" title="Mapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  <div class="st-info a-up"><div id="horarios"></div><div class="st-btns"><a class="st-btn" id="rota" target="_blank" rel="noopener">Como chegar</a><a class="st-btn st-btn2" id="insta" target="_blank" rel="noopener">Instagram</a></div></div>
+</section>
+
+<footer class="st-fim" id="fim">
+  <img class="st-fim-logo" src="img/aego-escudo.png" alt="" data-loja="logo">
+  <p class="st-fim-nome" data-loja="nome">Sua Barbearia</p>
+  <a class="st-btn" href="index.html">Agendar horário</a>
+  <p class="st-fim-mini">Feito com AEGO</p>
+</footer>
+
+<a class="st-zap" id="zap" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
+<div class="st-lb hidden" id="lb" role="dialog" aria-label="Foto"><img id="lbImg" alt=""><button id="lbX" aria-label="Fechar">×</button><button id="lbP" aria-label="Anterior">‹</button><button id="lbN" aria-label="Próxima">›</button></div>
+</body>
+</html>
