@@ -16,6 +16,8 @@
     if (v) el.textContent = v;
   });
   if (S.capa) $('heroImg').src = S.capa;
+  if (S.frase) $('heroFrase').textContent = S.frase;
+  $('ano').textContent = new Date().getFullYear();
 
   /* números */
   $('nAnos').setAttribute('data-conta', S.anos || 8);

@@ -9,10 +9,10 @@
 <title>Sua Barbearia</title>
 <meta name="description" content="Conheça a barbearia: trabalhos, história, preços, avaliações e localização.">
 <link rel="icon" href="icons/favicon-32.png">
-<link rel="stylesheet" href="site.css?v=63">
+<link rel="stylesheet" href="site.css?v=64">
 <script src="loja.config.js"></script>
-<script src="entrada.js?v=63"></script>
-<script src="site.js?v=63" defer></script>
+<script src="entrada.js?v=64"></script>
+<script src="site.js?v=64" defer></script>
 </head>
 <body class="st">
 <nav class="st-nav" id="nav">
@@ -21,13 +21,13 @@
 </nav>
 
 <header class="st-hero" id="topo">
-  <div class="st-hero-bg"><img id="heroImg" src="img/capa-1600.webp" alt="" fetchpriority="high"></div>
+  <div class="st-hero-bg"><img id="heroImg" src="img/capa-cadeira.webp" alt="" fetchpriority="high"></div>
   <div class="st-hero-tx">
     <p class="st-kicker a-up" style="--k:1" data-loja="bairro">Centro · Sua cidade</p>
     <h1 class="st-h1 a-up" style="--k:2" data-loja="nome">Sua Barbearia</h1>
-    <p class="st-slogan a-up" style="--k:3" data-loja="slogan">Marque seu horário em um minuto.</p>
-    <div class="st-btns a-up" style="--k:4"><a class="st-btn" href="index.html">Agendar horário</a><a class="st-btn st-btn2" href="#album">Ver trabalhos</a></div>
+    <p class="st-slogan a-up" style="--k:3" id="heroFrase">Cada corte conta uma história</p>
   </div>
+  <div class="st-hero-btns a-up" style="--k:4"><a class="st-btn" href="index.html">Agendar horário</a><a class="st-btn st-btn2" href="#album">Ver trabalhos</a></div>
   <a class="st-desce" href="#numeros" aria-label="Rolar"><span></span></a>
 </header>
 
@@ -83,10 +83,12 @@
 </section>
 
 <footer class="st-fim" id="fim">
-  <img class="st-fim-logo" src="img/escudo-branco.svg" alt="">
+  <img class="st-fim-logo" src="img/escudo-branco.svg" alt="" width="44" height="46">
   <p class="st-fim-nome" data-loja="nome">Sua Barbearia</p>
+  <p class="st-fim-end" data-loja="endereco"></p>
   <a class="st-btn" href="index.html">Agendar horário</a>
-  <p class="st-fim-mini">Feito com AEGO</p>
+  <nav class="st-fim-links"><a href="/termos.html">Termos de uso</a><a href="/privacidade.html">Privacidade</a><a href="/ajuda.html">Ajuda</a></nav>
+  <p class="st-fim-mini">© <span id="ano">2026</span> <span data-loja="nome">Sua Barbearia</span> · Feito com AEGO</p>
 </footer>
 
 <a class="st-zap" id="zap" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
