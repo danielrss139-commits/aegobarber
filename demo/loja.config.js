@@ -17,9 +17,10 @@ window.LOJA = {
   whatsapp: '5571983901535',    // WhatsApp da AEGO (demonstração)
   instagram: 'barbeariamodelo',
   email: '',
-  endereco: 'Rua das Navalhas, 100 · Centro',
-  bairroCidade: 'Centro · Sua cidade',
-  mapa: '',
+  endereco: 'Av. Tancredo Neves, 1632 · Salvador Trade Center',
+  bairroCidade: 'Caminho das Árvores · Salvador',
+  coords: [-12.98365, -38.45373],   // ponto no mapa (lat, lng)
+  mapa: 'Salvador Trade Center, Av. Tancredo Neves, 1632 - Caminho das Árvores, Salvador - BA, 41820-020',
   servicos: [
     { nome: 'Corte',          preco: 40, minutos: 40, icone: 'tesoura', foto: 'img/svc/corte.webp',     descricao: 'Corte social na tesoura e no pente' },
     { nome: 'Barba',          preco: 30, minutos: 30, icone: 'barba', foto: 'img/svc/barba.webp',       descricao: 'Toalha quente, navalha e contorno alinhado' },

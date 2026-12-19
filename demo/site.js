@@ -67,7 +67,7 @@
 
   /* equipe */
   var eq = (L.equipe && L.equipe.length ? L.equipe : [{ nome: 'Léo', foto: 'img/equipe/b1.webp' }, { nome: 'Caio', foto: 'img/equipe/b2.webp' }, { nome: 'Davi', foto: 'img/equipe/b3.webp' }]);
-  $('equipeGrid').innerHTML = eq.map(function (b, i) { return '<div class="st-eq" style="--k:' + i + '"><img src="' + esc(b.foto) + '" alt="' + esc(b.nome) + '" loading="lazy"><p>' + esc(b.nome) + '</p></div>'; }).join('');
+  $('equipeGrid').innerHTML = eq.map(function (b, i) { return '<div class="st-eq" style="--k:' + i + '"><img src="' + esc(b.foto) + '" alt="' + esc(b.nome) + '" loading="lazy"><p>' + esc(b.nome) + '</p>' + (b.funcao ? '<small>' + esc(b.funcao) + '</small>' : '') + '</div>'; }).join('');
 
   /* avaliações do Google (preenchidas pela barbearia ou pela busca automática do Google) */
   var estrelas = function (n) { n = Math.round(n || 5); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); };
@@ -81,11 +81,15 @@
     return '<article class="st-rev" style="--k:' + i + '"><header>' + (r.foto ? '<img src="' + esc(r.foto) + '" alt="">' : '<span class="ini">' + esc((r.autor || '?')[0]) + '</span>') +
       '<div><b>' + esc(r.autor) + '</b><br><small>' + estrelas(r.nota) + ' · ' + esc(r.quando || '') + '</small></div></header><p>' + esc(r.texto) + '</p></article>';
   }).join('');
-  var busca = encodeURIComponent(nome + ' ' + (L.endereco || '') + ' ' + (L.bairroCidade || ''));
+  var busca = encodeURIComponent(L.mapa || (nome + ' ' + (L.endereco || '') + ' ' + (L.bairroCidade || '')).replace(/·/g, '-'));
   $('gLink').href = G.url || 'https://www.google.com/maps/search/?api=1&query=' + busca;
 
   /* mapa ao vivo, rota, horários, contatos */
-  $('mapa').src = 'https://www.google.com/maps?q=' + encodeURIComponent(L.mapa || (L.endereco || '') + ' ' + (L.bairroCidade || '')) + '&z=16&output=embed';
+  var lugar = L.mapa || ((L.endereco || '') + ', ' + (L.bairroCidade || '')).replace(/·/g, '-');
+  if (L.coords) {   // mapa ao vivo (OpenStreetMap aceita ser embutido; o do Google bloqueia sem chave)
+    var la = L.coords[0], lo = L.coords[1], dd = 0.004;
+    $('mapa').src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + (lo - dd) + '%2C' + (la - dd) + '%2C' + (lo + dd) + '%2C' + (la + dd) + '&layer=mapnik&marker=' + la + '%2C' + lo;
+  } else $('mapa').src = 'https://maps.google.com/maps?q=' + encodeURIComponent(lugar) + '&t=m&z=16&ie=UTF8&iwloc=&output=embed';
   $('rota').href = 'https://www.google.com/maps/dir/?api=1&destination=' + busca;
   if (L.instagram) $('insta').href = 'https://instagram.com/' + L.instagram; else $('insta').classList.add('hidden');
   if (L.whatsapp) $('zap').href = 'https://wa.me/' + L.whatsapp + '?text=' + encodeURIComponent('Olá! Vim pelo site da ' + nome + '.'); else $('zap').classList.add('hidden');
