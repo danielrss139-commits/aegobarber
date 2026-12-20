@@ -195,3 +195,14 @@ a{color:inherit;text-decoration:none}
 #historia .st-kicker{color:#fff;opacity:.8}
 #historia .st-h2{margin-bottom:16px}
 #historia .st-link{color:#fff}
+/* v67 · história: foto mais alta (barbeiro visível), fade forte atrás do texto; títulos com fontes de tema */
+#historia .st-hist-img img{object-position:center 0%;height:72%}
+#historia .st-hist-img{background:#1a1a1a}
+#historia::after{background:linear-gradient(180deg,rgba(18,18,18,0) 0%,rgba(18,18,18,0) 42%,rgba(18,18,18,.75) 60%,#121212 74%,#121212 100%)}
+#historia .st-hist-tx{padding-bottom:56px}
+.st-kicker{font:400 clamp(26px,7vw,36px)/1 "Dafoe",cursive;letter-spacing:0;text-transform:none;opacity:1;color:#c08a5b;margin-bottom:6px}
+.st-kicker::before,.st-kicker::after{display:none}
+.st-hero .st-kicker{font:600 12px "Hanken Grotesk",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#f1ede6}
+.st-h2{font:800 clamp(30px,8.5vw,54px)/1.05 "Playfair",Georgia,serif;text-transform:none;letter-spacing:-.01em}
+.st-marca{font:700 16px "Playfair",Georgia,serif;letter-spacing:.02em;text-transform:none}
+.st-escuro .st-kicker,.st-claro2 .st-kicker,#historia .st-kicker{color:#d29c6c;opacity:1}
