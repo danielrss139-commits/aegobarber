@@ -128,7 +128,7 @@
     if (el.dataset.letras) return; el.dataset.letras = '1';
     var txt = el.textContent, i = 0; el.setAttribute('aria-label', txt); el.textContent = '';
     txt.split(/(\s+)/).forEach(function (w) {
-      if (/^\s+$/.test(w)) { el.appendChild(document.createTextNode(' ')); return; }
+      if (/^\s+$/.test(w)) { var sp = document.createElement('span'); sp.className = 'lt-sp'; sp.textContent = '\u00a0'; el.appendChild(sp); return; }
       var pal = document.createElement('span'); pal.className = 'lt-w'; pal.setAttribute('aria-hidden', 'true');
       w.split('').forEach(function (c) { var s = document.createElement('span'); s.className = 'lt'; s.textContent = c; s.style.setProperty('--n', i++); pal.appendChild(s); });
       el.appendChild(pal);
@@ -138,7 +138,7 @@
   function vai() {
     els.forEach(quebra);
     var hero = document.querySelector('.st-hero');
-    setTimeout(function () { (hero ? hero.querySelectorAll('.lt-on') : []).forEach(function (e) { e.classList.add('lt-vis'); }); }, 1400);
+    setTimeout(function () { (hero ? hero.querySelectorAll('.lt-on') : []).forEach(function (e) { e.classList.add('lt-vis'); }); }, 1000);
     if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('lt-vis'); }); return; }
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lt-vis'); io.unobserve(e.target); } }); }, { threshold: 0.3 });
     els.forEach(function (e) { if (!hero || !hero.contains(e)) io.observe(e); });

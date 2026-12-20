@@ -222,3 +222,7 @@ a{color:inherit;text-decoration:none}
 @media(min-width:800px){.st-album{grid-template-columns:repeat(4,1fr);gap:14px}}
 .st-album figure{margin:0!important;aspect-ratio:3/4}
 .st-album img{height:100%!important;object-fit:cover;object-position:center 30%}
+/* v72 · capa mais rápida, espaços preservados */
+.lt-sp{display:inline-block}
+.st-hero .lt-vis .lt{animation-duration:.45s!important;animation-delay:calc(var(--n) * 14ms)!important}
+.st-hero .st-slogan.lt-vis .lt{animation-duration:.55s!important;animation-delay:calc(.15s + var(--n) * 18ms)!important}
