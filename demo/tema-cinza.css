@@ -313,3 +313,19 @@ html.esp-capa .cp-img.cp-ok { opacity: 1; }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .pg-cliente .hz-capa .hz-txt { width: calc(clamp(56px, 7vw, 132px) + 39vw); }
 }
+/* v68 · capa limpa: nome, frase e um botão. Nota e endereço saem da capa (ficam na seção de avaliações e no site) */
+.pg-cliente .hz-capa .hz-info, body:has(.demo-zap) .pg-cliente .hz-capa .hz-info { display: none !important; }
+.pg-cliente .hz-capa .hz-base { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 22px !important; }
+.pg-cliente .hz-capa .hz-col { max-width: 100% !important; }
+.pg-cliente .hz-capa .hz-bts { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 14px !important; width: 100% !important; margin: 0 !important; }
+.pg-cliente .hz-capa .hz-bt1 { width: min(86vw, 360px) !important; justify-content: center !important; text-align: center !important; }
+.pg-cliente .hz-capa .hz-site { margin: 0 !important; font-size: 13.5px !important; font-weight: 500 !important; letter-spacing: .02em; color: inherit !important; opacity: .85; border-bottom: 1px solid currentColor !important; padding-bottom: 2px; }
+/* v68b · mesmo estilo do site: nome em Playfair, frase cursiva cor couro, títulos das etapas em Playfair */
+@font-face{font-family:"Dafoe";src:url(fonts/mrdafoe.woff2) format("woff2");font-display:swap}
+.pg-cliente .hz-capa .hz-nome{font-family:"Playfair",Georgia,serif !important;font-weight:800 !important;font-style:normal !important;letter-spacing:-.01em !important}
+.pg-cliente .hz-capa .hz-slogan{display:none !important}
+.pg-cliente .hz-capa .hz-frase{display:block !important;font-family:"Dafoe",cursive !important;font-style:normal !important;font-weight:400 !important;font-size:clamp(30px,8.4vw,44px) !important;line-height:1.1 !important;color:#c08a5b !important;max-width:none !important}
+.pg-cliente .hz-capa .hz-eyebrow{font-family:"Hanken Grotesk",sans-serif !important;letter-spacing:.24em !important;text-transform:uppercase !important}
+.pg-cliente .step-title{font-family:"Playfair",Georgia,serif !important;font-weight:800 !important;letter-spacing:-.01em !important}
+.pg-cliente .hz-capa .hz-eyebrow{font-size:10px !important;letter-spacing:.2em !important;opacity:.85}
+.pg-cliente .hz-capa .hz-eyebrow::before,.pg-cliente .hz-capa .hz-eyebrow::after{display:none !important;content:none !important}
