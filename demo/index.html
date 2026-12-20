@@ -27,14 +27,14 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="aego-pro.css">
 <link rel="stylesheet" href="contas.css">
-<link rel="stylesheet" href="tema-cinza.css?v=73">
+<link rel="stylesheet" href="tema-cinza.css?v=74">
 <link rel="stylesheet" href="anima.css?v=62">
 <link rel="stylesheet" href="efeitos.css?v=56">
 <script src="loja.config.js"></script>
 <script src="boot.js"></script>
 <script src="entrada.js"></script>
 <script src="movimento.js?v=56" defer></script>
-<script src="anima.js?v=56" defer></script>
+<script src="anima.js?v=74&o=56" defer></script>
 <script src="tema.js" defer></script>
 <script src="firebase-config.js" defer></script>
 <script src="icones.js" defer></script>
@@ -64,19 +64,16 @@
     <!-- v58: sem caixa — nome no alto à esquerda; embaixo, frase e rua à esquerda e o botão Agendar à direita -->
     <div class="hz-txt">
       <div class="hz-topo">
-        <p class="hz-eyebrow" data-loja="bairroCidade">Centro · Sua cidade</p>
+        <div class="hz-linha"><p class="hz-eyebrow" data-loja="bairroCidade">Centro · Sua cidade</p><a class="hz-sobre" href="site.html" aria-label="Conheça a barbearia">Conheça <span aria-hidden="true">›</span></a></div>
         <h1 class="hz-nome" data-loja="nome">Sua Barbearia</h1>
       </div>
       <div class="hz-base">
         <div class="hz-col">
           <p class="hz-slogan" data-loja="slogan">Marque seu horário em um minuto.</p>
-          <p class="hz-frase">Cada corte conta uma história.</p>
+          <p class="hz-frase" id="hzFrase" aria-live="polite"><span class="hz-fr on">Cada corte conta uma história.</span><span class="hz-fr">Seu estilo, nosso cuidado.</span><span class="hz-fr">Marque seu horário em um minuto.</span><span class="hz-fr">Navalha afiada, conversa boa.</span></p>
           <p class="hz-info hidden" id="trust"></p>
         </div>
-        <div class="hz-bts">
-          <a class="hz-bt hz-bt1" href="#trilha" data-ir="trilha" aria-label="Agendar horário: escolher serviço, dia e hora">Agendar horário</a>
-          <a class="hz-site" href="site.html">Conheça a barbearia</a>
-        </div>
+
       </div>
     </div>
   </header>

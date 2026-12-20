@@ -75,3 +75,13 @@
 
   /* ---------- confirmação: o check anima sempre (agendar.js monta #sucesso com .suc-anim) ---------- */
 })(window, document);
+
+/* v74 · frases da capa passando sozinhas */
+(function () {
+  function vai() {
+    var box = document.getElementById('hzFrase'); if (!box) return;
+    var fr = box.querySelectorAll('.hz-fr'), i = 0; if (fr.length < 2) return;
+    setInterval(function () { fr[i].classList.remove('on'); i = (i + 1) % fr.length; fr[i].classList.add('on'); }, 3200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vai); else vai();
+})();
