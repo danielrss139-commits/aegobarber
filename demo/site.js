@@ -33,8 +33,7 @@
 
   /* álbum */
   var album = (S.album && S.album.length ? S.album : (L.galeria && L.galeria.length ? L.galeria : [
-    'capa.webp', 'svc/degrade.webp', 'svc/corte-barba.webp', 'svc/barba.webp', 'equipe/b2.webp', 'svc/navalha.webp',
-    'svc/freestyle.webp', 'svc/corte.webp', 'final-cinza.webp', 'svc/afro.webp', 'equipe/b3.webp', 'svc/toalha.webp'
+    'album/t2.webp', 'album/t1.webp', 'album/t4.webp', 'album/t3.webp'
   ].map(function (f) { return { foto: 'img/' + f }; }))).map(function (a) { return typeof a === 'string' ? { foto: a } : a; });
   $('albumGrid').innerHTML = album.map(function (a, i) {
     return '<figure data-i="' + i + '" style="--k:' + (i % 3) + '"><img src="' + esc(a.foto) + '" alt="' + esc(a.legenda || 'Trabalho da casa') + '" loading="lazy" decoding="async">' +

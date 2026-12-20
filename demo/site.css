@@ -217,3 +217,8 @@ a{color:inherit;text-decoration:none}
 .st-slogan.lt-vis .lt{animation-duration:1s!important;animation-delay:calc(.5s + var(--n) * 45ms)!important}
 @keyframes ltIn{to{opacity:1;transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){.lt-vis .lt{animation:ltIn .7s ease forwards!important;animation-delay:calc(var(--n) * 32ms)!important}}
+/* v71 · álbum: 4 fotos em grade 2x2, todas no mesmo formato */
+.st-album{columns:auto!important;display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:800px){.st-album{grid-template-columns:repeat(4,1fr);gap:14px}}
+.st-album figure{margin:0!important;aspect-ratio:3/4}
+.st-album img{height:100%!important;object-fit:cover;object-position:center 30%}
