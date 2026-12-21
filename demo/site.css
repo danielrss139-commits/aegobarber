@@ -275,3 +275,7 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 /* v78 · sem moldura */
 .st-album{gap:10px !important;padding:0}
 .st-album figure,.st-album figure:hover,.st-album figure:active{outline:none !important}
+/* v79 · link "Agendar" da história minimalista */
+.st-link-min{display:inline-flex !important;align-items:center;gap:8px;width:auto !important;border:0 !important;padding:0 0 4px !important;font:500 12px "Hanken Grotesk",sans-serif !important;letter-spacing:.22em;text-transform:uppercase;background:linear-gradient(currentColor,currentColor) left bottom/28px 1px no-repeat !important;transition:background-size .5s ease}
+.st-link-min:hover,.st-link-min:active{background-size:100% 1px !important}
+.st-link-min span{font-size:14px;letter-spacing:0}
