@@ -266,3 +266,9 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .st-album figcaption{z-index:2;left:16px !important;bottom:16px !important;padding:0 !important;background:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;font:400 22px/1 "Dafoe",cursive !important;color:#fff !important;text-shadow:0 2px 10px rgba(0,0,0,.4)}
 .alb-pe{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 0;font:500 10px "Hanken Grotesk",sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.6}
 .alb-pe span{width:28px;height:1px;background:currentColor}
+/* v76 · moldura por fora da foto */
+.st-album{gap:18px !important;padding:5px}
+.st-album figure::after{content:none !important}
+.st-album figure{outline:1px solid rgba(29,29,31,.28);outline-offset:5px;transition:outline-offset .6s var(--e),outline-color .6s,opacity .9s var(--e),transform .9s var(--e),filter .9s var(--e) !important}
+.st-album figure:hover,.st-album figure:active{outline-offset:7px;outline-color:#d29c6c}
+.st-album .alb-n{display:none !important}
