@@ -272,3 +272,6 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .st-album figure{outline:1px solid rgba(29,29,31,.28);outline-offset:5px;transition:outline-offset .6s var(--e),outline-color .6s,opacity .9s var(--e),transform .9s var(--e),filter .9s var(--e) !important}
 .st-album figure:hover,.st-album figure:active{outline-offset:7px;outline-color:#d29c6c}
 .st-album .alb-n{display:none !important}
+/* v78 · sem moldura */
+.st-album{gap:10px !important;padding:0}
+.st-album figure,.st-album figure:hover,.st-album figure:active{outline:none !important}
