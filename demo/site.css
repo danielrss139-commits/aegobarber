@@ -234,3 +234,35 @@ a:focus,button:focus,input:focus,select:focus,textarea:focus,[tabindex]:focus,fi
 a:focus-visible,button:focus-visible{outline:1px solid rgba(255,255,255,.35);outline-offset:3px}
 img{-webkit-user-drag:none;-webkit-touch-callout:none}
 
+
+/* v75 · avaliações estilo Google */
+.gs-card{background:#fff !important;color:#202124 !important;border:1px solid #e8eaed !important;border-radius:18px !important;padding:16px 16px 14px !important;box-shadow:0 1px 3px rgba(60,64,67,.12),0 6px 18px rgba(0,0,0,.06) !important;text-align:left;font-family:"Hanken Grotesk",Roboto,Arial,sans-serif}
+.gs-top{display:flex;align-items:center;gap:12px}
+.gs-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:500 18px/1 Roboto,Arial,sans-serif;object-fit:cover}
+.gs-quem{flex:1;min-width:0;line-height:1.25}
+.gs-quem b{display:block;font-weight:600;font-size:15px;color:#202124}
+.gs-quem small{font-size:12px;color:#70757a !important}
+.gs-g{width:20px;height:20px;flex:none}
+.gs-linha{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+.gs-est{display:inline-flex;gap:1px;font-size:17px;line-height:1;font-style:normal}
+.gs-est i{font-style:normal;color:#dadce0}
+.gs-est i.on{color:#fbbc04;text-shadow:0 0 10px rgba(251,188,4,.35)}
+.gs-q{font-size:12.5px;color:#70757a}
+.gs-txt{margin:0 !important;font-size:14.5px !important;line-height:1.5 !important;color:#3c4043 !important}
+.gs-res{display:flex;align-items:center;gap:14px;justify-content:center}
+.gs-res .gs-n{font:600 46px/1 "Hanken Grotesk",Roboto,Arial,sans-serif}
+.gs-res .gs-est{font-size:22px}
+.gs-res small{display:block;margin-top:4px;font-size:12.5px;opacity:.75}
+.gs-res .gs-g{width:28px;height:28px}
+.st-gnota{background:none !important}
+.st-claro2 .gs-card small,.st-claro2 .gs-card p{color:inherit}
+/* v75 · álbum com detalhes minimalistas */
+.st-album figure{border-radius:16px !important;isolation:isolate}
+.st-album figure::after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.35);border-radius:10px;pointer-events:none;transition:inset .6s var(--e),border-color .6s}
+.st-album figure:hover::after,.st-album figure:active::after{inset:12px;border-color:rgba(255,255,255,.7)}
+.st-album figure::before{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.6));z-index:1;pointer-events:none}
+.st-album .alb-n{position:absolute;top:16px;left:16px;z-index:2;font:500 10px/1 "Hanken Grotesk",sans-serif;letter-spacing:.24em;color:#fff;opacity:.9}
+.st-album .alb-n::after{content:"";display:inline-block;width:18px;height:1px;background:#d29c6c;margin-left:8px;vertical-align:middle}
+.st-album figcaption{z-index:2;left:16px !important;bottom:16px !important;padding:0 !important;background:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;font:400 22px/1 "Dafoe",cursive !important;color:#fff !important;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.alb-pe{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 0;font:500 10px "Hanken Grotesk",sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.6}
+.alb-pe span{width:28px;height:1px;background:currentColor}

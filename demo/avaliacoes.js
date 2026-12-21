@@ -11,11 +11,15 @@
   function render(r) {
     estado = r;
     var n = r.total || 0;
-    $('av-media').textContent = n ? '★ ' + Number(r.media).toFixed(1).replace('.', ',') + ' · ' + n + (n === 1 ? ' avaliação' : ' avaliações') : '';
-    $('av-lista').innerHTML = (r.lista || []).slice(0, 6).map(function (a) {
-      return '<li class="av-item"><div class="av-top"><b>' + esc(a.nome) + '</b><span class="av-e" aria-label="' + a.estrelas + ' de 5">' + est(a.estrelas) + '</span></div>' +
-        (a.texto ? '<p>' + esc(a.texto) + '</p>' : '') + '<span class="av-d">' + data(a.data) + '</span></li>';
+    $('av-media').textContent = '';
+    var lst = r.lista || [], GS = window.GSTYLE;
+    $('av-lista').innerHTML = (n && GS ? '<li class="gs-resumo">' + GS.resumo(r.media, n, false) + '</li>' : '') + lst.slice(0, 6).map(function (a, i) {
+      return '<li class="av-item gs-card" data-i="' + i + '">' + (GS ? GS.card(a, false) : '') + '</li>';
     }).join('');
+    Array.prototype.forEach.call($('av-lista').querySelectorAll('.gs-card'), function (li) {
+      var a = lst[+li.dataset.i]; li.querySelector('b').textContent = a.nome || 'Cliente';
+      var p = li.querySelector('.gs-txt'); if (p) p.textContent = a.texto;
+    });
     mostra($('av-vazio'), !n);
     // formulário: só para quem pode avaliar
     var aviso = $('av-aviso'), entrar = $('av-entrar');

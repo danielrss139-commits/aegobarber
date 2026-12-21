@@ -346,3 +346,28 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .pg-cliente .hz-capa .hz-frase{position:relative;display:grid !important;color:#fff !important;text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .pg-cliente .hz-capa .hz-fr{grid-area:1/1;opacity:0;transform:translateY(12px);filter:blur(6px);transition:opacity .7s ease,transform .7s ease,filter .7s ease}
 .pg-cliente .hz-capa .hz-fr.on{opacity:1;transform:none;filter:none}
+
+/* v75 · avaliações estilo Google */
+.gs-card{background:#fff !important;color:#202124 !important;border:1px solid #e8eaed !important;border-radius:18px !important;padding:16px 16px 14px !important;box-shadow:0 1px 3px rgba(60,64,67,.12),0 6px 18px rgba(0,0,0,.06) !important;text-align:left;font-family:"Hanken Grotesk",Roboto,Arial,sans-serif}
+.gs-top{display:flex;align-items:center;gap:12px}
+.gs-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:500 18px/1 Roboto,Arial,sans-serif;object-fit:cover}
+.gs-quem{flex:1;min-width:0;line-height:1.25}
+.gs-quem b{display:block;font-weight:600;font-size:15px;color:#202124}
+.gs-quem small{font-size:12px;color:#70757a !important}
+.gs-g{width:20px;height:20px;flex:none}
+.gs-linha{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+.gs-est{display:inline-flex;gap:1px;font-size:17px;line-height:1;font-style:normal}
+.gs-est i{font-style:normal;color:#dadce0}
+.gs-est i.on{color:#fbbc04;text-shadow:0 0 10px rgba(251,188,4,.35)}
+.gs-q{font-size:12.5px;color:#70757a}
+.gs-txt{margin:0 !important;font-size:14.5px !important;line-height:1.5 !important;color:#3c4043 !important}
+.gs-res{display:flex;align-items:center;gap:14px;justify-content:center}
+.gs-res .gs-n{font:600 46px/1 "Hanken Grotesk",Roboto,Arial,sans-serif}
+.gs-res .gs-est{font-size:22px}
+.gs-res small{display:block;margin-top:4px;font-size:12.5px;opacity:.75}
+.gs-res .gs-g{width:28px;height:28px}
+body.pg-cliente .av-lista{display:flex !important;flex-direction:column;gap:12px}
+body.pg-cliente .av-lista>li.gs-card{background:#fff !important}
+body.pg-cliente .av-lista>li.gs-resumo{list-style:none;background:none !important;border:0 !important;padding:4px 0 10px !important;box-shadow:none !important}
+/* v75 · frase mais pra baixo, perto do fim da capa */
+.pg-cliente .hz-capa .hz-base{margin-top:auto !important;transform:translateY(clamp(40px,11vh,110px))}

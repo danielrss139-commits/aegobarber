@@ -33,10 +33,10 @@
 
   /* álbum */
   var album = (S.album && S.album.length ? S.album : (L.galeria && L.galeria.length ? L.galeria : [
-    'album/t2.webp', 'album/t1.webp', 'album/t4.webp', 'album/t3.webp'
-  ].map(function (f) { return { foto: 'img/' + f }; }))).map(function (a) { return typeof a === 'string' ? { foto: a } : a; });
+    ['album/t2.webp', 'Na régua'], ['album/t1.webp', 'Acabamento'], ['album/t4.webp', 'Low fade'], ['album/t3.webp', 'Desenho e barba']
+  ].map(function (f) { return { foto: 'img/' + f[0], legenda: f[1] }; }))).map(function (a) { return typeof a === 'string' ? { foto: a } : a; });
   $('albumGrid').innerHTML = album.map(function (a, i) {
-    return '<figure data-i="' + i + '" style="--k:' + (i % 3) + '"><img src="' + esc(a.foto) + '" alt="' + esc(a.legenda || 'Trabalho da casa') + '" loading="lazy" decoding="async">' +
+    return '<figure data-i="' + i + '" style="--k:' + (i % 3) + '"><span class="alb-n">' + (i < 9 ? '0' : '') + (i + 1) + '</span><img src="' + esc(a.foto) + '" alt="' + esc(a.legenda || 'Trabalho da casa') + '" loading="lazy" decoding="async">' +
       (a.legenda ? '<figcaption>' + esc(a.legenda) + '</figcaption>' : '') + '</figure>';
   }).join('');
   var atual = 0, lb = $('lb');
@@ -77,11 +77,12 @@
     { autor: 'Bruno M.', nota: 5, quando: 'há 1 mês', texto: 'Barba na toalha quente impecável. Agendei pelo site em um minuto.' },
     { autor: 'Thiago L.', nota: 5, quando: 'há 3 semanas', texto: 'Levo meu filho sempre, paciência total com criança.' }
   ];
-  $('gNota').innerHTML = '<b>' + String(G.nota || 4.9).replace('.', ',') + '</b><div><div class="st-estrelas">' + estrelas(G.nota || 5) + '</div><small>' + (G.total || 120) + ' avaliações no Google</small></div>';
-  $('revs').innerHTML = revs.map(function (r, i) {
-    return '<article class="st-rev" style="--k:' + i + '"><header>' + (r.foto ? '<img src="' + esc(r.foto) + '" alt="">' : '<span class="ini">' + esc((r.autor || '?')[0]) + '</span>') +
-      '<div><b>' + esc(r.autor) + '</b><br><small>' + estrelas(r.nota) + ' · ' + esc(r.quando || '') + '</small></div></header><p>' + esc(r.texto) + '</p></article>';
-  }).join('');
+  var GS = window.GSTYLE;
+  $('gNota').innerHTML = GS.resumo(G.nota || 4.9, G.total || 120, true);
+  $('revs').innerHTML = revs.map(function (r, i) { return '<article class="st-rev gs-card" style="--k:' + i + '">' + GS.card(r, true) + '</article>'; }).join('');
+  Array.prototype.forEach.call($('revs').querySelectorAll('.gs-card'), function (el, i) {
+    el.querySelector('b').textContent = revs[i].autor || 'Cliente'; var p = el.querySelector('.gs-txt'); if (p) p.textContent = revs[i].texto || '';
+  });
   var busca = encodeURIComponent(L.mapa || (nome + ' ' + (L.endereco || '') + ' ' + (L.bairroCidade || '')).replace(/·/g, '-'));
   $('gLink').href = G.url || 'https://www.google.com/maps/search/?api=1&query=' + busca;
 
