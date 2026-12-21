@@ -10,7 +10,7 @@ import { lojaBloqueada } from './cobranca.js';
 import { CABECALHOS_SEG, CSP_APP, esc } from './util.js';
 
 const SUPORTE_ZAP = '5571983901535';
-const HTML = { '': '/demo/', 'index.html': '/demo/', 'agendar.html': '/demo/', 'painel.html': '/demo/painel', 'conta.html': '/demo/conta' };
+const HTML = { '': '/demo/', 'index.html': '/demo/', 'agendar.html': '/demo/', 'painel.html': '/demo/painel', 'conta.html': '/demo/conta', 'site.html': '/demo/site', 'site': '/demo/site' };
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 
 function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
@@ -125,7 +125,7 @@ export async function onRequest(ctx) {
     const tirar = { 'firebase-config.js': 1, 'db-firebase.js': 1, 'db-demo.js': 1 };
     // nome da loja já no HTML (título da aba, prévia do link no WhatsApp, nome do app no iPhone): nunca "Sua Barbearia"
     const dd = parse(loja.dados, {}), nome = String(loja.nome || '').trim() || 'Barbearia';
-    const pag = arquivo === 'painel.html' ? 'Painel' : arquivo === 'conta.html' ? 'Minha conta' : 'Agendar';
+    const pag = arquivo === 'painel.html' ? 'Painel' : arquivo === 'conta.html' ? 'Minha conta' : /^site/.test(arquivo) ? 'Conheça' : 'Agendar';
     const desc = 'Agende seu horário na ' + nome + (dd.bairroCidade ? ', ' + dd.bairroCidade : '') + '.';
     const novo = new HTMLRewriter()
       .on('title', { element(e) { e.setInnerContent(pag + ' · ' + nome); } })
