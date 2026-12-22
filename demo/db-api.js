@@ -148,6 +148,11 @@
     config: function () { return pub('config'); },
     salvarConfig: function (cfg) { var c = JSON.parse(JSON.stringify(cfg)); delete c.existe; return painel('salvarConfig', c); },
     primeiraConfiguracao: function () { return leitura('primeiraConfiguracao'); },
+    // v80 · Sua barbearia (site): frase, álbum, endereço, WhatsApp, ano de fundação, clientes atendidos
+    barbearia: function () { return leitura('barbearia'); },
+    salvarBarbearia: function (c) { return leitura('salvarBarbearia', c); },
+    salvarFotoAlbum: function (foto, legenda, n) { return leitura('salvarFotoAlbum', foto, legenda == null ? null : legenda, n == null ? null : n); },
+    removerFotoAlbum: function (n) { return leitura('removerFotoAlbum', n); },
     ocupados: function (data) { return pub('ocupados', '?data=' + encodeURIComponent(data)); },
 
     agendamentos: function (data) { return leitura('agendamentos', data || null); },

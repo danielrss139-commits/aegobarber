@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="tema-cinza.css?v=73">
 <link rel="stylesheet" href="anima.css?v=56">
 <link rel="stylesheet" href="efeitos.css?v=56">
+<link rel="stylesheet" href="barbearia.css?v=80">
 <script src="loja.config.js"></script>
 <script src="boot.js"></script>
 <script src="entrada.js"></script>
@@ -49,6 +50,7 @@
 <script src="extras.js" defer></script>
 <script src="contas.js" defer></script>
 <script src="cobranca.js?v=59" defer></script>
+<script src="barbearia.js?v=80" defer></script>
 </head>
 <body class="pg-painel pro">
 <div id="intro" class="abertura" aria-hidden="true" data-sub="Painel do barbeiro"></div>
@@ -252,7 +254,7 @@
         <p class="foot-mini" id="ajFoot"></p>
       </div>
       <details class="sec lg manut" id="manut">
-        <summary><span class="manut-t"><b>Manutenção e Sistema</b><small>Exportar dados, testes e opções avançadas</small></span><svg class="manut-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></summary>
+        <summary><span class="manut-t"><b>Configurações do sistema</b><small>Exportar dados, avisos, IA e opções avançadas</small></span><svg class="manut-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></summary>
         <div class="manut-c">
           <div class="manut-g">
             <span class="eyebrow">Dados</span>
@@ -405,6 +407,21 @@
   <input class="input ico-busca" id="icoBusca" type="search" placeholder="Buscar ícone (ex.: degradê, barba, infantil)" autocomplete="off" aria-label="Buscar ícone">
   <div class="ico-grade" id="icoGrade"></div>
   <div class="sheet-actions"><button class="btn btn-text btn-block" data-fechar type="button">Fechar</button></div>
+</div>
+
+<!-- v80 · folha: Sua barbearia (passo a passo com Pular / Terminar depois) -->
+<div class="sheet glass barb-sheet" id="shBarb" role="dialog" aria-modal="true" aria-labelledby="barbT">
+  <div class="sheet-grab"></div>
+  <div class="barb-topo"><span class="eyebrow" id="barbPasso">Etapa 1 de 6</span><div class="barb-pontos" id="barbPontos"></div></div>
+  <h2 id="barbT">Sua barbearia</h2>
+  <p class="small muted" id="barbD" style="margin:4px 0 12px"></p>
+  <div id="barbCorpo"></div>
+  <input type="file" id="barbArq" accept="image/*" multiple hidden>
+  <div class="sheet-actions">
+    <button class="btn btn-primary btn-block" id="barbSalvar" type="button">Salvar e continuar</button>
+    <button class="btn btn-ghost btn-block" id="barbPular" type="button">Pular</button>
+    <button class="btn btn-text btn-block" id="barbDepois" type="button">Terminar depois</button>
+  </div>
 </div>
 
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>

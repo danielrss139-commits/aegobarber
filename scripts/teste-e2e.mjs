@@ -185,6 +185,38 @@ for (const k of ['A', 'B']) {
   checa(pub.s === 200 && pub.j.r.length === 2, 'produtos públicos ' + k, pub);
 }
 
+/* ===================== 2b. v80 · Sua barbearia (site) ===================== */
+secao('v80 · Sua barbearia: progresso, frase, ano, clientes, álbum');
+{
+  const b = barb.A, PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  let r = await b.painel('barbearia');
+  checa(r.s === 200 && r.j.r.progresso.total === 6 && r.j.r.progresso.itens.endereco && r.j.r.progresso.itens.whatsapp && !r.j.r.progresso.itens.frase, 'progresso inicial (endereço e WhatsApp do cadastro já contam)', r);
+  let cfgJs = (await visit.pag(LOJAS.A.slug, 'loja.config.js')).t;
+  checa(/"site":\{\}/.test(cfgJs), 'site vazio no loja.config.js antes de preencher', cfgJs.slice(0, 200));
+  r = await b.painel('salvarBarbearia', { frase: 'Tradição na navalha', anoFundacao: new Date().getFullYear() - 8, clientes: '12.500' });
+  checa(r.s === 200 && r.j.r.frase === 'Tradição na navalha' && r.j.r.clientes === 12500 && r.j.r.progresso.feitos === 5, 'salvar frase, ano e clientes', r);
+  checa((await b.painel('salvarBarbearia', { anoFundacao: 1800 })).s === 400, 'ano inválido recusado');
+  checa((await b.painel('salvarBarbearia', { whatsapp: '123' })).s === 400, 'WhatsApp inválido recusado');
+  r = await b.painel('salvarFotoAlbum', PNG);
+  checa(r.s === 200 && r.j.r.album.length === 1 && r.j.r.progresso.feitos === 6, 'foto no álbum, 100%', r);
+  checa((await b.painel('salvarFotoAlbum', 'data:text/html;base64,PGI+')).s === 400, 'foto que não é imagem recusada');
+  cfgJs = (await visit.pag(LOJAS.A.slug, 'loja.config.js')).t;
+  checa(cfgJs.includes('"frase":"Tradição na navalha"') && cfgJs.includes('"anos":8') && cfgJs.includes('"clientes":12500') && cfgJs.includes('album-0.img'), 'loja.config.js leva o site preenchido', cfgJs.slice(0, 600));
+  const img = await pagina({ request: new Request('https://aego.test/b/' + LOJAS.A.slug + '/album-0.img'), env, params: { slug: LOJAS.A.slug, arquivo: ['album-0.img'] } });
+  checa(img.status === 200 && img.headers.get('Content-Type') === 'image/png', 'foto do álbum servida', img.status);
+  const imgB = await pagina({ request: new Request('https://aego.test/b/' + LOJAS.B.slug + '/album-0.img'), env, params: { slug: LOJAS.B.slug, arquivo: ['album-0.img'] } });
+  checa(imgB.status === 404, 'álbum de A não aparece em B', imgB.status);
+  checa((await barb.B.painel('barbearia')).j.r.frase === '', 'B não vê a frase de A');
+  for (let i = 0; i < 5; i++) await b.painel('salvarFotoAlbum', PNG);
+  const cheio = await b.painel('salvarFotoAlbum', PNG);
+  checa(cheio.s === 400 && cheio.j.erro === 'album-cheio', 'álbum limitado a 6 fotos', cheio);
+  r = await b.painel('removerFotoAlbum', 0);
+  checa(r.s === 200 && r.j.r.album.length === 5 && !r.j.r.album.some((a) => a.n === 0), 'remover foto', r);
+  r = await b.painel('salvarFotoAlbum', PNG);
+  checa(r.s === 200 && r.j.r.album.some((a) => a.n === 0), 'nova foto reaproveita o espaço livre', r);
+  checa((await visit.req('POST', '/api/painel/salvarBarbearia', { args: [{ frase: 'x' }] }, { 'X-Loja': LOJAS.A.slug })).s === 401, 'sem login não salva');
+}
+
 /* ===================== 3. clientes ===================== */
 const cli = { A: new Ator('cliA', '10.0.3.1', LOJAS.A.slug), B: new Ator('cliB', '10.0.3.2', LOJAS.B.slug) };
 for (const k of ['A', 'B']) {

@@ -35,6 +35,15 @@ var FOTOS_DEMO = {
   function ler(k, def) { try { var v = JSON.parse(localStorage.getItem(P + k)); return v == null ? def : v; } catch (e) { return def; } }
   function gravar(k, v) { localStorage.setItem(P + k, JSON.stringify(v)); emitir(); }
   function erro(code, msg) { var e = new Error(msg); e.code = code; return e; }
+  function barbDemo() {
+    var b = ler('barbearia', {}), L = (root.JC && root.JC.loja) || {};
+    var o = { nome: L.nome || '', whatsapp: b.whatsapp != null ? b.whatsapp : '', endereco: b.endereco != null ? b.endereco : '', bairroCidade: b.bairroCidade != null ? b.bairroCidade : '',
+      frase: b.frase || '', anoFundacao: b.anoFundacao || '', clientes: b.clientes || '', album: (b.album || []).map(function (a) { return { n: a.n, legenda: a.legenda || '', foto: a.foto }; }), albumMax: 6, pulou: !!b.pulou };
+    var it = { frase: !!o.frase, album: o.album.length > 0, endereco: !!(o.endereco && o.bairroCidade), whatsapp: !!o.whatsapp, ano: !!o.anoFundacao, clientes: !!o.clientes };
+    var f = 0; for (var k in it) if (it[k]) f++;
+    o.progresso = { itens: it, feitos: f, total: 6 };
+    return o;
+  }
   function ok(v) { return new Promise(function (r) { setTimeout(function () { r(v); }, 60); }); }   // simula a rede (assíncrono)
   var ouvintes = [], ouvintesAuth = [], emitT;
   function emitir() { clearTimeout(emitT); emitT = setTimeout(function () { ouvintes.forEach(function (f) { try { f(); } catch (e) {} }); }, 60); }
@@ -149,6 +158,22 @@ var FOTOS_DEMO = {
     config: function () { var c = ler('config', null); var o = c || cfgPadrao(); o.existe = !!c; return ok(o); },
     salvarConfig: function (cfg) { var c = JSON.parse(JSON.stringify(cfg)); delete c.existe; gravar('config', c); return ok(); },
     primeiraConfiguracao: function () { return ok({ servicos: 0, config: false }); },
+    // v80 · Sua barbearia (demonstração: fica no aparelho; o site da demo lê daqui também)
+    barbearia: function () { return ok(barbDemo()); },
+    salvarBarbearia: function (c) {
+      var b = ler('barbearia', {}); c = c || {};
+      ['frase', 'endereco', 'bairroCidade', 'whatsapp', 'anoFundacao', 'clientes', 'pulou'].forEach(function (k) { if (c[k] != null) b[k] = c[k]; });
+      if (c.legendas) (b.album || []).forEach(function (a) { if (c.legendas[a.n] != null) a.legenda = String(c.legendas[a.n]).slice(0, 40); });
+      gravar('barbearia', b); return ok(barbDemo());
+    },
+    salvarFotoAlbum: function (foto, legenda, n) {
+      var b = ler('barbearia', {}), al = b.album || [], it = n != null ? al.filter(function (a) { return a.n === n; })[0] : null;
+      if (!it) { if (al.length >= 6) return Promise.reject(erro('album-cheio', 'O álbum já tem 6 fotos.')); var u = al.map(function (a) { return a.n; }), l = 0; while (u.indexOf(l) >= 0) l++; it = { n: l, legenda: '' }; al.push(it); }
+      it.foto = foto; if (legenda != null) it.legenda = String(legenda).slice(0, 40); b.album = al;
+      try { gravar('barbearia', b); } catch (e) { return Promise.reject(erro('grande', 'Sem espaço no aparelho para mais fotos na demonstração.')); }
+      return ok(barbDemo());
+    },
+    removerFotoAlbum: function (n) { var b = ler('barbearia', {}); b.album = (b.album || []).filter(function (a) { return a.n !== n; }); gravar('barbearia', b); return ok(barbDemo()); },
     ocupados: function (data) { return ok(faixas(data)); },
     agendamentos: function (data) {
       var desde = U.addDias(U.hoje(), -90);

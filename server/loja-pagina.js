@@ -8,6 +8,7 @@
 import { lojaPorSlug, situacaoEfetiva, PRECOS } from './api.js';
 import { lojaBloqueada } from './cobranca.js';
 import { CABECALHOS_SEG, CSP_APP, esc } from './util.js';
+import { siteParaConfig, fotoAlbum } from './barbearia.js';
 
 const SUPORTE_ZAP = '5571983901535';
 const HTML = { '': '/demo/', 'index.html': '/demo/', 'agendar.html': '/demo/', 'painel.html': '/demo/painel', 'conta.html': '/demo/conta', 'site.html': '/demo/site', 'site': '/demo/site' };
@@ -37,7 +38,7 @@ function configJS(l, env) {
     servicos: parse(l.servicos, []).filter((s) => s.ativo !== false).map((s) => ({ id: s.id, nome: s.nome, preco: s.preco, minutos: s.duracao, icone: s.icone, foto: s.foto, descricao: s.descricao })),
     horario, almoco: cfg && cfg.almoco ? [hm(cfg.almoco[0]), hm(cfg.almoco[1])] : null,
     intervaloMinutos: cfg && cfg.intervalo ? Math.max(15, Math.round(cfg.intervalo / 15) * 15) : 15,
-    diasAntecedencia: d.diasAntecedencia || 60, galeria: [], equipe: d.equipe || [],
+    diasAntecedencia: d.diasAntecedencia || 60, galeria: [], equipe: d.equipe || [], site: siteParaConfig(d),
     demo: false, api: true, slug: l.slug, situacao: situacaoEfetiva(l), plano: l.plano, periodo: l.periodo || 'mensal', testeAte: l.teste_ate || '', suporteZap: SUPORTE_ZAP,
     vapid: (env && env.VAPID_PUBLIC && env.VAPID_PRIVATE_KEY) ? String(env.VAPID_PUBLIC) : ''
   };
@@ -114,6 +115,13 @@ export async function onRequest(ctx) {
     if (!m) return env.ASSETS.fetch(new Request(new URL('/demo/img/aego-escudo.png', url)));
     const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
     return new Response(bin, { headers: cab({ 'Content-Type': m[1], 'Cache-Control': 'public, max-age=300' }) });
+  }
+
+  const mAlb = /^album-(\d)\.img$/.exec(arquivo);
+  if (mAlb) {
+    const f = await fotoAlbum(env, loja, +mAlb[1]);
+    if (!f) return new Response('Não encontrado', { status: 404 });
+    return new Response(f.bin, { headers: cab({ 'Content-Type': f.tipo, 'Cache-Control': 'public, max-age=31536000, immutable' }) });
   }
 
   if (Object.prototype.hasOwnProperty.call(HTML, arquivo)) {

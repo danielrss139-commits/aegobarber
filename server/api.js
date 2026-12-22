@@ -19,6 +19,7 @@ import {
 
 import { rotaCliente, clienteDaSessao } from './clientes.js';
 import { rotaAvaliacoes, PAINEL_AV } from './avaliacoes.js';
+import { PAINEL_BARB } from './barbearia.js';
 import { cobrancaLigada, cobravel, garantirFaturas, lojaBloqueada, cobrancaDoPainel, deFatura } from './cobranca.js';
 import { salvarInscricao, removerInscricao, avisarBarbeiro, pushLigado } from './push.js';
 import '../precos.js';   // tabela única de preços (window/globalThis.AEGO_PRECOS)
@@ -343,7 +344,8 @@ const PAINEL = {
     return addLanc(env, loja, 'cortes', { data: hoje(), hora: hhmm(minutoAgora()), categoria: 'produto', produtoId: String(id), qtd, forma: forma || '',
       descricao: p.nome + (qtd > 1 ? ' ×' + qtd : '') + ' · venda', valor: Math.round(p.preco * qtd * 100) / 100 }, true);
   },
-  ...PAINEL_AV
+  ...PAINEL_AV,
+  ...PAINEL_BARB
 };
 async function atualizar(env, loja, id, patch) {
   const db = env.DB;

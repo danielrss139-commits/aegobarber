@@ -19,9 +19,22 @@
   if (S.frase) $('heroFrase').textContent = S.frase;
   $('ano').textContent = new Date().getFullYear();
 
-  /* números */
-  $('nAnos').setAttribute('data-conta', S.anos || 8);
-  $('nClientes').setAttribute('data-conta', S.clientes || 12000);
+  /* demonstração: o que o barbeiro salvou no painel da demo (fica no aparelho) */
+  if (L.demo) { try { var bd = JSON.parse(localStorage.getItem('bt_demo_barbearia') || 'null'); if (bd) {
+    if (bd.frase) { S.frase = bd.frase; $('heroFrase').textContent = bd.frase; }
+    if (bd.anoFundacao) S.anos = Math.max(1, new Date().getFullYear() - bd.anoFundacao);
+    if (bd.clientes) S.clientes = bd.clientes;
+    if (bd.album && bd.album.length) S.album = bd.album.map(function (a) { return { foto: a.foto, legenda: a.legenda }; });
+    if (bd.endereco) L.endereco = bd.endereco; if (bd.bairroCidade) L.bairroCidade = bd.bairroCidade; if (bd.whatsapp) L.whatsapp = bd.whatsapp;
+    document.querySelectorAll('[data-loja="endereco"]').forEach(function (el) { if (L.endereco) el.textContent = L.endereco; });
+    document.querySelectorAll('[data-loja="bairro"]').forEach(function (el) { if (L.bairroCidade) el.textContent = L.bairroCidade; });
+  } } catch (e) {} }
+
+  /* números (v80: loja real sem ano/clientes preenchidos não mostra número inventado) */
+  var REAL = !!L.api;
+  if (REAL && !S.anos) $('nAnos').parentNode.classList.add('hidden'); else $('nAnos').setAttribute('data-conta', S.anos || 8);
+  if (REAL && !S.clientes) $('nClientes').parentNode.classList.add('hidden'); else $('nClientes').setAttribute('data-conta', S.clientes || 12000);
+  if (S.anos === 1) $('nAnos').nextElementSibling.textContent = 'ano de casa';
   var G = L.google || {};
   $('nNota').textContent = String(G.nota || 4.9).replace('.', ',');
 
@@ -32,6 +45,7 @@
   if (H.foto) $('histImg').src = H.foto;
 
   /* álbum */
+  if (REAL && !(S.album && S.album.length) && !(L.galeria && L.galeria.length)) { $('album').classList.add('hidden'); }
   var album = (S.album && S.album.length ? S.album : (L.galeria && L.galeria.length ? L.galeria : [
     ['album/t2.webp', 'Na régua'], ['album/t1.webp', 'Acabamento'], ['album/t4.webp', 'Low fade'], ['album/t3.webp', 'Desenho e barba']
   ].map(function (f) { return { foto: 'img/' + f[0], legenda: f[1] }; }))).map(function (a) { return typeof a === 'string' ? { foto: a } : a; });

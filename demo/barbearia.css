@@ -1,0 +1,40 @@
+/* v80 · Sua barbearia: progresso no Início, seção em Ajustes e folha passo a passo */
+.barb-card { margin-bottom: 12px; }
+.barb-card-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.barb-card-h h2 { margin: 2px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.barb-pct { font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.barb-bar { height: 6px; border-radius: 6px; background: var(--hair); overflow: hidden; margin-top: 12px; }
+.barb-bar i { display: block; height: 100%; border-radius: inherit; background: var(--text); transition: width .6s var(--ease); }
+.barb-falta { margin: 10px 0 0; }
+.barb-card-a { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+.barb-sec { grid-column: 1 / -1; }
+.barb-lista { display: grid; gap: 6px; margin-top: 6px; }
+@media (min-width: 760px) { .barb-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.barb-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; border-radius: 14px;
+  background: rgba(20, 20, 20, .035); border: 1px solid var(--hair); color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.barb-item:active { transform: scale(.99); }
+.barb-item > svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--faint); stroke-width: 1.6; }
+.barb-chk { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px dashed var(--hair-strong); display: grid; place-items: center; }
+.barb-item.is-ok .barb-chk { border: 0; background: var(--text); }
+.barb-chk svg { width: 14px; height: 14px; fill: none; stroke: var(--bg); stroke-width: 2; }
+.barb-it { flex: 1; min-width: 0; }
+.barb-it b { display: block; font-weight: 600; font-size: 15px; }
+.barb-it small { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.barb-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.barb-pontos { display: flex; gap: 6px; }
+.barb-pontos button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: var(--hair-strong); cursor: pointer; transition: width .3s var(--ease), background .3s; }
+.barb-pontos button.is-ok { background: var(--muted); }
+.barb-pontos button.is-on { width: 22px; border-radius: 6px; background: var(--text); }
+.barb-sheet .field { display: block; margin-bottom: 10px; }
+.barb-prev { margin: 2px 0 0; font-size: 14px; font-weight: 500; min-height: 20px; }
+
+.barb-album { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.barb-album figure { position: relative; margin: 0; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--hair); }
+.barb-album img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.barb-rm { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.barb-add { aspect-ratio: 1; border-radius: 12px; border: 1.5px dashed var(--hair-strong); background: transparent; color: var(--muted); display: grid; place-content: center; justify-items: center; gap: 4px; font: inherit; font-size: 13px; cursor: pointer; }
+.barb-add svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+html[data-theme="dark"] .barb-item { background: rgba(255, 255, 255, .04); }
