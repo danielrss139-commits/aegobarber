@@ -82,7 +82,9 @@
     if (k === 'clientes') return B.clientes ? fmtN(B.clientes) + '+ clientes' : 'Não preenchido';
     return '';
   }
-  function desenhar() { cartaoInicio(); if (st.view === 'aj') secaoAjustes(); if ($('shBarb').classList.contains('is-on')) corpo(); }
+  function folhaAberta() { return $('shBarb').classList.contains('is-on'); }
+  // v80.1: com a folha aberta, só o álbum é redesenhado (redesenhar os campos apagava o que o barbeiro estava digitando)
+  function desenhar() { cartaoInicio(); if (st.view === 'aj') secaoAjustes(); if (folhaAberta() && PASSOS[passo].k === 'album') corpo(); }
 
   /* ---------- folha passo a passo ---------- */
   function abrir(i) {
@@ -150,7 +152,7 @@
     try { c = lerPasso(); } catch (e) { return toast(e.message); }
     if (!c) return avancar();
     ocupado = true; $('barbSalvar').disabled = true;
-    DB.salvarBarbearia(c).then(function (b) { B = b; desenhar(); avancar(); }, function (e) { toast(JC.msgErro(e)); })
+    DB.salvarBarbearia(c).then(function (b) { B = b; cartaoInicio(); if (st.view === 'aj') secaoAjustes(); avancar(); }, function (e) { toast(JC.msgErro(e)); })
       .then(function () { ocupado = false; $('barbSalvar').disabled = false; });
   }
 
@@ -212,5 +214,5 @@
     ultimaView = st.view;
   };
   // outra aba/aparelho mudou algo: recarrega
-  if (DB.aoMudar) DB.aoMudar(function () { if (st.autorizado && carregou && !ocupado) carregar(); });
+  if (DB.aoMudar) DB.aoMudar(function () { if (st.autorizado && carregou && !ocupado && !folhaAberta()) carregar(); });
 })();
