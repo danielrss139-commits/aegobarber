@@ -350,3 +350,16 @@ html{scrollbar-width:thin;scrollbar-color:#3a3a3a transparent;scroll-padding-top
 .st-fim-links a{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .st-fim-links a:hover{text-decoration:none;background:rgba(255,255,255,.12)}
 .st-fim-mini{padding-right:56px;padding-left:56px}
+/* v81.2 · rodapé mais compacto: botões pequenos, centralizados, lado a lado (mesmo estilo de Termos/Privacidade) */
+.st-fim-cols{gap:22px;margin-top:28px;padding-top:26px;text-align:center}
+.st-fim-cols > div{justify-content:center;gap:6px}
+.st-fim-cols > div > p{font-size:13px;opacity:.6;margin:0}
+.st-fim-cols > div > .st-fim-t{font-size:10.5px;opacity:.4;margin-bottom:6px}
+.st-fim-cols a{padding:7px 12px;font-size:12.5px;font-weight:500;gap:4px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.st-fim-cols a:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.22)}
+.st-fim-cols #fimRota{margin-top:4px}
+@media(min-width:720px){.st-fim-cols{text-align:left}.st-fim-cols > div{justify-content:flex-start}}
+@media(max-width:719px){.st-fim-cols > div{gap:5px}.st-fim-cols a{padding:6px 10px;font-size:12px}}
+@media(max-width:719px){.st-fim-cols > div{gap:4px}.st-fim-cols a{padding:6px 9px;font-size:11.5px;letter-spacing:0}}
+@media(max-width:719px){.st-fim-cols a{font-size:clamp(10.5px,2.95vw,11.5px);padding:6px clamp(7px,2.3vw,9px)}}
