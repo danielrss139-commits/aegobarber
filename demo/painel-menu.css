@@ -65,3 +65,20 @@ html[data-theme="dark"] .mais-i:hover { background: rgba(255, 255, 255, .07); }
 .eqs-d dt { font-size: 11px; color: var(--muted); }
 .eqs-d dd { margin: 2px 0 0; font-size: 15px; font-weight: 500; white-space: nowrap; }
 @media (max-width: 430px) { .pro .top-date { display: none; } .top-g { white-space: nowrap; } }
+
+/* v81.3 · correções visuais */
+/* busca: o campo não tem fundo próprio (antes aparecia um retângulo cortado dentro da pílula) */
+html:not(#_) body.pg-painel .busca input { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; -webkit-appearance: none; appearance: none; }
+.busca input::-webkit-search-decoration, .busca input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.busca { padding: 0 18px; gap: 12px; }
+/* ícones das listas: sem a caixinha branca, ícone limpo num círculo de vidro discreto */
+html body.pg-painel .mini-ico:has(svg) { width: 36px; height: 36px; border-radius: 50% !important; background: rgba(21, 21, 21, .06) !important; border: 0 !important; box-shadow: none !important; }
+html body.pg-painel .mini-ico:has(svg)::after { display: none !important; }
+html body.pg-painel .mini.al-warn .mini-ico:has(svg) { background: rgba(180, 60, 40, .09) !important; }
+html[data-theme="dark"] body.pg-painel .mini-ico:has(svg) { background: rgba(255, 255, 255, .08) !important; }
+/* fim da página: sem o vão vazio antes da barra de baixo */
+@media (max-width: 979px) { .pro .wrap.pro-main { padding-bottom: 0 !important; } .pro .bar-spacer { height: calc(96px + var(--safe-b)); } }
+@media (max-width: 979px) {
+  body.pg-painel.pro .bar-spacer { height: 0; }
+  body.pg-painel .ax-legal { padding-bottom: calc(92px + var(--safe-b)) !important; margin-top: 0 !important; }
+}
