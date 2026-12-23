@@ -110,17 +110,40 @@
   if (L.instagram) $('insta').href = 'https://instagram.com/' + L.instagram; else $('insta').classList.add('hidden');
   if (L.whatsapp) $('zap').href = 'https://wa.me/' + L.whatsapp + '?text=' + encodeURIComponent('Olá! Vim pelo site da ' + nome + '.'); else $('zap').classList.add('hidden');
   var h = L.horario || {};
+  // rodapé: mesmos contatos da página
+  $('fimRota').href = $('rota').href;
+  if (L.whatsapp) $('fimZap').href = $('zap').href; else $('fimZap').classList.add('hidden');
+  if (L.instagram) $('fimInsta').href = $('insta').href; else $('fimInsta').classList.add('hidden');
+  $('fimHoje').textContent = h[hojeK] ? 'Hoje: ' + h[hojeK][0] + ' às ' + h[hojeK][1] : 'Hoje: fechado';
   $('horarios').innerHTML = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'].map(function (k) {
     var c = k === hojeK ? ' class="hoje"' : '';
     return '<span' + c + '>' + DIAS[k][0].toUpperCase() + DIAS[k].slice(1) + '</span><span' + c + '>' + (h[k] ? h[k][0] + ' às ' + h[k][1] : 'Fechado') + '</span>';
   }).join('');
 
   /* topo muda de cor ao rolar + leve profundidade na capa */
-  var nav = $('nav'), bg = document.querySelector('.st-hero-bg'), reduz = matchMedia('(prefers-reduced-motion: reduce)').matches, tic = false;
-  addEventListener('scroll', function () {
-    if (tic) return; tic = true;
-    requestAnimationFrame(function () { var y = scrollY; nav.classList.toggle('sol', y > innerHeight * 0.7); if (!reduz && y < innerHeight) bg.style.transform = 'translateY(' + y * 0.35 + 'px)'; tic = false; });
-  }, { passive: true });
+  // v81: topo some ao descer e volta ao subir; barra de progresso; botão de voltar ao topo
+  var nav = $('nav'), bg = document.querySelector('.st-hero-bg'), reduz = matchMedia('(prefers-reduced-motion: reduce)').matches, tic = false, yAnt = 0, prog = $('prog'), sobe = $('sobe');
+  function rolou() {
+    var y = scrollY, alto = document.documentElement.scrollHeight - innerHeight;
+    nav.classList.toggle('sol', y > innerHeight * 0.7);
+    if (Math.abs(y - yAnt) > 6) { nav.classList.toggle('some', y > yAnt && y > innerHeight * 0.9); yAnt = y; }
+    prog.style.transform = 'scaleX(' + (alto > 0 ? Math.min(1, y / alto) : 0) + ')';
+    sobe.classList.toggle('on', y > innerHeight * 1.5);
+    if (!reduz && y < innerHeight) bg.style.transform = 'translateY(' + y * 0.35 + 'px)';
+    tic = false;
+  }
+  addEventListener('scroll', function () { if (tic) return; tic = true; requestAnimationFrame(rolou); }, { passive: true });
+  rolou();
+  sobe.addEventListener('click', function () { scrollTo({ top: 0, behavior: reduz ? 'auto' : 'smooth' }); });
+  // logo e links internos: rolagem suave que desconta o topo fixo
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!a) return;
+    var id = a.getAttribute('href').slice(1), alvo = id === 'topo' ? null : document.getElementById(id);
+    if (id && id !== 'topo' && !alvo) return;
+    e.preventDefault();
+    scrollTo({ top: alvo ? alvo.getBoundingClientRect().top + scrollY - 64 : 0, behavior: reduz ? 'auto' : 'smooth' });
+    if (history.replaceState) history.replaceState(null, '', id === 'topo' ? location.pathname + location.search : '#' + id);
+  });
 
   /* animações ao rolar + números contando */
   function conta(el) {

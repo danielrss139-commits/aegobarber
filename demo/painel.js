@@ -123,7 +123,7 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
       if (r.servicos) o.push(r.servicos + ' serviços');
       if (r.config) o.push('horário de funcionamento');
       toast('Primeira configuração pronta: ' + o.join(' e ') + '. Ajuste em Ajustes.');
-      if (st.view === 'aj') renderAjustes(); else renderTudo();
+      if (st.view === 'aj' || st.view === 'conf') renderAjustes(); else renderTudo();
     }, function (err) {
       cfgInicialRodando = false;
       console.warn('[painel] primeira configuração:', err && (err.code || err.message));
@@ -207,8 +207,8 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
   }
 
   /* ---------- navegação (menu lateral no computador, barra inferior no celular) ---------- */
-  var ORDEM = ['inicio', 'agenda', 'clientes', 'produtos', 'fin', 'aj'], navTok = 0;
-  var TITULOS = { inicio: 'Visão geral', agenda: 'Agenda', clientes: 'Clientes', produtos: 'Produtos', fin: 'Financeiro', aj: 'Ajustes' };
+  var ORDEM = ['inicio', 'agenda', 'clientes', 'produtos', 'fin', 'equipe', 'aj', 'conf'], navTok = 0;
+  var TITULOS = { inicio: 'Visão geral', agenda: 'Agenda', clientes: 'Clientes', produtos: 'Produtos', fin: 'Financeiro', equipe: 'Equipe', aj: 'Personalização', conf: 'Configurações' };
   function mostrarView(v) { ORDEM.forEach(function (x) { $('v-' + x).hidden = x !== v; }); }
   function marcarNav(v) {
     document.querySelectorAll('#nav .tab, #side .side-i').forEach(function (t) { var on = t.dataset.v === v; t.classList.toggle('is-on', on); if (t.classList.contains('tab')) t.setAttribute('aria-selected', on); });
@@ -232,7 +232,7 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-v]'); if (!b || !st.autorizado || b.closest('.bars')) return;
-    if (b.matches('.tab, .side-i, .top-aj, .btn, .card-h *, .kpi, li')) { e.preventDefault(); irPara(b.dataset.v); }
+    if (b.matches('.tab, .side-i, .top-aj, .menu-i, .btn, .card-h *, .kpi, li')) { e.preventDefault(); irPara(b.dataset.v); }
   });
 
   /* ---------- folhas (sheets) genéricas ---------- */
@@ -258,7 +258,7 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
     renderTop();
     if (st.view === 'agenda') { renderAgenda(); if (PAINEL.semana) PAINEL.semana(); }
     else if (st.view === 'fin') renderFin();
-    else if (st.view === 'aj') renderAjustes();
+    else if (st.view === 'aj' || st.view === 'conf') renderAjustes();
     else if (PAINEL.views[st.view]) PAINEL.views[st.view](!!animar);
     if (PAINEL.sempre) PAINEL.sempre();
   }
@@ -880,7 +880,7 @@ function _hm(v){if(typeof v==='string'){var p=v.split(':');return (+p[0]||0)*60+
   DB.iniciar({ painel: true }).then(function () {
     DB.aoMudar(function () {
       if (!st.autorizado) return;
-      checarNovos().then(function () { if (st.view !== 'aj' && !document.body.classList.contains('com-folha')) renderTudo(); });
+      checarNovos().then(function () { if (st.view !== 'aj' && st.view !== 'conf' && !document.body.classList.contains('com-folha')) renderTudo(); });
     });
   }).catch(function (err) {
     if (err && err.code === 'sem-config') { JC.pendente(true); return; }

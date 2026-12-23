@@ -3,10 +3,10 @@
    SÓ guarda os arquivos do próprio site listados em SHELL. Nunca intercepta
    nem guarda Firestore, Auth, SDK do Firebase (gstatic) ou qualquer outro domínio.
    Ao mudar arquivos do site, aumente o número em CACHE para os celulares pegarem a versão nova. */
-var CACHE = 'bt-shell-v801';
+var CACHE = 'bt-shell-v81';
 var SHELL = [
   './', 'index.html', 'agendar.html', 'painel.html', 'conta.html', 'conta.js', 'contas.js', 'contas.css', 'style.css', 'manifest.json', 'manifest-cliente.json', 'db-api.js', 'extras.js', 'push.js', 'img/aego-escudo.png',
-  'aego-pro.css', 'icones.js', 'produto3d.js', 'painel-pro.js', 'loja-produtos.js', 'barbearia.js', 'barbearia.css',
+  'aego-pro.css', 'icones.js', 'produto3d.js', 'painel-pro.js', 'loja-produtos.js', 'barbearia.js', 'barbearia.css', 'painel-menu.js', 'painel-menu.css', 'equipe.js',
   'loja.config.js', 'boot.js', 'entrada.js', 'anima.js', 'anima.css', 'movimento.js', 'comum.js', 'db-firebase.js', 'db-demo.js', 'firebase-config.js', 'agendar.js', 'trilha.js', 'avaliacoes.js', 'saudacao.js', 'painel.js',
   'fonts/hanken-grotesk.woff2',
   'fonts/cormorant-italic.woff2', 'img/capa.webp', 'img/capa-1600.webp', 'img/final.webp', 'img/final-cinza.webp', 'tema-cinza.css', 'efeitos.js', 'efeitos.css',

@@ -176,9 +176,16 @@ var FOTOS_DEMO = {
     removerFotoAlbum: function (n) { var b = ler('barbearia', {}); b.album = (b.album || []).filter(function (a) { return a.n !== n; }); gravar('barbearia', b); return ok(barbDemo()); },
     ocupados: function (data) { return ok(faixas(data)); },
     agendamentos: function (data) {
+      // demo: agendamentos de exemplo sem barbeiro ganham um barbeiro fixo (pela id), para a tela Equipe ter dados
+      var eqDemo = JC.equipeDe(ler('config', cfgPadrao()));
+      function barbDemoDe(a) {
+        if (eqDemo.length < 2) return {};
+        var h = 0, k = String(a.id); for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+        var b = eqDemo[h % eqDemo.length]; return { barbeiroId: b.id, barbeiroNome: b.nome };
+      }
       var desde = U.addDias(U.hoje(), -90);
       return ok(ler('agendamentos', []).filter(function (a) { return data ? a.data === data : a.data >= desde; })
-        .map(function (a) { return Object.assign({}, a, { whatsapp: a.telefone }); })
+        .map(function (a) { return Object.assign({}, a, { whatsapp: a.telefone }, a.barbeiroId ? {} : barbDemoDe(a)); })
         .sort(_cmpAg));
     },
     criarAgendamento: function (x) {
@@ -191,6 +198,8 @@ var FOTOS_DEMO = {
       var a = { id: U.uid(), nome: String(x.nome).trim().replace(/\s+/g, ' '), telefone: U.soDigitos(x.telefone || x.whatsapp),
         servicoId: x.servicoId, servicoNome: x.servicoNome, preco: x.preco, duracao: dur, data: x.data, inicio: ini, fim: fim,
         status: 'marcado', criadoEm: Date.now(), origem: x.origem === 'painel' ? 'painel' : 'online' };
+      var eqD = JC.equipeDe(cfg), bD = eqD.length === 1 ? eqD[0] : eqD.filter(function (y) { return y.id === x.barbeiroId; })[0];
+      if (bD) { a.barbeiroId = bD.id; a.barbeiroNome = bD.nome; }
       var cli = x.origem === 'painel' ? null : clienteAtual();   // cliente logado: o agendamento fica na conta dele
       if (cli) {
         a.clienteId = cli.id;

@@ -117,6 +117,14 @@ export async function onRequest(ctx) {
     return new Response(bin, { headers: cab({ 'Content-Type': m[1], 'Cache-Control': 'public, max-age=300' }) });
   }
 
+  // v81: imagem da prévia do link (WhatsApp, Instagram): 1ª foto do álbum da loja; sem álbum, a imagem padrão
+  if (arquivo === 'og.img') {
+    const p1 = await env.DB.prepare('SELECT MIN(n) AS n FROM loja_fotos WHERE loja_id = ?').bind(loja.id).first().catch(() => null);
+    const f = p1 && p1.n != null ? await fotoAlbum(env, loja, p1.n).catch(() => null) : null;
+    if (!f) return env.ASSETS.fetch(new Request(new URL('/demo/img/og.png', url)));
+    return new Response(f.bin, { headers: cab({ 'Content-Type': f.tipo, 'Cache-Control': 'public, max-age=3600' }) });
+  }
+
   const mAlb = /^album-(\d)\.img$/.exec(arquivo);
   if (mAlb) {
     const f = await fotoAlbum(env, loja, +mAlb[1]);
@@ -141,6 +149,10 @@ export async function onRequest(ctx) {
       .on('meta[name="apple-mobile-web-app-title"]', { element(e) { e.setAttribute('content', dd.nomeCurto || nomeCurtoDe(nome, 20)); } })
       .on('meta[property="og:title"]', { element(e) { e.setAttribute('content', nome); } })
       .on('meta[property="og:description"]', { element(e) { e.setAttribute('content', desc); } })
+      .on('meta[property="og:image"]', { element(e) { e.setAttribute('content', url.origin + '/b/' + slug + '/og.img'); } })
+      .on('meta[property="og:url"]', { element(e) { e.setAttribute('content', url.origin + url.pathname); } })
+      .on('link[rel="icon"]', { element(e) { if (loja.logo) e.setAttribute('href', 'logo-loja.png'); } })
+      .on('link[rel="apple-touch-icon"]', { element(e) { if (loja.logo) e.setAttribute('href', 'logo-loja.png'); } })
       // textos do topo já vêm preenchidos do servidor (sem espaço vazio enquanto o JS carrega); comum.js reescreve igual
       .on('[data-loja]', { element(e) {
         const k = e.getAttribute('data-loja');

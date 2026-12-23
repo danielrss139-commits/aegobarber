@@ -8,17 +8,27 @@
 <meta name="theme-color" content="#acaaa6">
 <title>Sua Barbearia</title>
 <meta name="description" content="Conheça a barbearia: trabalhos, história, preços, avaliações e localização.">
-<link rel="icon" href="icons/favicon-32.png">
-<link rel="stylesheet" href="site.css?v=79">
+<link rel="icon" href="icons/favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AEGO Barber">
+<meta property="og:title" content="Sua Barbearia">
+<meta property="og:description" content="Conheça a barbearia: trabalhos, história, preços, avaliações e localização.">
+<meta property="og:image" content="https://aegobarber.pages.dev/demo/img/og.png">
+<meta property="og:url" content="https://aegobarber.pages.dev/demo/site.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css?v=81">
 <script src="loja.config.js"></script>
 <script src="entrada.js?v=67"></script>
 <script src="gstyle.js?v=75" defer></script>
-<script src="site.js?v=80" defer></script>
+<script src="site.js?v=81" defer></script>
 </head>
 <body class="st">
 <nav class="st-nav" id="nav">
-  <a class="st-marca" href="#topo"><img src="img/aego-escudo.png" alt="" width="28" height="28" data-loja="logo"><span data-loja="nome">Sua Barbearia</span></a>
+  <a class="st-marca" href="#topo" aria-label="Voltar ao início"><img src="img/aego-escudo.png" alt="" width="28" height="28" data-loja="logo"><span data-loja="nome">Sua Barbearia</span></a>
+  <div class="st-links"><a href="#album">Trabalhos</a><a href="#servicos">Preços</a><a href="#equipe">Equipe</a><a href="#local">Onde estamos</a></div>
   <a class="st-cta" href="index.html">Agendar</a>
+  <i class="st-prog" id="prog" aria-hidden="true"></i>
 </nav>
 
 <header class="st-hero" id="topo">
@@ -85,13 +95,20 @@
 </section>
 
 <footer class="st-fim" id="fim">
-  <img class="st-fim-logo" src="img/escudo-branco.svg" alt="" width="44" height="46">
+  <div class="st-fim-faixa" aria-hidden="true"><div><span>Corte</span><i>✦</i><span>Barba</span><i>✦</i><span>Navalha</span><i>✦</i><span>Toalha quente</span><i>✦</i><span>Corte</span><i>✦</i><span>Barba</span><i>✦</i><span>Navalha</span><i>✦</i><span>Toalha quente</span><i>✦</i></div></div>
+  <a href="#topo" class="st-fim-marca" aria-label="Voltar ao início"><img class="st-fim-logo" src="img/escudo-branco.svg" alt="" width="44" height="46"></a>
   <p class="st-fim-nome" data-loja="nome">Sua Barbearia</p>
-  <p class="st-fim-end" data-loja="endereco"></p>
+  <p class="st-fim-frase">Sua cadeira está te esperando.</p>
   <a class="st-btn" href="index.html">Agendar horário</a>
+  <div class="st-fim-cols">
+    <div><p class="st-fim-t">Navegue</p><a href="#historia">História</a><a href="#album">Trabalhos</a><a href="#servicos">Preços</a><a href="#equipe">Equipe</a><a href="#avaliacoes">Avaliações</a></div>
+    <div><p class="st-fim-t">Visite</p><p class="st-fim-end" data-loja="endereco"></p><p class="st-fim-hoje" id="fimHoje"></p><a id="fimRota" target="_blank" rel="noopener">Como chegar →</a></div>
+    <div><p class="st-fim-t">Fale com a gente</p><a id="fimZap" target="_blank" rel="noopener">WhatsApp</a><a id="fimInsta" target="_blank" rel="noopener">Instagram</a><a href="index.html">Agendar online</a></div>
+  </div>
   <nav class="st-fim-links"><a href="/termos.html">Termos de uso</a><a href="/privacidade.html">Privacidade</a><a href="/ajuda.html">Ajuda</a></nav>
-  <p class="st-fim-mini">© <span id="ano">2026</span> <span data-loja="nome">Sua Barbearia</span> · Feito com AEGO</p>
+  <p class="st-fim-mini">© <span id="ano">2026</span> <span data-loja="nome">Sua Barbearia</span> · Feito com <a href="/" class="st-fim-aego">AEGO</a></p>
 </footer>
+<button class="st-sobe" id="sobe" type="button" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <a class="st-zap" id="zap" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
 <div class="st-lb hidden" id="lb" role="dialog" aria-label="Foto"><img id="lbImg" alt=""><button id="lbX" aria-label="Fechar">×</button><button id="lbP" aria-label="Anterior">‹</button><button id="lbN" aria-label="Próxima">›</button></div>

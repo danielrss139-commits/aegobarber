@@ -195,6 +195,14 @@
     $('nAgNome').value = ''; $('nAgTel').value = ''; $('nAgMsg').classList.add('hidden');
     $('nAgData').value = st.dia >= U.hoje() ? st.dia : U.hoje(); $('nAgData').min = U.hoje();
     $('nAgSlots').innerHTML = '<p class="small muted">Escolha o serviço.</p>';
+    $('nAgBarbW').classList.add('hidden'); $('nAgBarb').innerHTML = '';
+    // v81: 2+ barbeiros: escolhe quem vai atender (conta no faturamento de cada um em Equipe)
+    DB.config().then(function (cfg) {
+      var eq = JC.equipeDe(cfg); nAg.equipe = eq;
+      if (eq.length < 2) return;
+      $('nAgBarb').innerHTML = eq.map(function (b) { return '<button class="chip" type="button" data-bid="' + esc(b.id) + '">' + esc(b.nome) + '</button>'; }).join('');
+      $('nAgBarbW').classList.remove('hidden');
+    }).catch(function () {});
     Promise.all([DB.servicos(), DB.agendamentos()]).then(function (r) {
       nAg.servicos = r[0].filter(function (s) { return s.ativo !== false; });
       $('nAgSvc').innerHTML = nAg.servicos.map(function (s) { return '<button class="chip" type="button" data-id="' + esc(s.id) + '">' + JC.icone(s, 'ico-chip') + esc(s.nome) + '</button>'; }).join('');
@@ -226,6 +234,11 @@
         : '<p class="small muted">' + (U.diaFechado(data, r[0]) ? 'Fechado neste dia.' : 'Sem horário livre neste dia.') + '</p>';
     }).catch(P.falhaLeitura);
   }
+  $('nAgBarb').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-bid]'); if (!b) return;
+    nAg.barb = (nAg.equipe || []).filter(function (x) { return x.id === b.dataset.bid; })[0] || null;
+    this.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('is-on', c === b); });
+  });
   $('nAgSlots').addEventListener('click', function (e) {
     var b = e.target.closest('.slot'); if (!b) return;
     nAg.ini = Number(b.dataset.m);
@@ -237,11 +250,12 @@
     if (nome.length < 2) return erro('Escreva o nome do cliente.');
     if (!nAg.svc) return erro('Escolha o serviço.');
     if (nAg.ini == null) return erro('Escolha um horário livre.');
+    if (nAg.equipe && nAg.equipe.length > 1 && !nAg.barb) return erro('Escolha o barbeiro.');
     if (tel && (tel.length < 10 || tel.length > 13)) return erro('WhatsApp inválido (com DDD).');
     var bt = this; bt.disabled = true; bt.textContent = 'Agendando…';
     var data = $('nAgData').value;
     DB.criarAgendamento({ nome: nome, telefone: tel || '00000000000', servicoId: nAg.svc.id, servicoNome: nAg.svc.nome, preco: nAg.svc.preco, duracao: nAg.svc.duracao,
-      data: data, inicio: nAg.ini, origem: 'painel' }).then(function () {
+      data: data, inicio: nAg.ini, origem: 'painel', barbeiroId: nAg.barb ? nAg.barb.id : undefined }).then(function () {
       P.toast('Agendado: ' + nome.split(' ')[0] + ' · ' + U.hhmm(nAg.ini));
       P.fecharFolhas(); st.dia = data;
       if (st.view !== 'agenda') P.irPara('agenda'); else P.renderTudo(true);
