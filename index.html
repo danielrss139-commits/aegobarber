@@ -37,6 +37,7 @@ main{position:relative;z-index:1;max-width:760px;padding-top:calc(14px + env(saf
 .palco{margin-top:30px}
 .cartao-pl .pilula + .pilula{margin-top:10px}
 .pilula.vazada{background:rgba(255,255,255,.06);color:#f4f3f2;border:1px solid rgba(255,255,255,.16);box-shadow:none}
+@media (min-width:760px){main{max-width:1120px}.cartao-pl{flex:0 1 330px}}
 .rodape-pl{text-align:center;font-size:12.5px;line-height:1.6;color:rgba(228, 226, 222,.58);margin:4px auto 0;max-width:460px;overflow-wrap:anywhere}
 .rodape-pl a{color:rgba(244, 243, 242,.8)}
 /* v54: "Garanta o link da sua barbearia" saiu da tela inicial: fica só no /cadastro/ (passo do nome) */
@@ -85,6 +86,19 @@ main{position:relative;z-index:1;max-width:760px;padding-top:calc(14px + env(saf
       </ul>
       <a class="pilula" href="/demo/">Ver a demonstração</a>
       <a class="pilula vazada" href="/cadastro/">Quero na minha barbearia</a>
+    </section>
+
+    <section class="cartao-pl" style="--k:2">
+      <div class="topo-c"><h2 class="nome">Site da barbearia</h2></div>
+      <p class="desc-pl">Uma página completa da sua barbearia para divulgar.</p>
+      <div class="linha-pl"></div>
+      <ul class="lista-pl">
+        <li>História, fotos e álbum da casa</li>
+        <li>Preços e equipe</li>
+        <li>Avaliações do Google e endereço</li>
+        <li>Botão para agendar direto</li>
+      </ul>
+      <a class="pilula" href="/demo/site">Ver o site</a>
     </section>
   </div>
 </div>
